@@ -9,5 +9,5 @@ for linea in sys.stdin:
     extra = ''
     if r['t_regla_verificada']:
         extra = ' | alerta->regla %.0f ms' % ((t(r['t_regla_verificada']) - t(r['t_alerta'])).total_seconds() * 1000)
-    print(r['t_alerta'][11:19], r['amenaza'], r['src_ip'], '->', r['dst_ip'], '|', r['accion'], '(' + r['motivo'] + ')', extra, flush=True)
+    print(r['t_alerta'][11:19], 'inc', r['id_incidente'][-6:], '|', r['amenaza'], r['src_ip'], '->', r['dst_ip'], '|', r['accion'], '(' + r['motivo'] + ')', extra, flush=True)
 "
