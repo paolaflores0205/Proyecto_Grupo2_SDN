@@ -1,0 +1,87 @@
+{
+  "origen": "VNRT, inicio de sesión normal por HTTPS desde h1",
+  "inicio_utc": "2026-12-05T17:27:11.540526+00:00",
+  "fin_utc": "2026-12-05T17:27:26.354565+00:00",
+  "ingreso": {
+    "form_http": 200,
+    "login_http": 303,
+    "panel_http": 200,
+    "ruta_panel": "/panel",
+    "autenticado": true,
+    "resultado": "panel docente",
+    "panel_menciona_lms": true,
+    "panel_menciona_notas": true
+  },
+  "corridas": [
+    {
+      "ronda": 1,
+      "servicio": "LMS",
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443,
+      "inicio_utc": "2026-12-05T17:27:20.284848+00:00",
+      "src_ip": "192.168.10.1",
+      "src_port": 56698,
+      "http": 200,
+      "fin_utc": "2026-12-05T17:27:20.308772+00:00"
+    },
+    {
+      "ronda": 1,
+      "servicio": "Notas",
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443,
+      "inicio_utc": "2026-12-05T17:27:20.285626+00:00",
+      "src_ip": "192.168.10.1",
+      "src_port": 49120,
+      "http": 200,
+      "fin_utc": "2026-12-05T17:27:20.319344+00:00"
+    },
+    {
+      "ronda": 2,
+      "servicio": "LMS",
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443,
+      "inicio_utc": "2026-12-05T17:27:23.319908+00:00",
+      "src_ip": "192.168.10.1",
+      "src_port": 56712,
+      "http": 200,
+      "fin_utc": "2026-12-05T17:27:23.336905+00:00"
+    },
+    {
+      "ronda": 2,
+      "servicio": "Notas",
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443,
+      "inicio_utc": "2026-12-05T17:27:23.320028+00:00",
+      "src_ip": "192.168.10.1",
+      "src_port": 49126,
+      "http": 200,
+      "fin_utc": "2026-12-05T17:27:23.335614+00:00"
+    },
+    {
+      "ronda": 3,
+      "servicio": "LMS",
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443,
+      "inicio_utc": "2026-12-05T17:27:26.337457+00:00",
+      "src_ip": "192.168.10.1",
+      "src_port": 56724,
+      "http": 200,
+      "fin_utc": "2026-12-05T17:27:26.353926+00:00"
+    },
+    {
+      "ronda": 3,
+      "servicio": "Notas",
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443,
+      "inicio_utc": "2026-12-05T17:27:26.337753+00:00",
+      "src_ip": "192.168.10.1",
+      "src_port": 49132,
+      "http": 200,
+      "fin_utc": "2026-12-05T17:27:26.351866+00:00"
+    }
+  ],
+  "eve_antes": {
+    "inode": 138310,
+    "bytes": 8712427
+  }
+}

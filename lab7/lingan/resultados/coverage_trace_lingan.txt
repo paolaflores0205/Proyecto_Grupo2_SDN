@@ -1,0 +1,9 @@
+lines   cov%   module   (path)
+   83   100.0%   medicion.agregacion   (C:\Users\ASUS\Desktop\PROYECTOSDN\lab7\lingan\codigo\medicion\agregacion.py)
+   70   100.0%   medicion.contadores   (C:\Users\ASUS\Desktop\PROYECTOSDN\lab7\lingan\codigo\medicion\contadores.py)
+   34   100.0%   medicion.floodlight_stats   (C:\Users\ASUS\Desktop\PROYECTOSDN\lab7\lingan\codigo\medicion\floodlight_stats.py)
+   76   98.7%   medicion.suavizado   (C:\Users\ASUS\Desktop\PROYECTOSDN\lab7\lingan\codigo\medicion\suavizado.py)
+   51   100.0%   medicion.tasas   (C:\Users\ASUS\Desktop\PROYECTOSDN\lab7\lingan\codigo\medicion\tasas.py)
+  120   50.8%   medir_vnrt   (C:\Users\ASUS\Desktop\PROYECTOSDN\lab7\lingan\codigo\medir_vnrt.py)
+
+Nota: en medicion.suavizado la unica linea marcada como no ejecutada es la 46, continuacion de la firma de ewma_series() (trace no la cuenta); todas sus instrucciones se ejecutan. medir_vnrt es la linea de comandos: leer, calcular, ventana, serie y comparar se validan en VNRT (4.5.1 a 4.5.3 y 4.7.1 a 4.7.3).

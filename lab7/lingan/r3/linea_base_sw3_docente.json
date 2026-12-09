@@ -1,0 +1,125 @@
+{
+  "inicio": {
+    "utc": "2026-12-05T17:28:19.831234+00:00",
+    "sw3": {
+      "4": {
+        "rx_packets": 147382,
+        "tx_packets": 809885,
+        "rx_bytes": 61351322,
+        "tx_bytes": 966268390
+      },
+      "5": {
+        "rx_packets": 0,
+        "tx_packets": 279651,
+        "rx_bytes": 0,
+        "tx_bytes": 185585012
+      },
+      "3": {
+        "rx_packets": 76951,
+        "tx_packets": 307262,
+        "rx_bytes": 46779421,
+        "tx_bytes": 30325532
+      }
+    },
+    "t5rx32": {
+      "rx_packets": 2482436,
+      "rx_bytes": 871088906,
+      "rx_dropped": 136693
+    }
+  },
+  "fin": {
+    "utc": "2026-12-05T17:28:23.247134+00:00",
+    "sw3": {
+      "4": {
+        "rx_packets": 147391,
+        "tx_packets": 809895,
+        "rx_bytes": 61366993,
+        "tx_bytes": 966269778
+      },
+      "5": {
+        "rx_packets": 0,
+        "tx_packets": 279688,
+        "rx_bytes": 0,
+        "tx_bytes": 185615515
+      },
+      "3": {
+        "rx_packets": 76960,
+        "tx_packets": 307272,
+        "rx_bytes": 46791543,
+        "tx_bytes": 30326920
+      }
+    },
+    "t5rx32": {
+      "rx_packets": 2482487,
+      "rx_bytes": 871120333,
+      "rx_dropped": 136693
+    }
+  },
+  "delta": {
+    "sw3": {
+      "4": {
+        "rx_packets": 9,
+        "tx_packets": 10,
+        "rx_bytes": 15671,
+        "tx_bytes": 1388
+      },
+      "5": {
+        "rx_packets": 0,
+        "tx_packets": 37,
+        "rx_bytes": 0,
+        "tx_bytes": 30503
+      },
+      "3": {
+        "rx_packets": 9,
+        "tx_packets": 10,
+        "rx_bytes": 12122,
+        "tx_bytes": 1388
+      }
+    },
+    "t5rx32": {
+      "rx_packets": 51,
+      "rx_bytes": 31427,
+      "rx_dropped": 0
+    }
+  },
+  "puertos": {
+    "3": "Notas/h4",
+    "4": "LMS/h5",
+    "5": "espejo"
+  },
+  "corridas": [
+    {
+      "servicio": "LMS-h5",
+      "inicio_utc": "2026-12-05T17:28:20.896180+00:00",
+      "fin_utc": "2026-12-05T17:28:23.097868+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.1",
+      "src_port": 41882,
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443
+    },
+    {
+      "servicio": "Notas-h4",
+      "inicio_utc": "2026-12-05T17:28:20.896228+00:00",
+      "fin_utc": "2026-12-05T17:28:23.116912+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.1",
+      "src_port": 55842,
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443
+    },
+    {
+      "servicio": "Portal",
+      "inicio_utc": "2026-12-05T17:28:20.896298+00:00",
+      "fin_utc": "2026-12-05T17:28:23.247019+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.1",
+      "src_port": 57790,
+      "dest_ip": "192.168.10.10",
+      "dest_port": 443
+    }
+  ]
+}

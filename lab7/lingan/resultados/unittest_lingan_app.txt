@@ -1,0 +1,56 @@
+test_4_1_1_real_floodlight_reply (tests.test_m4_1_contadores.ParsePortStats.test_4_1_1_real_floodlight_reply)
+4.1.1 Normal: la respuesta real de sw2 da una muestra por puerto físico y omite 'local'. ... ok
+test_4_1_2_alternative_field_names (tests.test_m4_1_contadores.ParsePortStats.test_4_1_2_alternative_field_names)
+4.1.2 Normal: también acepta nombres snake_case y una respuesta sin duración (usa el reloj local). ... ok
+test_4_1_3_invalid_entries_are_rejected_without_exceptions (tests.test_m4_1_contadores.ParsePortStats.test_4_1_3_invalid_entries_are_rejected_without_exceptions)
+4.1.3 Inválido: respuestas rotas y contadores negativos, no numéricos o de más de 64 bits se descartan. ... ok
+test_4_2_1_two_consecutive_readings (tests.test_m4_2_tasas.ComputeRate.test_4_2_1_two_consecutive_readings)
+4.2.1 Normal: 1 250 000 bytes en 10 s son 1 Mbit/s; los paquetes por segundo también salen exactos. ... ok
+test_4_2_2_same_instant_does_not_divide_by_zero (tests.test_m4_2_tasas.ComputeRate.test_4_2_2_same_instant_does_not_divide_by_zero)
+4.2.2 Límite: dos lecturas del mismo instante (o casi) no dan tasa ni lanzan excepción. ... ok
+test_4_2_3_counter_reset_never_negative (tests.test_m4_2_tasas.ComputeRate.test_4_2_3_counter_reset_never_negative)
+4.2.3 Límite: si el puerto se recrea o el contador vuelve a cero, no hay tasa y nunca es negativa. ... ok
+test_4_2_4_64_bit_wraparound (tests.test_m4_2_tasas.ComputeRate.test_4_2_4_64_bit_wraparound)
+4.2.4 Límite: un contador que pasa de 2^64-1 a 0 se corrige en lugar de darse por reiniciado. ... ok
+test_4_2_5_readings_of_different_ports (tests.test_m4_2_tasas.ComputeRate.test_4_2_5_readings_of_different_ports)
+4.2.5 Inválido: lecturas de puertos o switches distintos no se mezclan. ... ok
+test_4_2_6_switch_clock_beats_local_clock (tests.test_m4_2_tasas.ComputeRate.test_4_2_6_switch_clock_beats_local_clock)
+4.2.6 Normal: el intervalo sale del reloj del switch, no de cuándo llegó la respuesta REST. ... ok
+test_4_3_1_edge_ports_give_traffic_per_host (tests.test_m4_3_agregacion.Aggregate.test_4_3_1_edge_ports_give_traffic_per_host)
+4.3.1 Normal: en el puerto de borde, lo que entra al switch es lo que envía el host y lo que sale, lo que recibe. ... ok
+test_4_3_2_transit_traffic_counted_once (tests.test_m4_3_agregacion.Aggregate.test_4_3_2_transit_traffic_counted_once)
+4.3.2 Normal: h1 -> app cruza sw2, sw1 y sw5; entra a la red una vez aunque la suma ingenua lo cuente 3 veces. ... ok
+test_4_3_3_trunk_mirror_and_unknown_ports_are_reported (tests.test_m4_3_agregacion.Aggregate.test_4_3_3_trunk_mirror_and_unknown_ports_are_reported)
+4.3.3 Límite: troncales, espejos y puertos que no están en el inventario no se suman a ningún host. ... ok
+test_4_3_4_invalid_rate_marks_result_incomplete (tests.test_m4_3_agregacion.Aggregate.test_4_3_4_invalid_rate_marks_result_incomplete)
+4.3.4 Límite: un puerto de borde sin tasa válida (reinicio) o sin lectura deja el total como incompleto. ... ok
+test_4_3_5_inconsistent_inventory_is_rejected (tests.test_m4_3_agregacion.Aggregate.test_4_3_5_inconsistent_inventory_is_rejected)
+4.3.5 Inválido: un inventario vacío, con un host en dos puertos o un puerto con dos roles no se acepta. ... ok
+test_4_4_1_snapshot_survives_a_failing_switch (tests.test_m4_4_lector.Reader.test_4_4_1_snapshot_survives_a_failing_switch)
+4.4.1 Contingencia: un switch que responde 500 queda en errores y el resto se lee igual. ... ok
+test_4_4_2_controller_down_is_reported (tests.test_m4_4_lector.Reader.test_4_4_2_controller_down_is_reported)
+4.4.2 Contingencia: con Floodlight apagado no hay excepción; cada switch queda con su error. ... ok
+test_4_4_3_end_to_end_two_readings (tests.test_m4_4_lector.Reader.test_4_4_3_end_to_end_two_readings)
+4.4.3 Integración: dos lecturas por la API dan la tasa de h1 en el JSON de resultado. ... ok
+test_4_4_4_real_reply_shape (tests.test_m4_4_lector.Reader.test_4_4_4_real_reply_shape)
+4.4.4 Normal: la respuesta real de sw2 recortada pasa por el lector sin rechazos. ... ok
+test_4_6_1_alpha_depends_on_interval (tests.test_m4_6_suavizado.Ewma.test_4_6_1_alpha_depends_on_interval)
+4.6.1 Normal: alpha = 1 - e^(-dt/tau); dt=2 s y tau=10 s dan 0,1813; sin intervalo, 0. ... ok
+test_4_6_2_burst_is_damped (tests.test_m4_6_suavizado.Ewma.test_4_6_2_burst_is_damped)
+4.6.2 Límite: una ráfaga de un intervalo supera el umbral en P0 pero no en P1. ... ok
+test_4_6_3_sustained_load_is_followed (tests.test_m4_6_suavizado.Ewma.test_4_6_3_sustained_load_is_followed)
+4.6.3 Normal: con carga sostenida P1 también cruza el umbral, 6 s después que P0, y llega al 95 %. ... ok
+test_4_6_4_quiet_traffic_never_alerts (tests.test_m4_6_suavizado.Ewma.test_4_6_4_quiet_traffic_never_alerts)
+4.6.4 Normal: tráfico de fondo bajo no supera el umbral ni en P0 ni en P1. ... ok
+test_4_6_5_missing_samples_keep_last_value (tests.test_m4_6_suavizado.Ewma.test_4_6_5_missing_samples_keep_last_value)
+4.6.5 Contingencia: un intervalo sin tasa (None, negativo o NaN) conserva P1 y se cuenta como sin_dato. ... ok
+test_4_6_6_irregular_intervals (tests.test_m4_6_suavizado.Ewma.test_4_6_6_irregular_intervals)
+4.6.6 Límite: dos lecturas de 1 s y 3 s equivalen a una de 4 s; el reloj real no deforma P1. ... ok
+test_4_6_7_series_from_switch_readings (tests.test_m4_6_suavizado.Ewma.test_4_6_7_series_from_switch_readings)
+4.6.7 Integración simulada: lecturas sucesivas de sw2 dan P0 y P1 de h1, y la comparación por ventanas. ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.192s
+
+OK
+exit=0

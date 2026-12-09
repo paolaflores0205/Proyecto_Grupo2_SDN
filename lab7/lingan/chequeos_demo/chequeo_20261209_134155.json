@@ -1,0 +1,265 @@
+{
+ "t": 1796823715.1985083,
+ "crudo": {
+  "h4": {
+   "steal": 0,
+   "bench_s": 0.115,
+   "servicios": {},
+   "ntp": "no",
+   "disco_pct": 58
+  },
+  "ctl": {
+   "steal": 0,
+   "bench_s": 0.113,
+   "servicios": {
+    "sdn-floodlight": "active",
+    "sdn-p03-proxy": "active"
+   },
+   "ntp": "yes",
+   "disco_pct": 51,
+   "switches": 5,
+   "reglas": {
+    "sw2": 0,
+    "sw3": 0,
+    "sw5": 0
+   }
+  },
+  "h5": {
+   "steal": 0,
+   "bench_s": 0.114,
+   "servicios": {},
+   "ntp": "no",
+   "disco_pct": 56
+  },
+  "ids": {
+   "steal": 0,
+   "bench_s": 0.11,
+   "servicios": {
+    "suricata": "active",
+    "sdn-p03-ids": "active",
+    "sdn-p03-collector": "active",
+    "sdn-r5-collector": "active"
+   },
+   "ntp": "yes",
+   "disco_pct": 64
+  },
+  "h3": {
+   "steal": 0,
+   "bench_s": 0.115,
+   "servicios": {},
+   "ntp": "yes",
+   "disco_pct": 56,
+   "portal_form": [
+    0,
+    0.01,
+    false
+   ],
+   "portal_health": [
+    0,
+    0.0
+   ],
+   "lms_sin_sesion": "bloqueado"
+  },
+  "h2": {
+   "steal": 0,
+   "bench_s": 0.12,
+   "servicios": {},
+   "ntp": "yes",
+   "disco_pct": 67,
+   "portal_form": [
+    0,
+    0.01,
+    false
+   ],
+   "portal_health": [
+    0,
+    0.0
+   ],
+   "lms_sin_sesion": "bloqueado"
+  },
+  "app": {
+   "steal": 9,
+   "bench_s": 0.403,
+   "servicios": {
+    "sdn-portal": "inactive",
+    "sdn-r1": "inactive",
+    "mysql": "active",
+    "kea-dhcp4-server": "active",
+    "sdn-rest-tunnel": "active",
+    "sdn-p03-events": "active",
+    "sdn-r4": "active",
+    "sdn-r5": "active"
+   },
+   "ntp": "yes",
+   "disco_pct": 69,
+   "r3": {
+    "modo": "enforce",
+    "fanin": {
+     "window_s": 10,
+     "min_sources": 2,
+     "per_source": 30,
+     "join_s": 60,
+     "alert_only": false
+    }
+   },
+   "r5": {
+    "bloqueos": 0,
+    "floodlight_ok": true
+   }
+  },
+  "h1": {
+   "steal": 0,
+   "bench_s": 0.095,
+   "servicios": {},
+   "ntp": "yes",
+   "disco_pct": 56,
+   "portal_form": [
+    0,
+    0.08,
+    false
+   ],
+   "portal_health": [
+    0,
+    0.0
+   ],
+   "lms_sin_sesion": "bloqueado"
+  }
+ },
+ "filas": [
+  [
+   "OK",
+   "ctl: CPU",
+   "steal 0 %, prueba de CPU 0.113 s (normal ~0,1 s)"
+  ],
+  [
+   "OK",
+   "ctl: servicios",
+   "2 activos"
+  ],
+  [
+   "OK",
+   "ids: CPU",
+   "steal 0 %, prueba de CPU 0.11 s (normal ~0,1 s)"
+  ],
+  [
+   "OK",
+   "ids: servicios",
+   "4 activos"
+  ],
+  [
+   "OK",
+   "app: CPU",
+   "steal 9 %, prueba de CPU 0.403 s (normal ~0,1 s)"
+  ],
+  [
+   "FALLA",
+   "app: servicios",
+   "caídos: sdn-portal, sdn-r1"
+  ],
+  [
+   "OK",
+   "h1: CPU",
+   "steal 0 %, prueba de CPU 0.095 s (normal ~0,1 s)"
+  ],
+  [
+   "FALLA",
+   "h1: portal",
+   "formulario 0 en 0.08 s, CSRF no"
+  ],
+  [
+   "FALLA",
+   "h1: /health",
+   "0 en 0.0 s (incluye sincronizar las reglas de R1)"
+  ],
+  [
+   "OK",
+   "h1: LMS sin sesión",
+   "bloqueado"
+  ],
+  [
+   "OK",
+   "h2: CPU",
+   "steal 0 %, prueba de CPU 0.12 s (normal ~0,1 s)"
+  ],
+  [
+   "FALLA",
+   "h2: portal",
+   "formulario 0 en 0.01 s, CSRF no"
+  ],
+  [
+   "FALLA",
+   "h2: /health",
+   "0 en 0.0 s (incluye sincronizar las reglas de R1)"
+  ],
+  [
+   "OK",
+   "h2: LMS sin sesión",
+   "bloqueado"
+  ],
+  [
+   "OK",
+   "h3: CPU",
+   "steal 0 %, prueba de CPU 0.115 s (normal ~0,1 s)"
+  ],
+  [
+   "FALLA",
+   "h3: portal",
+   "formulario 0 en 0.01 s, CSRF no"
+  ],
+  [
+   "FALLA",
+   "h3: /health",
+   "0 en 0.0 s (incluye sincronizar las reglas de R1)"
+  ],
+  [
+   "OK",
+   "h3: LMS sin sesión",
+   "bloqueado"
+  ],
+  [
+   "OK",
+   "h4: CPU",
+   "steal 0 %, prueba de CPU 0.115 s (normal ~0,1 s)"
+  ],
+  [
+   "AVISO",
+   "h4: reloj",
+   "NTP no sincronizado"
+  ],
+  [
+   "OK",
+   "h5: CPU",
+   "steal 0 %, prueba de CPU 0.114 s (normal ~0,1 s)"
+  ],
+  [
+   "AVISO",
+   "h5: reloj",
+   "NTP no sincronizado"
+  ],
+  [
+   "OK",
+   "Floodlight",
+   "5/5 switches conectados"
+  ],
+  [
+   "OK",
+   "R3: reglas activas",
+   "sw2 0, sw3 0 (prioridad 30000; deberían ser 0 antes de la demo)"
+  ],
+  [
+   "OK",
+   "R5: reglas en sw5",
+   "0 (prioridad 32000)"
+  ],
+  [
+   "OK",
+   "R3: modo",
+   "enforce; «todos a uno» en bloqueo"
+  ],
+  [
+   "OK",
+   "R5: salud",
+   "0 bloqueos activos, Floodlight ok=True"
+  ]
+ ]
+}

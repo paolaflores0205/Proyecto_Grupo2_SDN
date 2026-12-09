@@ -1,0 +1,182 @@
+{
+  "origen": "Peticiones HTTPS legítimas al portal desde h1-h5 por SSH en VNRT",
+  "url": "https://192.168.10.10/",
+  "inicio_utc": "2026-12-05T16:51:42.519878+00:00",
+  "fin_utc": "2026-12-05T16:52:05.964642+00:00",
+  "corridas": [
+    {
+      "ronda": 1,
+      "host": "h1",
+      "inicio_utc": "2026-12-05T16:51:42.521064+00:00",
+      "fin_utc": "2026-12-05T16:51:43.076422+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.1",
+      "src_port": 51522,
+      "dst_ip": "192.168.10.10",
+      "dst_port": 443,
+      "segundos": 0.040944,
+      "bytes": 4191
+    },
+    {
+      "ronda": 1,
+      "host": "h2",
+      "inicio_utc": "2026-12-05T16:51:42.521440+00:00",
+      "fin_utc": "2026-12-05T16:51:43.068459+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.2",
+      "src_port": 53132,
+      "dst_ip": "192.168.10.10",
+      "dst_port": 443,
+      "segundos": 0.0456,
+      "bytes": 4191
+    },
+    {
+      "ronda": 1,
+      "host": "h3",
+      "inicio_utc": "2026-12-05T16:51:42.521885+00:00",
+      "fin_utc": "2026-12-05T16:51:42.955409+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.3",
+      "src_port": 35302,
+      "dst_ip": "192.168.10.10",
+      "dst_port": 443,
+      "segundos": 0.043163,
+      "bytes": 4191
+    },
+    {
+      "ronda": 1,
+      "host": "h4",
+      "inicio_utc": "2026-12-05T16:51:42.522187+00:00",
+      "fin_utc": "2026-12-05T16:51:46.274175+00:00",
+      "exit": 7,
+      "detalle": "curl: (7) Failed to connect to 192.168.10.10 port 443 after 3068 ms: Couldn't connect to server"
+    },
+    {
+      "ronda": 1,
+      "host": "h5",
+      "inicio_utc": "2026-12-05T16:51:42.522538+00:00",
+      "fin_utc": "2026-12-05T16:51:46.380406+00:00",
+      "exit": 7,
+      "detalle": "curl: (7) Failed to connect to 192.168.10.10 port 443 after 3058 ms: Couldn't connect to server"
+    },
+    {
+      "ronda": 2,
+      "host": "h1",
+      "inicio_utc": "2026-12-05T16:51:52.380791+00:00",
+      "fin_utc": "2026-12-05T16:51:53.060200+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.1",
+      "src_port": 37864,
+      "dst_ip": "192.168.10.10",
+      "dst_port": 443,
+      "segundos": 0.223355,
+      "bytes": 4191
+    },
+    {
+      "ronda": 2,
+      "host": "h2",
+      "inicio_utc": "2026-12-05T16:51:52.380855+00:00",
+      "fin_utc": "2026-12-05T16:51:52.959089+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.2",
+      "src_port": 40062,
+      "dst_ip": "192.168.10.10",
+      "dst_port": 443,
+      "segundos": 0.183026,
+      "bytes": 4191
+    },
+    {
+      "ronda": 2,
+      "host": "h3",
+      "inicio_utc": "2026-12-05T16:51:52.380930+00:00",
+      "fin_utc": "2026-12-05T16:51:52.888533+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.3",
+      "src_port": 49490,
+      "dst_ip": "192.168.10.10",
+      "dst_port": 443,
+      "segundos": 0.12207,
+      "bytes": 4191
+    },
+    {
+      "ronda": 2,
+      "host": "h4",
+      "inicio_utc": "2026-12-05T16:51:52.380981+00:00",
+      "fin_utc": "2026-12-05T16:51:55.874410+00:00",
+      "exit": 7,
+      "detalle": "curl: (7) Failed to connect to 192.168.10.10 port 443 after 3100 ms: Couldn't connect to server"
+    },
+    {
+      "ronda": 2,
+      "host": "h5",
+      "inicio_utc": "2026-12-05T16:51:52.380897+00:00",
+      "fin_utc": "2026-12-05T16:51:55.848720+00:00",
+      "exit": 7,
+      "detalle": "curl: (7) Failed to connect to 192.168.10.10 port 443 after 3057 ms: Couldn't connect to server"
+    },
+    {
+      "ronda": 3,
+      "host": "h1",
+      "inicio_utc": "2026-12-05T16:52:01.875149+00:00",
+      "fin_utc": "2026-12-05T16:52:02.279231+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.1",
+      "src_port": 52488,
+      "dst_ip": "192.168.10.10",
+      "dst_port": 443,
+      "segundos": 0.035241,
+      "bytes": 4191
+    },
+    {
+      "ronda": 3,
+      "host": "h2",
+      "inicio_utc": "2026-12-05T16:52:01.875015+00:00",
+      "fin_utc": "2026-12-05T16:52:02.911619+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.2",
+      "src_port": 53288,
+      "dst_ip": "192.168.10.10",
+      "dst_port": 443,
+      "segundos": 0.036832,
+      "bytes": 4191
+    },
+    {
+      "ronda": 3,
+      "host": "h3",
+      "inicio_utc": "2026-12-05T16:52:01.875245+00:00",
+      "fin_utc": "2026-12-05T16:52:02.808958+00:00",
+      "exit": 0,
+      "http": 200,
+      "src_ip": "192.168.10.3",
+      "src_port": 38998,
+      "dst_ip": "192.168.10.10",
+      "dst_port": 443,
+      "segundos": 0.033407,
+      "bytes": 4191
+    },
+    {
+      "ronda": 3,
+      "host": "h4",
+      "inicio_utc": "2026-12-05T16:52:01.875091+00:00",
+      "fin_utc": "2026-12-05T16:52:05.863049+00:00",
+      "exit": 7,
+      "detalle": "curl: (7) Failed to connect to 192.168.10.10 port 443 after 3093 ms: Couldn't connect to server"
+    },
+    {
+      "ronda": 3,
+      "host": "h5",
+      "inicio_utc": "2026-12-05T16:52:01.875206+00:00",
+      "fin_utc": "2026-12-05T16:52:05.964200+00:00",
+      "exit": 7,
+      "detalle": "curl: (7) Failed to connect to 192.168.10.10 port 443 after 3083 ms: Couldn't connect to server"
+    }
+  ]
+}

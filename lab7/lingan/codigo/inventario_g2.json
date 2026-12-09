@@ -1,0 +1,10 @@
+{
+  "descripcion": "Inventario de puertos de la maqueta del G2 (port-desc de Floodlight, 22/11/2026). borde = equipo conectado; troncal = enlace entre switches; espejo = tunel GRE hacia el IDS.",
+  "switches": {
+    "00:00:00:00:00:00:00:01": {"borde": {}, "troncal": ["1", "2", "3"], "espejo": []},
+    "00:00:00:00:00:00:00:02": {"borde": {"3": "h1", "4": "h2", "5": "h3"}, "troncal": ["1", "2"], "espejo": ["6"]},
+    "00:00:00:00:00:00:00:03": {"borde": {"3": "h4", "4": "h5"}, "troncal": ["1", "2"], "espejo": ["5"]},
+    "00:00:00:00:00:00:00:04": {"borde": {}, "troncal": ["1", "2", "3"], "espejo": []},
+    "00:00:00:00:00:00:00:05": {"borde": {"3": "gw", "4": "app"}, "troncal": ["1", "2"], "espejo": ["6"]}
+  }
+}

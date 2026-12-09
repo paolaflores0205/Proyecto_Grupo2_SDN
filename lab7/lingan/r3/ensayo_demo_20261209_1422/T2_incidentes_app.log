@@ -1,0 +1,4 @@
+14:22:53 escaneo_puertos 192.168.10.3 -> 192.168.10.10 | bloqueo_verificado (regla_confirmada)  | alerta->regla 307 ms
+14:22:53 escaneo_puertos 192.168.10.3 -> 192.168.10.10 | sin_bloqueo (mitigacion_activa) 
+14:24:02 ataque_coordinado 192.168.10.2 -> 192.168.10.10 | bloqueo_verificado (regla_confirmada)  | alerta->regla 925 ms
+14:24:02 ataque_coordinado 192.168.10.3 -> 192.168.10.10 | bloqueo_verificado (regla_confirmada)  | alerta->regla 1383 ms

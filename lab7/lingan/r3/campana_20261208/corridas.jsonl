@@ -1,0 +1,16 @@
+{"id_corrida": "L1", "tipo": "legitima", "amenaza": null, "inicio": "2026-12-08T16:12:05.367128Z", "fin": "2026-12-08T16:12:40.367128Z", "incidentes": []}
+{"id_corrida": "P1", "tipo": "positiva", "amenaza": "escaneo_puertos", "inicio": "2026-12-08T16:12:41.194171Z", "fin": "2026-12-08T16:13:16.194171Z", "incidentes": ["r3-44d07d41c237c4d8402d5c6f", "r3-51bb1eee75fe5ac203cf0f14"]}
+{"id_corrida": "L2", "tipo": "legitima", "amenaza": null, "inicio": "2026-12-08T16:13:17.063996Z", "fin": "2026-12-08T16:13:52.063996Z", "incidentes": []}
+{"id_corrida": "P2", "tipo": "positiva", "amenaza": "escaneo_puertos", "inicio": "2026-12-08T16:13:52.349079Z", "fin": "2026-12-08T16:14:27.349079Z", "incidentes": ["r3-2d867043e4fd00f44d52a5ec", "r3-fd09d3bd4655652fa06ff215"]}
+{"id_corrida": "L3", "tipo": "legitima", "amenaza": null, "inicio": "2026-12-08T16:14:28.240157Z", "fin": "2026-12-08T16:15:03.240157Z", "incidentes": []}
+{"id_corrida": "P3", "tipo": "positiva", "amenaza": "escaneo_puertos", "inicio": "2026-12-08T16:15:03.535635Z", "fin": "2026-12-08T16:15:38.535635Z", "incidentes": ["r3-51cec95bfc54bcdd38933ef4", "r3-6856b2a0253db1f4a655c44f"]}
+{"id_corrida": "P4", "tipo": "positiva", "amenaza": "escaneo_puertos", "inicio": "2026-12-08T16:15:38.812584Z", "fin": "2026-12-08T16:16:13.812584Z", "incidentes": ["r3-0eb0a66b380d7e24d5dbac47", "r3-bf5f4427afa8b67743ec5afe"]}
+{"id_corrida": "L4", "tipo": "legitima", "amenaza": null, "inicio": "2026-12-08T16:16:15.572531Z", "fin": "2026-12-08T16:16:50.572531Z", "incidentes": []}
+{"id_corrida": "P5", "tipo": "positiva", "amenaza": "barrido_hosts", "inicio": "2026-12-08T16:17:06.274259Z", "fin": "2026-12-08T16:17:41.274259Z", "incidentes": ["r3-14cfae399eb27a89428741b4"]}
+{"id_corrida": "P6", "tipo": "positiva", "amenaza": "barrido_hosts", "inicio": "2026-12-08T16:17:41.896662Z", "fin": "2026-12-08T16:18:16.896662Z", "incidentes": []}
+{"id_corrida": "L5", "tipo": "legitima", "amenaza": null, "inicio": "2026-12-08T16:18:18.938990Z", "fin": "2026-12-08T16:18:53.938990Z", "incidentes": []}
+{"id_corrida": "P7", "tipo": "positiva", "amenaza": "escaneo_puertos", "inicio": "2026-12-08T16:18:54.784436Z", "fin": "2026-12-08T16:20:04.784436Z", "incidentes": ["r3-245dab4d02ea397f0b468dcd", "r3-814105c76be0315e1e390073"]}
+{"id_corrida": "L6", "tipo": "legitima", "amenaza": null, "inicio": "2026-12-08T16:20:05.743325Z", "fin": "2026-12-08T16:20:40.743325Z", "incidentes": []}
+{"id_corrida": "P6b", "tipo": "positiva", "amenaza": "barrido_hosts", "inicio": "2026-12-08T16:25:40.405896Z", "fin": "2026-12-08T16:26:15.405896Z", "incidentes": []}
+{"id_corrida": "P6c", "tipo": "positiva", "amenaza": "barrido_hosts", "inicio": "2026-12-08T16:26:15.983361Z", "fin": "2026-12-08T16:26:50.983361Z", "incidentes": []}
+{"id_corrida": "P6d", "tipo": "positiva", "amenaza": "barrido_hosts", "inicio": "2026-12-08T16:27:57.383611Z", "fin": "2026-12-08T16:28:32.383611Z", "incidentes": []}

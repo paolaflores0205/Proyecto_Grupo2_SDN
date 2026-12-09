@@ -1,0 +1,124 @@
+{
+ "steal_app_pct": 10,
+ "latencia_ms": {
+  "tcp": {
+   "n": 20,
+   "mediana": 2.3,
+   "p95": 10.4,
+   "min": 2.04,
+   "max": 14.31
+  },
+  "tls": {
+   "n": 20,
+   "mediana": 76.2,
+   "p95": 221.6,
+   "min": 18.41,
+   "max": 287.26
+  },
+  "scrypt_verificacion_app": {
+   "n": 10,
+   "mediana": 915.5,
+   "p95": 1462.9,
+   "min": 398.26,
+   "max": 1478.74
+  },
+  "health_sincronizacion": {
+   "n": 10,
+   "mediana": 568.8,
+   "p95": 1473.9,
+   "min": 366.27,
+   "max": 1503.14
+  },
+  "get_formulario": {
+   "n": 20,
+   "mediana": 70.2,
+   "p95": 272.5,
+   "min": 24.9,
+   "max": 331.7
+  },
+  "post_login_hasta_303": {
+   "n": 20,
+   "mediana": 2314.9,
+   "p95": 3468.0,
+   "min": 1265.59,
+   "max": 4371.16
+  },
+  "303_a_primer_acceso_lms": {
+   "n": 20,
+   "mediana": 12.6,
+   "p95": 15.1,
+   "min": 12.29,
+   "max": 20.66
+  },
+  "get_panel": {
+   "n": 20,
+   "mediana": 1035.6,
+   "p95": 1274.8,
+   "min": 548.79,
+   "max": 1322.31
+  },
+  "post_logout": {
+   "n": 20,
+   "mediana": 871.6,
+   "p95": 1710.1,
+   "min": 558.71,
+   "max": 1767.52
+  },
+  "logout_a_corte_lms": {
+   "n": 20,
+   "mediana": 300.7,
+   "p95": 300.8,
+   "min": 300.65,
+   "max": 300.96
+  }
+ },
+ "ciclos": {
+  "total": 20,
+  "login_303": 20,
+  "lms_bloqueado_antes_del_login": 20,
+  "otros_codigos": []
+ },
+ "capacidad": {
+  "duracion_s": 60,
+  "logins_ok": 13,
+  "logins_por_s": 0.22,
+  "por_terminal": {
+   "h3": 4,
+   "h1": 4,
+   "h2": 5
+  },
+  "fallidos": {
+   "h3": [],
+   "h1": [
+    503
+   ],
+   "h2": [
+    503
+   ]
+  },
+  "login_ms": {
+   "n": 13,
+   "mediana": 7072.3,
+   "p95": 9304.5,
+   "min": 2045.7,
+   "max": 9848.1
+  }
+ },
+ "loginguard": {
+  "fallos_codigos": [
+   401,
+   401,
+   401,
+   401,
+   401,
+   401,
+   401,
+   401
+  ],
+  "invalidos_rechazados_pct": 100.0,
+  "correcta_tras_8_fallos_h2": 429,
+  "correcta_tras_8_fallos_h3": 429,
+  "cuenta_b_h3": null,
+  "desbloqueo_estimado": "2026-12-09T14:21:10.923530Z"
+ }
+}

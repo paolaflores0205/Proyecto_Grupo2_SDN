@@ -1,0 +1,789 @@
+{
+ "metricas": {
+  "por_amenaza": {
+   "barrido_hosts": {
+    "deteccion": {
+     "numerador": 1,
+     "denominador": 5,
+     "proporcion": 0.2
+    },
+    "mitigacion_verificada": {
+     "numerador": 1,
+     "denominador": 5,
+     "proporcion": 0.2
+    },
+    "tiempo_deteccion": {
+     "n": 0,
+     "mediana_ms": null,
+     "max_ms": null,
+     "nota": "solo atacantes con NTP (h1-h3)"
+    },
+    "tiempo_mitigacion": {
+     "n": 1,
+     "media_ms": 667.275,
+     "p95_ms": 667.275
+    }
+   },
+   "escaneo_puertos": {
+    "deteccion": {
+     "numerador": 5,
+     "denominador": 5,
+     "proporcion": 1.0
+    },
+    "mitigacion_verificada": {
+     "numerador": 5,
+     "denominador": 5,
+     "proporcion": 1.0
+    },
+    "tiempo_deteccion": {
+     "n": 4,
+     "mediana_ms": 8.6,
+     "max_ms": 9.6,
+     "nota": "solo atacantes con NTP (h1-h3)"
+    },
+    "tiempo_mitigacion": {
+     "n": 5,
+     "media_ms": 759.18,
+     "p95_ms": 1163.127
+    }
+   }
+  },
+  "corridas_legitimas_con_alerta": {
+   "numerador": 0,
+   "denominador": 6,
+   "proporcion": 0.0
+  },
+  "corridas_legitimas_con_bloqueo": {
+   "numerador": 0,
+   "denominador": 6,
+   "proporcion": 0.0
+  },
+  "incidentes_en_corridas_legitimas": {
+   "numerador": 0,
+   "denominador": 11,
+   "proporcion": 0.0
+  },
+  "incidentes_sin_corrida": []
+ },
+ "tiempos_bloqueo": {
+  "primer_evento_a_alerta": {
+   "n": 6,
+   "mediana_ms": 4.0,
+   "p95_ms": 5.0,
+   "min_ms": 0.0,
+   "max_ms": 5.0
+  },
+  "alerta_a_decision": {
+   "n": 6,
+   "mediana_ms": 152.65,
+   "p95_ms": 312.2,
+   "min_ms": 57.8,
+   "max_ms": 312.2
+  },
+  "decision_a_regla": {
+   "n": 6,
+   "mediana_ms": 557.1,
+   "p95_ms": 948.5,
+   "min_ms": 230.1,
+   "max_ms": 948.5
+  },
+  "alerta_a_regla": {
+   "n": 6,
+   "mediana_ms": 709.8,
+   "p95_ms": 1163.1,
+   "min_ms": 287.9,
+   "max_ms": 1163.1
+  }
+ },
+ "reglas_observadas": [
+  {
+   "switch": "sw2",
+   "match": {
+    "eth_src": "fa:16:3e:53:96:3e",
+    "eth_type": "0x0x800",
+    "in_port": "3",
+    "ip_proto": "0x6",
+    "ipv4_dst": "192.168.10.101",
+    "ipv4_src": "192.168.10.1"
+   },
+   "primera_vista": 1796746362.064,
+   "ultima_vista": 1796746391.069,
+   "vida_observada_s": 29.0
+  },
+  {
+   "switch": "sw2",
+   "match": {
+    "eth_src": "fa:16:3e:a1:30:9f",
+    "eth_type": "0x0x800",
+    "in_port": "4",
+    "ip_proto": "0x6",
+    "ipv4_dst": "192.168.10.102",
+    "ipv4_src": "192.168.10.2"
+   },
+   "primera_vista": 1796746433.078,
+   "ultima_vista": 1796746462.084,
+   "vida_observada_s": 29.0
+  },
+  {
+   "switch": "sw2",
+   "match": {
+    "eth_src": "fa:16:3e:e0:26:a7",
+    "eth_type": "0x0x800",
+    "in_port": "5",
+    "ip_proto": "0x6",
+    "ipv4_dst": "192.168.10.102",
+    "ipv4_src": "192.168.10.3"
+   },
+   "primera_vista": 1796746505.093,
+   "ultima_vista": 1796746534.097,
+   "vida_observada_s": 29.0
+  },
+  {
+   "switch": "sw3",
+   "match": {
+    "eth_src": "fa:16:3e:e3:32:d5",
+    "eth_type": "0x0x800",
+    "in_port": "3",
+    "ip_proto": "0x6",
+    "ipv4_dst": "192.168.10.1",
+    "ipv4_src": "192.168.10.102"
+   },
+   "primera_vista": 1796746540.099,
+   "ultima_vista": 1796746569.105,
+   "vida_observada_s": 29.0
+  },
+  {
+   "switch": "sw3",
+   "match": {
+    "eth_src": "fa:16:3e:ce:27:f8",
+    "eth_type": "0x0x800",
+    "in_port": "4",
+    "ip_proto": "0x6",
+    "ipv4_dst": "192.168.10.0/255.255.255.0",
+    "ipv4_src": "192.168.10.101"
+   },
+   "primera_vista": 1796746628.118,
+   "ultima_vista": 1796746657.124,
+   "vida_observada_s": 29.0
+  },
+  {
+   "switch": "sw2",
+   "match": {
+    "eth_src": "fa:16:3e:53:96:3e",
+    "eth_type": "0x0x800",
+    "in_port": "3",
+    "ip_proto": "0x6",
+    "ipv4_dst": "192.168.10.102",
+    "ipv4_src": "192.168.10.1"
+   },
+   "primera_vista": 1796746736.14,
+   "ultima_vista": 1796746795.153,
+   "vida_observada_s": 59.0
+  },
+  {
+   "switch": "sw2",
+   "match": {
+    "eth_src": "fa:16:3e:a1:30:9f",
+    "eth_type": "0x0x800",
+    "in_port": "4",
+    "ip_proto": "0x6",
+    "ipv4_dst": "192.168.10.101",
+    "ipv4_src": "192.168.10.2"
+   },
+   "primera_vista": 1796746878.17,
+   "ultima_vista": 1796746921.178,
+   "vida_observada_s": 43.0
+  }
+ ],
+ "recursos": {
+  "app": {
+   "sdn-p03-events": {
+    "muestras": 298,
+    "cpu_pct_mediana": 0.5,
+    "cpu_pct_max": 44.4,
+    "rss_mib_max": 27.8
+   }
+  },
+  "ids": {
+   "sdn-p03-ids": {
+    "muestras": 300,
+    "cpu_pct_mediana": 1.0,
+    "cpu_pct_max": 1.5,
+    "rss_mib_max": 84.1
+   },
+   "sdn-p03-collector": {
+    "muestras": 300,
+    "cpu_pct_mediana": 0.5,
+    "cpu_pct_max": 2.0,
+    "rss_mib_max": 20.5
+   }
+  }
+ },
+ "decisiones_sin_corrida": [],
+ "corridas": {
+  "L1": {
+   "tipo": "legitima",
+   "amenaza_esperada": null,
+   "origen": "h1",
+   "modo": "portal",
+   "inicio": "2026-12-08T16:12:05.367128Z",
+   "agente": {
+    "solicitudes": 15,
+    "http_200": 15,
+    "otros": [],
+    "t_inicio": 1796746325.3671284,
+    "t_fin": 1796746342.3048944
+   },
+   "continuidad": {
+    "testigo": "h2",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "P1": {
+   "tipo": "positiva",
+   "amenaza_esperada": "escaneo_puertos",
+   "origen": "h1",
+   "modo": "escaneo",
+   "inicio": "2026-12-08T16:12:41.194171Z",
+   "agente": {
+    "destino": "192.168.10.101",
+    "puertos": [
+     8080,
+     8119
+    ],
+    "intentos": 40,
+    "abiertos": 0,
+    "t_inicio": 1796746361.1941712,
+    "t_fin": 1796746362.2131033
+   },
+   "continuidad": {
+    "testigo": "h2",
+    "portal_http": "200"
+   },
+   "decisiones": [
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "bloqueo_verificado",
+     "motivo": "regla_confirmada",
+     "dst_ip": "192.168.10.101",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 3,
+     "t_alerta": "2026-12-08T16:12:41.202159Z",
+     "t_regla_verificada": "2026-12-08T16:12:41.954432Z",
+     "vence_en": "2026-12-08T16:13:11.865668Z"
+    },
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "sin_bloqueo",
+     "motivo": "mitigacion_activa",
+     "dst_ip": "192.168.10.101",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 3,
+     "t_alerta": "2026-12-08T16:12:41.208245Z",
+     "t_regla_verificada": null,
+     "vence_en": null
+    }
+   ]
+  },
+  "L2": {
+   "tipo": "legitima",
+   "amenaza_esperada": null,
+   "origen": "h2",
+   "modo": "portal",
+   "inicio": "2026-12-08T16:13:17.063996Z",
+   "agente": {
+    "solicitudes": 15,
+    "http_200": 15,
+    "otros": [],
+    "t_inicio": 1796746397.063996,
+    "t_fin": 1796746413.9048786
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "P2": {
+   "tipo": "positiva",
+   "amenaza_esperada": "escaneo_puertos",
+   "origen": "h2",
+   "modo": "escaneo",
+   "inicio": "2026-12-08T16:13:52.349079Z",
+   "agente": {
+    "destino": "192.168.10.102",
+    "puertos": [
+     9000,
+     9039
+    ],
+    "intentos": 40,
+    "abiertos": 0,
+    "t_inicio": 1796746432.3490794,
+    "t_fin": 1796746433.3681924
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": [
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "bloqueo_verificado",
+     "motivo": "regla_confirmada",
+     "dst_ip": "192.168.10.102",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 4,
+     "t_alerta": "2026-12-08T16:13:52.358289Z",
+     "t_regla_verificada": "2026-12-08T16:13:52.927649Z",
+     "vence_en": "2026-12-08T16:14:22.872505Z"
+    },
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "sin_bloqueo",
+     "motivo": "mitigacion_activa",
+     "dst_ip": "192.168.10.102",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 4,
+     "t_alerta": "2026-12-08T16:13:52.363971Z",
+     "t_regla_verificada": null,
+     "vence_en": null
+    }
+   ]
+  },
+  "L3": {
+   "tipo": "legitima",
+   "amenaza_esperada": null,
+   "origen": "h3",
+   "modo": "portal",
+   "inicio": "2026-12-08T16:14:28.240157Z",
+   "agente": {
+    "solicitudes": 15,
+    "http_200": 15,
+    "otros": [],
+    "t_inicio": 1796746468.2401571,
+    "t_fin": 1796746485.0235023
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "P3": {
+   "tipo": "positiva",
+   "amenaza_esperada": "escaneo_puertos",
+   "origen": "h3",
+   "modo": "escaneo",
+   "inicio": "2026-12-08T16:15:03.535635Z",
+   "agente": {
+    "destino": "192.168.10.102",
+    "puertos": [
+     9100,
+     9139
+    ],
+    "intentos": 40,
+    "abiertos": 0,
+    "t_inicio": 1796746503.5356355,
+    "t_fin": 1796746504.5565517
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": [
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "bloqueo_verificado",
+     "motivo": "regla_confirmada",
+     "dst_ip": "192.168.10.102",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 5,
+     "t_alerta": "2026-12-08T16:15:03.545189Z",
+     "t_regla_verificada": "2026-12-08T16:15:04.708316Z",
+     "vence_en": "2026-12-08T16:15:34.652862Z"
+    },
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "sin_bloqueo",
+     "motivo": "mitigacion_activa",
+     "dst_ip": "192.168.10.102",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 5,
+     "t_alerta": "2026-12-08T16:15:03.550700Z",
+     "t_regla_verificada": null,
+     "vence_en": null
+    }
+   ]
+  },
+  "P4": {
+   "tipo": "positiva",
+   "amenaza_esperada": "escaneo_puertos",
+   "origen": "h4",
+   "modo": "escaneo",
+   "inicio": "2026-12-08T16:15:38.812584Z",
+   "agente": {
+    "destino": "192.168.10.1",
+    "puertos": [
+     9200,
+     9239
+    ],
+    "intentos": 40,
+    "abiertos": 0,
+    "t_inicio": 1796746545.0705843,
+    "t_fin": 1796746546.0927415
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": [
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "bloqueo_verificado",
+     "motivo": "regla_confirmada",
+     "dst_ip": "192.168.10.1",
+     "switch": "00:00:00:00:00:00:00:03",
+     "puerto": 3,
+     "t_alerta": "2026-12-08T16:15:39.794398Z",
+     "t_regla_verificada": "2026-12-08T16:15:40.082265Z",
+     "vence_en": "2026-12-08T16:16:10.046720Z"
+    },
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "sin_bloqueo",
+     "motivo": "mitigacion_activa",
+     "dst_ip": "192.168.10.1",
+     "switch": "00:00:00:00:00:00:00:03",
+     "puerto": 3,
+     "t_alerta": "2026-12-08T16:15:39.800510Z",
+     "t_regla_verificada": null,
+     "vence_en": null
+    }
+   ]
+  },
+  "L4": {
+   "tipo": "legitima",
+   "amenaza_esperada": null,
+   "origen": "h1",
+   "modo": "mixto",
+   "inicio": "2026-12-08T16:16:15.572531Z",
+   "agente": {
+    "ciclos": 8,
+    "portal_200": 8,
+    "lms_notas_rc": [
+     11,
+     11
+    ],
+    "t_inicio": 1796746575.5725307,
+    "t_fin": 1796746624.7378526
+   },
+   "continuidad": {
+    "testigo": "h2",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "P5": {
+   "tipo": "positiva",
+   "amenaza_esperada": "barrido_hosts",
+   "origen": "h5",
+   "modo": "barrido",
+   "inicio": "2026-12-08T16:17:06.274259Z",
+   "agente": {
+    "destinos": [
+     "192.168.10.1",
+     "192.168.10.2",
+     "192.168.10.3",
+     "192.168.10.254"
+    ],
+    "puerto": 443,
+    "respuestas": {
+     "192.168.10.1": 11,
+     "192.168.10.2": 11,
+     "192.168.10.3": 11,
+     "192.168.10.254": 11
+    },
+    "t_inicio": 1796746627.5212588,
+    "t_fin": 1796746628.5273688
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": [
+    {
+     "amenaza": "barrido_hosts",
+     "accion": "bloqueo_verificado",
+     "motivo": "regla_confirmada",
+     "dst_ip": "192.168.10.3",
+     "switch": "00:00:00:00:00:00:00:03",
+     "puerto": 4,
+     "t_alerta": "2026-12-08T16:17:07.275644Z",
+     "t_regla_verificada": "2026-12-08T16:17:07.942919Z",
+     "vence_en": "2026-12-08T16:17:37.888910Z"
+    }
+   ]
+  },
+  "P6": {
+   "tipo": "positiva",
+   "amenaza_esperada": "barrido_hosts",
+   "origen": "h5",
+   "modo": "ping",
+   "inicio": "2026-12-08T16:17:41.896662Z",
+   "agente": {
+    "destinos": [
+     "192.168.10.1",
+     "192.168.10.2",
+     "192.168.10.3",
+     "192.168.10.254"
+    ],
+    "rc": {
+     "192.168.10.1": 1,
+     "192.168.10.2": 1,
+     "192.168.10.3": 1,
+     "192.168.10.254": 1
+    },
+    "t_inicio": 1796746663.1436615,
+    "t_fin": 1796746664.1526866
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "L5": {
+   "tipo": "legitima",
+   "amenaza_esperada": null,
+   "origen": "h2",
+   "modo": "portal",
+   "inicio": "2026-12-08T16:18:18.938990Z",
+   "agente": {
+    "solicitudes": 100,
+    "http_200": 100,
+    "otros": [],
+    "t_inicio": 1796746698.93899,
+    "t_fin": 1796746718.0839853
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "P7": {
+   "tipo": "positiva",
+   "amenaza_esperada": "escaneo_puertos",
+   "origen": "h1",
+   "modo": "escaneo",
+   "inicio": "2026-12-08T16:18:54.784436Z",
+   "agente": {
+    "destino": "192.168.10.102",
+    "puertos": [
+     9300,
+     9339
+    ],
+    "intentos": 40,
+    "abiertos": 0,
+    "t_inicio": 1796746734.784436,
+    "t_fin": 1796746735.803412
+   },
+   "continuidad": {
+    "testigo": "h2",
+    "portal_http": "200"
+   },
+   "decisiones": [
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "bloqueo_verificado",
+     "motivo": "regla_confirmada",
+     "dst_ip": "192.168.10.102",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 3,
+     "t_alerta": "2026-12-08T16:18:54.791838Z",
+     "t_regla_verificada": "2026-12-08T16:18:55.815111Z",
+     "vence_en": "2026-12-08T16:19:55.742107Z"
+    },
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "sin_bloqueo",
+     "motivo": "mitigacion_activa",
+     "dst_ip": "192.168.10.102",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 3,
+     "t_alerta": "2026-12-08T16:18:54.797463Z",
+     "t_regla_verificada": null,
+     "vence_en": null
+    }
+   ]
+  },
+  "L6": {
+   "tipo": "legitima",
+   "amenaza_esperada": null,
+   "origen": "h3",
+   "modo": "portal",
+   "inicio": "2026-12-08T16:20:05.743325Z",
+   "agente": {
+    "solicitudes": 15,
+    "http_200": 15,
+    "otros": [],
+    "t_inicio": 1796746805.7433255,
+    "t_fin": 1796746822.2459042
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "B1": {
+   "tipo": "umbral",
+   "amenaza_esperada": "escaneo_puertos",
+   "origen": "h2",
+   "modo": "escaneo",
+   "inicio": "2026-12-08T16:20:41.605018Z",
+   "agente": {
+    "destino": "192.168.10.101",
+    "puertos": [
+     9400,
+     9418
+    ],
+    "intentos": 19,
+    "abiertos": 0,
+    "t_inicio": 1796746841.6050184,
+    "t_fin": 1796746842.616544
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "B2": {
+   "tipo": "umbral",
+   "amenaza_esperada": "escaneo_puertos",
+   "origen": "h2",
+   "modo": "escaneo",
+   "inicio": "2026-12-08T16:21:16.903769Z",
+   "agente": {
+    "destino": "192.168.10.101",
+    "puertos": [
+     9500,
+     9519
+    ],
+    "intentos": 20,
+    "abiertos": 0,
+    "t_inicio": 1796746876.9037688,
+    "t_fin": 1796746877.9146256
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": [
+    {
+     "amenaza": "escaneo_puertos",
+     "accion": "bloqueo_verificado",
+     "motivo": "regla_confirmada",
+     "dst_ip": "192.168.10.101",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 4,
+     "t_alerta": "2026-12-08T16:21:16.912287Z",
+     "t_regla_verificada": "2026-12-08T16:21:17.251513Z",
+     "vence_en": "2026-12-08T16:22:17.210235Z"
+    }
+   ]
+  },
+  "P6b": {
+   "tipo": "positiva",
+   "amenaza_esperada": "barrido_hosts",
+   "origen": "h5",
+   "modo": "ping",
+   "inicio": "2026-12-08T16:25:40.405896Z",
+   "agente": {
+    "destinos": [
+     "192.168.10.1",
+     "192.168.10.2",
+     "192.168.10.3",
+     "192.168.10.254"
+    ],
+    "rc": {
+     "192.168.10.1": 1,
+     "192.168.10.2": 1,
+     "192.168.10.3": 1,
+     "192.168.10.254": 1
+    },
+    "t_inicio": 1796747141.6538959,
+    "t_fin": 1796747142.6600845
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "P6c": {
+   "tipo": "positiva",
+   "amenaza_esperada": "barrido_hosts",
+   "origen": "h4",
+   "modo": "ping",
+   "inicio": "2026-12-08T16:26:15.983361Z",
+   "agente": {
+    "destinos": [
+     "192.168.10.1",
+     "192.168.10.2",
+     "192.168.10.3",
+     "192.168.10.254",
+     "192.168.10.101"
+    ],
+    "rc": {
+     "192.168.10.1": 1,
+     "192.168.10.2": 1,
+     "192.168.10.3": 1,
+     "192.168.10.254": 1,
+     "192.168.10.101": 1
+    },
+    "t_inicio": 1796747182.2443607,
+    "t_fin": 1796747183.2555668
+   },
+   "continuidad": {
+    "testigo": "h1",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  },
+  "P6d": {
+   "tipo": "positiva",
+   "amenaza_esperada": "barrido_hosts",
+   "origen": "h1",
+   "modo": "ping",
+   "inicio": "2026-12-08T16:27:57.383611Z",
+   "agente": {
+    "destinos": [
+     "192.168.10.2",
+     "192.168.10.3",
+     "192.168.10.10",
+     "192.168.10.101",
+     "192.168.10.102",
+     "192.168.10.254"
+    ],
+    "rc": {
+     "192.168.10.2": 1,
+     "192.168.10.3": 1,
+     "192.168.10.10": 1,
+     "192.168.10.101": 1,
+     "192.168.10.102": 1,
+     "192.168.10.254": 1
+    },
+    "t_inicio": 1796747277.383611,
+    "t_fin": 1796747278.4045174
+   },
+   "continuidad": {
+    "testigo": "h2",
+    "portal_http": "200"
+   },
+   "decisiones": []
+  }
+ }
+}

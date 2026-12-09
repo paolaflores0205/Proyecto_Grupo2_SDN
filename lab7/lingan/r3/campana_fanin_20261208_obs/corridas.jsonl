@@ -1,0 +1,7 @@
+{"id_corrida": "N1", "tipo": "legitima", "amenaza": null, "inicio": "2026-12-08T17:58:12.890097Z", "fin": "2026-12-08T17:58:52.890097Z", "incidentes": []}
+{"id_corrida": "N2", "tipo": "legitima", "amenaza": null, "inicio": "2026-12-08T17:58:56.892669Z", "fin": "2026-12-08T17:59:36.892669Z", "incidentes": []}
+{"id_corrida": "N3", "tipo": "legitima", "amenaza": null, "inicio": "2026-12-08T17:59:40.892087Z", "fin": "2026-12-08T18:00:20.892087Z", "incidentes": []}
+{"id_corrida": "C3", "tipo": "positiva", "amenaza": "ataque_coordinado", "inicio": "2026-12-08T18:02:27.901757Z", "fin": "2026-12-08T18:03:42.901757Z", "incidentes": ["r3-93f5ca5c3729efdb9314ffbd"]}
+{"id_corrida": "C1", "tipo": "positiva", "amenaza": "ataque_coordinado", "inicio": "2026-12-08T18:03:46.894473Z", "fin": "2026-12-08T18:05:01.894473Z", "incidentes": ["r3-cf3b908da50182a4bee93d25"]}
+{"id_corrida": "C2", "tipo": "positiva", "amenaza": "ataque_coordinado", "inicio": "2026-12-08T18:05:05.893230Z", "fin": "2026-12-08T18:06:20.893230Z", "incidentes": ["r3-671836d489cbfcdbdf902c7c"]}
+{"id_corrida": "CAP", "tipo": "positiva", "amenaza": "ataque_coordinado", "inicio": "2026-12-08T18:06:24.898600Z", "fin": "2026-12-08T18:08:44.898600Z", "incidentes": ["r3-4de866c54cf9b23382307c8d"]}

@@ -1,0 +1,22 @@
+GRANT USAGE ON *.* TO `sdn_dti`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`admin_accounts` TO `sdn_dti`@`127.0.0.1`
+GRANT SELECT, INSERT ON `sdn_g2`.`admin_events` TO `sdn_dti`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE (`revoked_at`) ON `sdn_g2`.`admin_sessions` TO `sdn_dti`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`auth_events` TO `sdn_dti`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`resources` TO `sdn_dti`@`127.0.0.1`
+GRANT SELECT, UPDATE (`allowed`) ON `sdn_g2`.`role_permissions` TO `sdn_dti`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`roles` TO `sdn_dti`@`127.0.0.1`
+GRANT SELECT (`created_at`, `enforcement_state`, `expires_at`, `network_state`, `revoked_at`, `session_state`, `terminal_ip`, `token_hash`, `user_id`), UPDATE (`enforcement_state`, `network_state`, `revoked_at`, `session_state`) ON `sdn_g2`.`sessions` TO `sdn_dti`@`127.0.0.1`
+GRANT SELECT (`active`, `display_name`, `id`, `role_id`, `username`), UPDATE (`active`, `role_id`) ON `sdn_g2`.`users` TO `sdn_dti`@`127.0.0.1`
+GRANT USAGE ON *.* TO `sdn_portal`@`127.0.0.1`
+GRANT SELECT, INSERT ON `sdn_g2`.`auth_events` TO `sdn_portal`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE ON `sdn_g2`.`network_rules` TO `sdn_portal`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`policy_revision` TO `sdn_portal`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`resources` TO `sdn_portal`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`role_permissions` TO `sdn_portal`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`roles` TO `sdn_portal`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE ON `sdn_g2`.`sessions` TO `sdn_portal`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`users` TO `sdn_portal`@`127.0.0.1`
+GRANT USAGE ON *.* TO `sdn_r4_ro`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`roles` TO `sdn_r4_ro`@`127.0.0.1`
+GRANT SELECT ON `sdn_g2`.`sessions` TO `sdn_r4_ro`@`127.0.0.1`

@@ -1,0 +1,434 @@
+14:22:42 sw2: sin reglas R3
+14:22:42 sw3: sin reglas R3
+14:22:43 sw2: sin reglas R3
+14:22:43 sw3: sin reglas R3
+14:22:45 sw2: sin reglas R3
+14:22:45 sw3: sin reglas R3
+14:22:46 sw2: sin reglas R3
+14:22:46 sw3: sin reglas R3
+14:22:47 sw2: sin reglas R3
+14:22:47 sw3: sin reglas R3
+14:22:48 sw2: sin reglas R3
+14:22:48 sw3: sin reglas R3
+14:22:49 sw2: sin reglas R3
+14:22:49 sw3: sin reglas R3
+14:22:50 sw2: sin reglas R3
+14:22:50 sw3: sin reglas R3
+14:22:51 sw2: sin reglas R3
+14:22:51 sw3: sin reglas R3
+14:22:53 sw2: sin reglas R3
+14:22:53 sw3: sin reglas R3
+14:22:54 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 30 s | paquetes descartados 50
+14:22:54 sw3: sin reglas R3
+14:22:55 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 29 s | paquetes descartados 54
+14:22:55 sw3: sin reglas R3
+14:22:56 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 28 s | paquetes descartados 55
+14:22:56 sw3: sin reglas R3
+14:22:57 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 27 s | paquetes descartados 56
+14:22:57 sw3: sin reglas R3
+14:22:58 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 26 s | paquetes descartados 56
+14:22:58 sw3: sin reglas R3
+14:22:59 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 24 s | paquetes descartados 57
+14:22:59 sw3: sin reglas R3
+14:23:00 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 23 s | paquetes descartados 58
+14:23:01 sw3: sin reglas R3
+14:23:02 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 22 s | paquetes descartados 58
+14:23:02 sw3: sin reglas R3
+14:23:03 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 21 s | paquetes descartados 58
+14:23:03 sw3: sin reglas R3
+14:23:04 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 20 s | paquetes descartados 59
+14:23:04 sw3: sin reglas R3
+14:23:05 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 19 s | paquetes descartados 60
+14:23:05 sw3: sin reglas R3
+14:23:06 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 18 s | paquetes descartados 60
+14:23:06 sw3: sin reglas R3
+14:23:07 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 16 s | paquetes descartados 61
+14:23:07 sw3: sin reglas R3
+14:23:08 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 15 s | paquetes descartados 62
+14:23:08 sw3: sin reglas R3
+14:23:10 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 14 s | paquetes descartados 62
+14:23:10 sw3: sin reglas R3
+14:23:11 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 13 s | paquetes descartados 62
+14:23:11 sw3: sin reglas R3
+14:23:12 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 12 s | paquetes descartados 63
+14:23:12 sw3: sin reglas R3
+14:23:13 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 11 s | paquetes descartados 64
+14:23:13 sw3: sin reglas R3
+14:23:14 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 10 s | paquetes descartados 64
+14:23:14 sw3: sin reglas R3
+14:23:15 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 9 s | paquetes descartados 64
+14:23:15 sw3: sin reglas R3
+14:23:16 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 7 s | paquetes descartados 66
+14:23:16 sw3: sin reglas R3
+14:23:17 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 6 s | paquetes descartados 66
+14:23:17 sw3: sin reglas R3
+14:23:19 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 5 s | paquetes descartados 66
+14:23:19 sw3: sin reglas R3
+14:23:20 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 4 s | paquetes descartados 67
+14:23:20 sw3: sin reglas R3
+14:23:21 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 3 s | paquetes descartados 68
+14:23:21 sw3: sin reglas R3
+14:23:22 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 2 s | paquetes descartados 68
+14:23:22 sw3: sin reglas R3
+14:23:23 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 1 s | paquetes descartados 68
+14:23:23 sw3: sin reglas R3
+14:23:24 sw2: sin reglas R3
+14:23:24 sw3: sin reglas R3
+14:23:25 sw2: sin reglas R3
+14:23:25 sw3: sin reglas R3
+14:23:26 sw2: sin reglas R3
+14:23:27 sw3: sin reglas R3
+14:23:28 sw2: sin reglas R3
+14:23:28 sw3: sin reglas R3
+14:23:29 sw2: sin reglas R3
+14:23:29 sw3: sin reglas R3
+14:23:30 sw2: sin reglas R3
+14:23:30 sw3: sin reglas R3
+14:23:31 sw2: sin reglas R3
+14:23:31 sw3: sin reglas R3
+14:23:32 sw2: sin reglas R3
+14:23:32 sw3: sin reglas R3
+14:23:33 sw2: sin reglas R3
+14:23:33 sw3: sin reglas R3
+14:23:34 sw2: sin reglas R3
+14:23:34 sw3: sin reglas R3
+14:23:35 sw2: sin reglas R3
+14:23:35 sw3: sin reglas R3
+14:23:37 sw2: sin reglas R3
+14:23:37 sw3: sin reglas R3
+14:23:38 sw2: sin reglas R3
+14:23:38 sw3: sin reglas R3
+14:23:39 sw2: sin reglas R3
+14:23:39 sw3: sin reglas R3
+14:23:40 sw2: sin reglas R3
+14:23:40 sw3: sin reglas R3
+14:23:41 sw2: sin reglas R3
+14:23:41 sw3: sin reglas R3
+14:23:42 sw2: sin reglas R3
+14:23:42 sw3: sin reglas R3
+14:23:43 sw2: sin reglas R3
+14:23:43 sw3: sin reglas R3
+14:23:44 sw2: sin reglas R3
+14:23:45 sw3: sin reglas R3
+14:23:46 sw2: sin reglas R3
+14:23:46 sw3: sin reglas R3
+14:23:47 sw2: sin reglas R3
+14:23:47 sw3: sin reglas R3
+14:23:48 sw2: sin reglas R3
+14:23:48 sw3: sin reglas R3
+14:23:49 sw2: sin reglas R3
+14:23:49 sw3: sin reglas R3
+14:23:50 sw2: sin reglas R3
+14:23:50 sw3: sin reglas R3
+14:23:51 sw2: sin reglas R3
+14:23:51 sw3: sin reglas R3
+14:23:52 sw2: sin reglas R3
+14:23:52 sw3: sin reglas R3
+14:23:53 sw2: sin reglas R3
+14:23:54 sw3: sin reglas R3
+14:23:55 sw2: sin reglas R3
+14:23:55 sw3: sin reglas R3
+14:23:56 sw2: sin reglas R3
+14:23:56 sw3: sin reglas R3
+14:23:57 sw2: sin reglas R3
+14:23:57 sw3: sin reglas R3
+14:23:58 sw2: sin reglas R3
+14:23:58 sw3: sin reglas R3
+14:23:59 sw2: sin reglas R3
+14:23:59 sw3: sin reglas R3
+14:24:00 sw2: sin reglas R3
+14:24:00 sw3: sin reglas R3
+14:24:01 sw2: sin reglas R3
+14:24:02 sw3: sin reglas R3
+14:24:03 sw2: sin reglas R3
+14:24:03 sw3: sin reglas R3
+14:24:04 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 30 s | paquetes descartados 7
+14:24:04 sw3: sin reglas R3
+14:24:05 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 29 s | paquetes descartados 16
+14:24:05 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 60 s | paquetes descartados 53
+14:24:05 sw3: sin reglas R3
+14:24:06 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 28 s | paquetes descartados 30
+14:24:06 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 58 s | paquetes descartados 63
+14:24:06 sw3: sin reglas R3
+14:24:07 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 27 s | paquetes descartados 36
+14:24:07 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 57 s | paquetes descartados 69
+14:24:07 sw3: sin reglas R3
+14:24:08 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 26 s | paquetes descartados 36
+14:24:08 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 56 s | paquetes descartados 73
+14:24:08 sw3: sin reglas R3
+14:24:09 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 25 s | paquetes descartados 37
+14:24:09 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 55 s | paquetes descartados 73
+14:24:09 sw3: sin reglas R3
+14:24:10 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 23 s | paquetes descartados 38
+14:24:10 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 54 s | paquetes descartados 74
+14:24:11 sw3: sin reglas R3
+14:24:12 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 22 s | paquetes descartados 38
+14:24:12 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 53 s | paquetes descartados 77
+14:24:12 sw3: sin reglas R3
+14:24:13 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 21 s | paquetes descartados 38
+14:24:13 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 52 s | paquetes descartados 77
+14:24:13 sw3: sin reglas R3
+14:24:14 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 20 s | paquetes descartados 40
+14:24:14 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 50 s | paquetes descartados 77
+14:24:14 sw3: sin reglas R3
+14:24:15 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 19 s | paquetes descartados 40
+14:24:15 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 49 s | paquetes descartados 78
+14:24:15 sw3: sin reglas R3
+14:24:16 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 18 s | paquetes descartados 40
+14:24:16 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 48 s | paquetes descartados 79
+14:24:16 sw3: sin reglas R3
+14:24:17 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 17 s | paquetes descartados 41
+14:24:17 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 47 s | paquetes descartados 79
+14:24:17 sw3: sin reglas R3
+14:24:18 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 15 s | paquetes descartados 42
+14:24:18 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 46 s | paquetes descartados 82
+14:24:18 sw3: sin reglas R3
+14:24:20 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 14 s | paquetes descartados 42
+14:24:20 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 45 s | paquetes descartados 83
+14:24:20 sw3: sin reglas R3
+14:24:21 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 13 s | paquetes descartados 42
+14:24:21 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 44 s | paquetes descartados 83
+14:24:21 sw3: sin reglas R3
+14:24:22 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 12 s | paquetes descartados 43
+14:24:22 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 43 s | paquetes descartados 83
+14:24:22 sw3: sin reglas R3
+14:24:23 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 11 s | paquetes descartados 44
+14:24:23 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 41 s | paquetes descartados 84
+14:24:23 sw3: sin reglas R3
+14:24:24 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 10 s | paquetes descartados 44
+14:24:24 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 40 s | paquetes descartados 85
+14:24:24 sw3: sin reglas R3
+14:24:25 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 9 s | paquetes descartados 45
+14:24:25 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 39 s | paquetes descartados 85
+14:24:25 sw3: sin reglas R3
+14:24:26 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 8 s | paquetes descartados 46
+14:24:26 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 38 s | paquetes descartados 85
+14:24:26 sw3: sin reglas R3
+14:24:27 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 6 s | paquetes descartados 46
+14:24:27 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 37 s | paquetes descartados 87
+14:24:28 sw3: sin reglas R3
+14:24:29 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 5 s | paquetes descartados 46
+14:24:29 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 36 s | paquetes descartados 87
+14:24:29 sw3: sin reglas R3
+14:24:30 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 4 s | paquetes descartados 47
+14:24:30 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 35 s | paquetes descartados 87
+14:24:30 sw3: sin reglas R3
+14:24:31 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 3 s | paquetes descartados 48
+14:24:31 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 34 s | paquetes descartados 88
+14:24:31 sw3: sin reglas R3
+14:24:32 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 2 s | paquetes descartados 48
+14:24:32 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 32 s | paquetes descartados 91
+14:24:32 sw3: sin reglas R3
+14:24:33 sw2: DROP 192.168.10.2 -> 192.168.10.10 | puerto 4 | MAC fa:16:3e:a1:30:9f | quedan 1 s | paquetes descartados 49
+14:24:33 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 31 s | paquetes descartados 91
+14:24:33 sw3: sin reglas R3
+14:24:34 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 30 s | paquetes descartados 91
+14:24:34 sw3: sin reglas R3
+14:24:35 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 29 s | paquetes descartados 92
+14:24:35 sw3: sin reglas R3
+14:24:36 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 28 s | paquetes descartados 93
+14:24:37 sw3: sin reglas R3
+14:24:38 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 27 s | paquetes descartados 93
+14:24:38 sw3: sin reglas R3
+14:24:39 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 26 s | paquetes descartados 94
+14:24:39 sw3: sin reglas R3
+14:24:40 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 25 s | paquetes descartados 95
+14:24:40 sw3: sin reglas R3
+14:24:41 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 23 s | paquetes descartados 95
+14:24:41 sw3: sin reglas R3
+14:24:42 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 22 s | paquetes descartados 95
+14:24:42 sw3: sin reglas R3
+14:24:43 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 21 s | paquetes descartados 96
+14:24:43 sw3: sin reglas R3
+14:24:44 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 20 s | paquetes descartados 97
+14:24:44 sw3: sin reglas R3
+14:24:45 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 19 s | paquetes descartados 97
+14:24:46 sw3: sin reglas R3
+14:24:47 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 18 s | paquetes descartados 98
+14:24:47 sw3: sin reglas R3
+14:24:48 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 17 s | paquetes descartados 99
+14:24:48 sw3: sin reglas R3
+14:24:49 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 16 s | paquetes descartados 99
+14:24:49 sw3: sin reglas R3
+14:24:50 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 14 s | paquetes descartados 99
+14:24:50 sw3: sin reglas R3
+14:24:51 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 13 s | paquetes descartados 100
+14:24:51 sw3: sin reglas R3
+14:24:52 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 12 s | paquetes descartados 101
+14:24:52 sw3: sin reglas R3
+14:24:53 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 11 s | paquetes descartados 101
+14:24:53 sw3: sin reglas R3
+14:24:54 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 10 s | paquetes descartados 102
+14:24:55 sw3: sin reglas R3
+14:24:56 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 9 s | paquetes descartados 103
+14:24:56 sw3: sin reglas R3
+14:24:57 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 8 s | paquetes descartados 103
+14:24:57 sw3: sin reglas R3
+14:24:58 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 6 s | paquetes descartados 105
+14:24:58 sw3: sin reglas R3
+14:24:59 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 5 s | paquetes descartados 106
+14:24:59 sw3: sin reglas R3
+14:25:00 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 4 s | paquetes descartados 107
+14:25:00 sw3: sin reglas R3
+14:25:01 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 3 s | paquetes descartados 107
+14:25:01 sw3: sin reglas R3
+14:25:02 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 2 s | paquetes descartados 107
+14:25:02 sw3: sin reglas R3
+14:25:04 sw2: DROP 192.168.10.3 -> 192.168.10.10 | puerto 5 | MAC fa:16:3e:e0:26:a7 | quedan 1 s | paquetes descartados 109
+14:25:04 sw3: sin reglas R3
+14:25:05 sw2: sin reglas R3
+14:25:05 sw3: sin reglas R3
+14:25:06 sw2: sin reglas R3
+14:25:06 sw3: sin reglas R3
+14:25:07 sw2: sin reglas R3
+14:25:07 sw3: sin reglas R3
+14:25:08 sw2: sin reglas R3
+14:25:08 sw3: sin reglas R3
+14:25:09 sw2: sin reglas R3
+14:25:09 sw3: sin reglas R3
+14:25:10 sw2: sin reglas R3
+14:25:10 sw3: sin reglas R3
+14:25:11 sw2: sin reglas R3
+14:25:11 sw3: sin reglas R3
+14:25:13 sw2: sin reglas R3
+14:25:13 sw3: sin reglas R3
+14:25:14 sw2: sin reglas R3
+14:25:14 sw3: sin reglas R3
+14:25:15 sw2: sin reglas R3
+14:25:15 sw3: sin reglas R3
+14:25:16 sw2: sin reglas R3
+14:25:16 sw3: sin reglas R3
+14:25:17 sw2: sin reglas R3
+14:25:17 sw3: sin reglas R3
+14:25:18 sw2: sin reglas R3
+14:25:18 sw3: sin reglas R3
+14:25:19 sw2: sin reglas R3
+14:25:19 sw3: sin reglas R3
+14:25:21 sw2: sin reglas R3
+14:25:21 sw3: sin reglas R3
+14:25:22 sw2: sin reglas R3
+14:25:22 sw3: sin reglas R3
+14:25:23 sw2: sin reglas R3
+14:25:23 sw3: sin reglas R3
+14:25:24 sw2: sin reglas R3
+14:25:24 sw3: sin reglas R3
+14:25:25 sw2: sin reglas R3
+14:25:25 sw3: sin reglas R3
+14:25:26 sw2: sin reglas R3
+14:25:26 sw3: sin reglas R3
+14:25:27 sw2: sin reglas R3
+14:25:27 sw3: sin reglas R3
+14:25:28 sw2: sin reglas R3
+14:25:29 sw3: sin reglas R3
+14:25:30 sw2: sin reglas R3
+14:25:30 sw3: sin reglas R3
+14:25:31 sw2: sin reglas R3
+14:25:31 sw3: sin reglas R3
+14:25:32 sw2: sin reglas R3
+14:25:32 sw3: sin reglas R3
+14:25:33 sw2: sin reglas R3
+14:25:33 sw3: sin reglas R3
+14:25:34 sw2: sin reglas R3
+14:25:34 sw3: sin reglas R3
+14:25:35 sw2: sin reglas R3
+14:25:35 sw3: sin reglas R3
+14:25:36 sw2: sin reglas R3
+14:25:36 sw3: sin reglas R3
+14:25:37 sw2: sin reglas R3
+14:25:38 sw3: sin reglas R3
+14:25:39 sw2: sin reglas R3
+14:25:39 sw3: sin reglas R3
+14:25:40 sw2: sin reglas R3
+14:25:40 sw3: sin reglas R3
+14:25:41 sw2: sin reglas R3
+14:25:41 sw3: sin reglas R3
+14:25:42 sw2: sin reglas R3
+14:25:42 sw3: sin reglas R3
+14:25:43 sw2: sin reglas R3
+14:25:43 sw3: sin reglas R3
+14:25:44 sw2: sin reglas R3
+14:25:44 sw3: sin reglas R3
+14:25:45 sw2: sin reglas R3
+14:25:45 sw3: sin reglas R3
+14:25:47 sw2: sin reglas R3
+14:25:47 sw3: sin reglas R3
+14:25:48 sw2: sin reglas R3
+14:25:48 sw3: sin reglas R3
+14:25:49 sw2: sin reglas R3
+14:25:49 sw3: sin reglas R3
+14:25:50 sw2: sin reglas R3
+14:25:50 sw3: sin reglas R3
+14:25:51 sw2: sin reglas R3
+14:25:51 sw3: sin reglas R3
+14:25:52 sw2: sin reglas R3
+14:25:52 sw3: sin reglas R3
+14:25:53 sw2: sin reglas R3
+14:25:53 sw3: sin reglas R3
+14:25:54 sw2: sin reglas R3
+14:25:54 sw3: sin reglas R3
+14:25:56 sw2: sin reglas R3
+14:25:56 sw3: sin reglas R3
+14:25:57 sw2: sin reglas R3
+14:25:57 sw3: sin reglas R3
+14:25:58 sw2: sin reglas R3
+14:25:58 sw3: sin reglas R3
+14:25:59 sw2: sin reglas R3
+14:25:59 sw3: sin reglas R3
+14:26:00 sw2: sin reglas R3
+14:26:00 sw3: sin reglas R3
+14:26:01 sw2: sin reglas R3
+14:26:01 sw3: sin reglas R3
+14:26:02 sw2: sin reglas R3
+14:26:02 sw3: sin reglas R3
+14:26:03 sw2: sin reglas R3
+14:26:03 sw3: sin reglas R3
+14:26:05 sw2: sin reglas R3
+14:26:05 sw3: sin reglas R3
+14:26:06 sw2: sin reglas R3
+14:26:06 sw3: sin reglas R3
+14:26:07 sw2: sin reglas R3
+14:26:07 sw3: sin reglas R3
+14:26:08 sw2: sin reglas R3
+14:26:08 sw3: sin reglas R3
+14:26:09 sw2: sin reglas R3
+14:26:09 sw3: sin reglas R3
+14:26:10 sw2: sin reglas R3
+14:26:10 sw3: sin reglas R3
+14:26:11 sw2: sin reglas R3
+14:26:11 sw3: sin reglas R3
+14:26:12 sw2: sin reglas R3
+14:26:13 sw3: sin reglas R3
+14:26:14 sw2: sin reglas R3
+14:26:14 sw3: sin reglas R3
+14:26:15 sw2: sin reglas R3
+14:26:15 sw3: sin reglas R3
+14:26:16 sw2: sin reglas R3
+14:26:16 sw3: sin reglas R3
+14:26:17 sw2: sin reglas R3
+14:26:17 sw3: sin reglas R3
+14:26:18 sw2: sin reglas R3
+14:26:18 sw3: sin reglas R3
+14:26:19 sw2: sin reglas R3
+14:26:19 sw3: sin reglas R3
+14:26:20 sw2: sin reglas R3
+14:26:20 sw3: sin reglas R3
+14:26:21 sw2: sin reglas R3
+14:26:22 sw3: sin reglas R3
+14:26:23 sw2: sin reglas R3
+14:26:23 sw3: sin reglas R3
+14:26:24 sw2: sin reglas R3
+14:26:24 sw3: sin reglas R3
+14:26:25 sw2: sin reglas R3
+14:26:25 sw3: sin reglas R3
+14:26:26 sw2: sin reglas R3
+14:26:26 sw3: sin reglas R3
+14:26:27 sw2: sin reglas R3
+14:26:27 sw3: sin reglas R3
+14:26:28 sw2: sin reglas R3
+14:26:28 sw3: sin reglas R3
+14:26:29 sw2: sin reglas R3
+14:26:29 sw3: sin reglas R3
+14:26:30 sw2: sin reglas R3
+14:26:31 sw3: sin reglas R3
+14:26:32 sw2: sin reglas R3
+14:26:32 sw3: sin reglas R3

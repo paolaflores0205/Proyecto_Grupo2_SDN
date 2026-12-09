@@ -1,0 +1,90 @@
+{
+ "fecha_utc": "2026-12-08",
+ "alcance": "Prueba de punta a punta en VNRT con el receptor R3 en servicio (modo enforce), sin instancias aisladas ni eventos sintéticos",
+ "estimulo": {
+  "origen": "h3 192.168.10.3 (sw2 puerto 5)",
+  "destino": "h5 192.168.10.101",
+  "accion": "40 conexiones TCP a puertos 8080-8119 en 1,02 s (python3 socket)",
+  "inicio": "2026-12-08T16:00:52.752Z",
+  "fin": "2026-12-08T16:00:53.864Z"
+ },
+ "incidentes_receptor": [
+  {
+   "version_esquema": 1,
+   "id_incidente": "r3-862248310f8698c3409df923",
+   "id_decision": "r3-862248310f8698c3409df923-1",
+   "amenaza": "escaneo_puertos",
+   "src_ip": "192.168.10.3",
+   "src_mac": "fa:16:3e:e0:26:a7",
+   "dst_ip": "192.168.10.101",
+   "switch": "00:00:00:00:00:00:00:02",
+   "puerto": 5,
+   "t_primer_evento": "2026-12-08T16:00:52.828273Z",
+   "t_alerta": "2026-12-08T16:00:52.833304Z",
+   "t_decision": "2026-12-08T16:00:54.039434Z",
+   "t_regla_verificada": "2026-12-08T16:00:54.427621Z",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "nombre_regla": "g2-r3-862248310f8698c3409df923",
+   "vence_en": "2026-12-08T16:01:24.332432Z"
+  },
+  {
+   "version_esquema": 1,
+   "id_incidente": "r3-7b18514d836700a6e2ffe65a",
+   "id_decision": "r3-7b18514d836700a6e2ffe65a-1",
+   "amenaza": "escaneo_puertos",
+   "src_ip": "192.168.10.3",
+   "src_mac": "fa:16:3e:e0:26:a7",
+   "dst_ip": "192.168.10.101",
+   "switch": "00:00:00:00:00:00:00:02",
+   "puerto": 5,
+   "t_primer_evento": "2026-12-08T16:00:52.833753Z",
+   "t_alerta": "2026-12-08T16:00:52.839392Z",
+   "t_decision": "2026-12-08T16:00:54.495489Z",
+   "t_regla_verificada": null,
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "nombre_regla": null,
+   "vence_en": null
+  }
+ ],
+ "tiempos_ms": {
+  "alerta_a_decision": 1206.1,
+  "decision_a_regla_verificada": 388.2,
+  "primer_evento_a_regla": 1599.3
+ },
+ "regla_sw2": {
+  "primera_observacion": "2026-12-08T16:00:54.434695Z",
+  "ultima_observacion": "2026-12-08T16:01:24.359373Z",
+  "observaciones_con_regla": 53,
+  "match": {
+   "in_port": "5",
+   "eth_src": "fa:16:3e:e0:26:a7",
+   "eth_type": "0x0x800",
+   "ip_proto": "0x6",
+   "ipv4_src": "192.168.10.3",
+   "ipv4_dst": "192.168.10.101"
+  },
+  "accion": "drop",
+  "retirada": "sin reglas de prioridad 30000 en sw2 desde la siguiente lectura (sondeo cada ~0,6 s desde el controlador)"
+ },
+ "continuidad": {
+  "h1_portal_antes": 200,
+  "h3_portal_antes": 200,
+  "h3_portal_durante": 200,
+  "h1_portal_durante": 200,
+  "h3_portal_despues": 200
+ },
+ "observaciones": [
+  "La segunda decisión (sin_bloqueo, mitigacion_activa) evita duplicar la regla mientras la primera está vigente.",
+  "h5:8080 no responde a h3 ni antes ni después del bloqueo (política de acceso), así que la prueba del bloqueo es la regla en la tabla de sw2, no el resultado de la conexión.",
+  "Duración 30 s = primer nivel de escalamiento [30, 60, 120]."
+ ],
+ "registros_crudos": [
+  "escaneo.log",
+  "durante.log",
+  "despues.log",
+  "incidentes.log",
+  "sw2_poll.log"
+ ]
+}

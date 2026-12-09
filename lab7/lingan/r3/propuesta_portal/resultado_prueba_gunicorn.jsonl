@@ -1,0 +1,5 @@
+0
+{"caso": "actual_w1_t2", "args": ["--workers", "1", "--threads", "2"], "conexiones_mudas": 10, "consultas": 54, "exitosas": 5, "sin_respuesta_desde_s": 0.0, "sin_respuesta_hasta_s": 74.1, "segundos_sin_servicio": 24.5}
+{"caso": "w4_t16", "args": ["--workers", "4", "--threads", "16"], "conexiones_mudas": 10, "consultas": 150, "exitosas": 150, "sin_respuesta_desde_s": null, "sin_respuesta_hasta_s": null, "segundos_sin_servicio": 0.0}
+{"caso": "w4_t16_40mudas", "args": ["--workers", "4", "--threads", "16"], "conexiones_mudas": 40, "consultas": 148, "exitosas": 148, "sin_respuesta_desde_s": null, "sin_respuesta_hasta_s": null, "segundos_sin_servicio": 0.0}
+{"caso": "w4_t32_40mudas", "args": ["--workers", "4", "--threads", "32"], "conexiones_mudas": 40, "consultas": 149, "exitosas": 149, "sin_respuesta_desde_s": null, "sin_respuesta_hasta_s": null, "segundos_sin_servicio": 0.0}

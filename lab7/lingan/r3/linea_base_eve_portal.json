@@ -1,0 +1,193 @@
+{
+  "escenario": "Cruce con las conexiones HTTPS exitosas por IP y puerto de origen y destino",
+  "referencia": "linea_base_portal.json",
+  "inicio_utc": "2026-12-05T16:51:42.519878+00:00",
+  "fin_utc": "2026-12-05T16:52:05.964642+00:00",
+  "conexiones_exitosas": 9,
+  "ventana_s": 10,
+  "sensores": {
+    "p03": {
+      "ruta": "/var/log/suricata-p03/eve.json",
+      "registros": [],
+      "resumen_por_host": {
+        "h1": {
+          "ip": "192.168.10.1",
+          "registros_flow": 0,
+          "maximos": null
+        },
+        "h2": {
+          "ip": "192.168.10.2",
+          "registros_flow": 0,
+          "maximos": null
+        },
+        "h3": {
+          "ip": "192.168.10.3",
+          "registros_flow": 0,
+          "maximos": null
+        },
+        "h4": {
+          "ip": "192.168.10.102",
+          "registros_flow": 0,
+          "maximos": null
+        },
+        "h5": {
+          "ip": "192.168.10.101",
+          "registros_flow": 0,
+          "maximos": null
+        }
+      }
+    },
+    "secundario": {
+      "ruta": "/var/log/suricata/eve.json",
+      "registros": [
+        {
+          "event_type": "flow",
+          "src_ip": "192.168.10.2",
+          "src_port": 53132,
+          "dest_ip": "192.168.10.10",
+          "dest_port": 443,
+          "in_iface": "ens4",
+          "proto": "TCP",
+          "flow": {
+            "start": "2026-12-05T16:51:43.426144+0000"
+          }
+        },
+        {
+          "event_type": "flow",
+          "src_ip": "192.168.10.3",
+          "src_port": 35302,
+          "dest_ip": "192.168.10.10",
+          "dest_port": 443,
+          "in_iface": "ens4",
+          "proto": "TCP",
+          "flow": {
+            "start": "2026-12-05T16:51:43.307489+0000"
+          }
+        },
+        {
+          "event_type": "flow",
+          "src_ip": "192.168.10.1",
+          "src_port": 51522,
+          "dest_ip": "192.168.10.10",
+          "dest_port": 443,
+          "in_iface": "ens4",
+          "proto": "TCP",
+          "flow": {
+            "start": "2026-12-05T16:51:43.418186+0000"
+          }
+        },
+        {
+          "event_type": "flow",
+          "src_ip": "192.168.10.3",
+          "src_port": 49490,
+          "dest_ip": "192.168.10.10",
+          "dest_port": 443,
+          "in_iface": "ens4",
+          "proto": "TCP",
+          "flow": {
+            "start": "2026-12-05T16:51:53.161797+0000"
+          }
+        },
+        {
+          "event_type": "flow",
+          "src_ip": "192.168.10.2",
+          "src_port": 40062,
+          "dest_ip": "192.168.10.10",
+          "dest_port": 443,
+          "in_iface": "ens4",
+          "proto": "TCP",
+          "flow": {
+            "start": "2026-12-05T16:51:53.171600+0000"
+          }
+        },
+        {
+          "event_type": "flow",
+          "src_ip": "192.168.10.1",
+          "src_port": 37864,
+          "dest_ip": "192.168.10.10",
+          "dest_port": 443,
+          "in_iface": "ens4",
+          "proto": "TCP",
+          "flow": {
+            "start": "2026-12-05T16:51:53.227534+0000"
+          }
+        },
+        {
+          "event_type": "flow",
+          "src_ip": "192.168.10.2",
+          "src_port": 53288,
+          "dest_ip": "192.168.10.10",
+          "dest_port": 443,
+          "in_iface": "ens4",
+          "proto": "TCP",
+          "flow": {
+            "start": "2026-12-05T16:52:03.270038+0000"
+          }
+        },
+        {
+          "event_type": "flow",
+          "src_ip": "192.168.10.3",
+          "src_port": 38998,
+          "dest_ip": "192.168.10.10",
+          "dest_port": 443,
+          "in_iface": "ens4",
+          "proto": "TCP",
+          "flow": {
+            "start": "2026-12-05T16:52:03.170992+0000"
+          }
+        },
+        {
+          "event_type": "flow",
+          "src_ip": "192.168.10.1",
+          "src_port": 52488,
+          "dest_ip": "192.168.10.10",
+          "dest_port": 443,
+          "in_iface": "ens4",
+          "proto": "TCP",
+          "flow": {
+            "start": "2026-12-05T16:52:02.637042+0000"
+          }
+        }
+      ],
+      "resumen_por_host": {
+        "h1": {
+          "ip": "192.168.10.1",
+          "registros_flow": 3,
+          "maximos": {
+            "destinos_distintos": 1,
+            "puertos_distintos": 1,
+            "puertos_distintos_en_un_destino": 1
+          }
+        },
+        "h2": {
+          "ip": "192.168.10.2",
+          "registros_flow": 3,
+          "maximos": {
+            "destinos_distintos": 1,
+            "puertos_distintos": 1,
+            "puertos_distintos_en_un_destino": 1
+          }
+        },
+        "h3": {
+          "ip": "192.168.10.3",
+          "registros_flow": 3,
+          "maximos": {
+            "destinos_distintos": 1,
+            "puertos_distintos": 1,
+            "puertos_distintos_en_un_destino": 1
+          }
+        },
+        "h4": {
+          "ip": "192.168.10.102",
+          "registros_flow": 0,
+          "maximos": null
+        },
+        "h5": {
+          "ip": "192.168.10.101",
+          "registros_flow": 0,
+          "maximos": null
+        }
+      }
+    }
+  }
+}

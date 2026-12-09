@@ -1,0 +1,110 @@
+{
+ "fuente": "EVE de P03 (VM suricata), 08/12/2026 17:58-18:10 UTC, con src_port",
+ "eventos": 1453,
+ "configuracion_fanin": {
+  "window_s": 10,
+  "min_sources": 2,
+  "per_source": 30,
+  "join_s": 60,
+  "alert_only": true
+ },
+ "receptor_en_servicio": {
+  "B2": {
+   "incidentes": 1,
+   "decisiones": 2,
+   "origenes": {
+    "192.168.10.2": 1,
+    "192.168.10.3": 1
+   },
+   "primera_alerta": "2026-12-08T18:01:13.746132Z"
+  },
+  "C3": {
+   "incidentes": 1,
+   "decisiones": 8,
+   "origenes": {
+    "192.168.10.1": 4,
+    "192.168.10.3": 4
+   },
+   "primera_alerta": "2026-12-08T18:02:30.203873Z"
+  },
+  "C1": {
+   "incidentes": 1,
+   "decisiones": 2,
+   "origenes": {
+    "192.168.10.2": 1,
+    "192.168.10.3": 1
+   },
+   "primera_alerta": "2026-12-08T18:03:51.569776Z"
+  },
+  "C2": {
+   "incidentes": 1,
+   "decisiones": 3,
+   "origenes": {
+    "192.168.10.1": 1,
+    "192.168.10.2": 1,
+    "192.168.10.3": 1
+   },
+   "primera_alerta": "2026-12-08T18:05:10.544209Z"
+  },
+  "CAP": {
+   "incidentes": 1,
+   "decisiones": 4,
+   "origenes": {
+    "192.168.10.2": 2,
+    "192.168.10.3": 2
+   },
+   "primera_alerta": "2026-12-08T18:07:26.660852Z"
+  }
+ },
+ "codigo_corregido": {
+  "B2": {
+   "incidentes": 1,
+   "decisiones": 2,
+   "origenes": {
+    "192.168.10.2": 1,
+    "192.168.10.3": 1
+   },
+   "primera_alerta": "2026-12-08T18:01:13.746132Z"
+  },
+  "C3": {
+   "incidentes": 1,
+   "decisiones": 2,
+   "origenes": {
+    "192.168.10.1": 1,
+    "192.168.10.3": 1
+   },
+   "primera_alerta": "2026-12-08T18:02:32.538330Z"
+  },
+  "C1": {
+   "incidentes": 1,
+   "decisiones": 2,
+   "origenes": {
+    "192.168.10.2": 1,
+    "192.168.10.3": 1
+   },
+   "primera_alerta": "2026-12-08T18:03:51.569776Z"
+  },
+  "C2": {
+   "incidentes": 1,
+   "decisiones": 3,
+   "origenes": {
+    "192.168.10.1": 1,
+    "192.168.10.2": 1,
+    "192.168.10.3": 1
+   },
+   "primera_alerta": "2026-12-08T18:05:10.544209Z"
+  },
+  "CAP": {
+   "incidentes": 1,
+   "decisiones": 4,
+   "origenes": {
+    "192.168.10.2": 2,
+    "192.168.10.3": 2
+   },
+   "primera_alerta": "2026-12-08T18:07:26.660852Z"
+  }
+ },
+ "motivos_codigo_corregido": {
+  "correlacion_en_observacion": 13
+ }
+}

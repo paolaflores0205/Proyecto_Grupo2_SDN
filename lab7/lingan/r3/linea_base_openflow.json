@@ -1,0 +1,68 @@
+{
+  "origen": "VNRT, GET de contadores de puerto de Floodlight desde el controlador por SSH",
+  "escenario": "tráfico observado sin carga generada durante la ventana",
+  "inicio_utc": "2026-12-05T15:17:20.480806+00:00",
+  "fin_utc": "2026-12-05T15:17:50.491138+00:00",
+  "hosts": {
+    "h1": {
+      "dpid": "00:00:00:00:00:00:00:02",
+      "port": "3",
+      "interval_s": 30.006999999997788,
+      "rx_bps": 0.0,
+      "tx_bps": 84.24700903123225,
+      "rx_pps": 0.0,
+      "tx_pps": 0.13330222947979786,
+      "rx_bytes": 0,
+      "tx_bytes": 316,
+      "status": "ok"
+    },
+    "h2": {
+      "dpid": "00:00:00:00:00:00:00:02",
+      "port": "4",
+      "interval_s": 30.006999999997788,
+      "rx_bps": 0.0,
+      "tx_bps": 84.24700903123225,
+      "rx_pps": 0.0,
+      "tx_pps": 0.13330222947979786,
+      "rx_bytes": 0,
+      "tx_bytes": 316,
+      "status": "ok"
+    },
+    "h3": {
+      "dpid": "00:00:00:00:00:00:00:02",
+      "port": "5",
+      "interval_s": 30.006999999997788,
+      "rx_bps": 0.0,
+      "tx_bps": 84.24700903123225,
+      "rx_pps": 0.0,
+      "tx_pps": 0.13330222947979786,
+      "rx_bytes": 0,
+      "tx_bytes": 316,
+      "status": "ok"
+    },
+    "h4": {
+      "dpid": "00:00:00:00:00:00:00:03",
+      "port": "3",
+      "interval_s": 30.00800000000163,
+      "rx_bps": 0.0,
+      "tx_bps": 84.24420154624976,
+      "rx_pps": 0.0,
+      "tx_pps": 0.1332977872567243,
+      "rx_bytes": 0,
+      "tx_bytes": 316,
+      "status": "ok"
+    },
+    "h5": {
+      "dpid": "00:00:00:00:00:00:00:03",
+      "port": "4",
+      "interval_s": 30.00800000000163,
+      "rx_bps": 0.0,
+      "tx_bps": 84.24420154624976,
+      "rx_pps": 0.0,
+      "tx_pps": 0.1332977872567243,
+      "rx_bytes": 0,
+      "tx_bytes": 316,
+      "status": "ok"
+    }
+  }
+}

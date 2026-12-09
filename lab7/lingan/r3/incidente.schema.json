@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Decisión de incidente R3, propuesta v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version_esquema", "id_incidente", "id_decision", "amenaza",
+    "src_ip", "src_mac", "dst_ip", "switch", "puerto",
+    "t_primer_evento", "t_alerta", "t_decision", "t_regla_verificada",
+    "accion", "motivo", "nombre_regla", "vence_en"
+  ],
+  "properties": {
+    "version_esquema": { "const": 1 },
+    "id_incidente": { "$ref": "#/$defs/identificador" },
+    "id_decision": { "$ref": "#/$defs/identificador" },
+    "amenaza": { "$ref": "#/$defs/identificador" },
+    "src_ip": { "type": "string", "format": "ipv4" },
+    "src_mac": {
+      "type": ["string", "null"],
+      "pattern": "^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$"
+    },
+    "dst_ip": { "type": ["string", "null"], "format": "ipv4" },
+    "switch": {
+      "type": ["string", "null"],
+      "pattern": "^(?:[0-9A-Fa-f]{2}:){7}[0-9A-Fa-f]{2}$"
+    },
+    "puerto": { "type": ["integer", "null"], "minimum": 1 },
+    "t_primer_evento": { "$ref": "#/$defs/utc_o_nulo" },
+    "t_alerta": { "$ref": "#/$defs/utc" },
+    "t_decision": { "$ref": "#/$defs/utc" },
+    "t_regla_verificada": { "$ref": "#/$defs/utc_o_nulo" },
+    "accion": { "enum": ["bloqueo_verificado", "sin_bloqueo", "error_mitigacion"] },
+    "motivo": { "$ref": "#/$defs/identificador" },
+    "nombre_regla": { "type": ["string", "null"], "minLength": 1 },
+    "vence_en": { "$ref": "#/$defs/utc_o_nulo" }
+  },
+  "if": {
+    "properties": { "accion": { "const": "bloqueo_verificado" } }
+  },
+  "then": {
+    "properties": {
+      "src_mac": { "type": "string" },
+      "switch": { "type": "string" },
+      "puerto": { "type": "integer" },
+      "t_regla_verificada": { "$ref": "#/$defs/utc" },
+      "nombre_regla": { "type": "string" },
+      "vence_en": { "$ref": "#/$defs/utc" }
+    }
+  },
+  "else": {
+    "properties": {
+      "t_regla_verificada": { "type": "null" },
+      "vence_en": { "type": "null" }
+    }
+  },
+  "$defs": {
+    "identificador": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "utc_o_nulo": { "anyOf": [{ "$ref": "#/$defs/utc" }, { "type": "null" }] }
+  }
+}

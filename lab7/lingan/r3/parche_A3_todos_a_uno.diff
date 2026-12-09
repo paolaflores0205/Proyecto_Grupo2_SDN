@@ -1,0 +1,1797 @@
+--- a/r3_general.py
++++ b/r3_general.py
+@@ -18,6 +18,7 @@
+ OBSERVATION_SID = 1103001
+ ICMP_OBSERVATION_SID = 1103002
+ OBSERVATION_SIDS = {OBSERVATION_SID, ICMP_OBSERVATION_SID}
++FAN_IN_THREAT = "ataque_coordinado"
+ IP_PROTOCOLS = {"TCP": "6", "UDP": "17", "ICMP": "1"}
+ CAPTURE_INTERFACES = {name for name, _ in EDGES.values()} | set(PORT_MIRRORS.values())
+ 
+@@ -44,6 +45,7 @@
+     second: float
+     sid: int
+     protocol: str | None
++    src_port: int | None = None
+ 
+     @classmethod
+     def read(cls, eve):
+@@ -69,9 +71,13 @@
+             raise ValueError("Observación TCP incompleta")
+         if sid == ICMP_OBSERVATION_SID and proto != "ICMP":
+             raise ValueError("Observación ICMP inválida")
++        # El puerto de origen distingue una conexión nueva de la retransmisión de su SYN.
++        source_port = eve.get("src_port")
++        if type(source_port) is not int or not 1 <= source_port <= 65535:
++            source_port = None
+         return cls(str(source), str(target), mac_address(mac) if mac else None, port, interface,
+                    timestamp(eve["timestamp"]).timestamp(), sid,
+-                   IP_PROTOCOLS.get(proto) if isinstance(proto, str) else None)
++                   IP_PROTOCOLS.get(proto) if isinstance(proto, str) else None, source_port)
+ 
+ 
+ class ScanWindow:
+@@ -101,6 +107,73 @@
+         return condition
+ 
+ 
++class FanInWindow:
++    """Conexiones de varios orígenes hacia un mismo destino:puerto ("todos a uno").
++
++    Con HTTPS el sensor solo ve metadatos de conexión. Un ataque coordinado se
++    distingue de una avalancha legítima porque cada participante abre muchas
++    conexiones (per_source) y no solo porque haya muchos orígenes (min_sources).
++    """
++
++    def __init__(self, seconds, min_sources, per_source, join_seconds=60):
++        self.seconds = seconds
++        self.min_sources = min_sources
++        self.per_source = per_source
++        self.join_seconds = join_seconds
++        self.entries = {}
++        self.open = {}
++        self.seen = {}
++        self.latest = float("-inf")
++
++    def feed(self, event, mac):
++        """Devuelve (participantes, primer_evento, incidente_abierto) o None.
++
++        Mientras un incidente sigue abierto para ese destino:puerto, un origen que
++        alcanza el umbral por su cuenta se incorpora al mismo incidente.
++        """
++        if event.port is None or event.protocol is None:
++            return None
++        self.latest = max(self.latest, event.second)
++        cutoff = self.latest - self.seconds
++        if event.second < cutoff:
++            return None
++        key = (event.dst, event.port, event.protocol)
++        if event.src_port is not None:
++            # Se cuentan conexiones, no paquetes: un SYN retransmitido repite el puerto de origen.
++            token = (key, mac, event.src_port)
++            previous = self.seen.get(token)
++            if previous is not None and previous >= cutoff:
++                return None
++            self.seen[token] = event.second
++            if len(self.seen) > 8192:
++                self.seen = {k: v for k, v in self.seen.items() if v >= cutoff}
++        entries = [e for e in self.entries.get(key, []) if e[0] >= cutoff]
++        entries.append((event.second, mac, event.src))
++        self.entries[key] = entries
++        if len(self.entries) > 1024:
++            self.entries = {k: v for k, v in self.entries.items() if v and v[-1][0] >= cutoff}
++            self.open = {k: v for k, v in self.open.items() if v["hasta"] >= cutoff}
++        counts = {}
++        for _, source, _ in entries:
++            counts[source] = counts.get(source, 0) + 1
++        heavy = {source for source, total in counts.items() if total >= self.per_source}
++        incident = self.open.get(key)
++        if incident is not None and incident["hasta"] < event.second:
++            del self.open[key]
++            incident = None
++        if not heavy or (incident is None and len(heavy) < self.min_sources):
++            return None
++        first = incident["primer_evento"] if incident else min(t for t, s, _ in entries if s in heavy)
++        last_ip = {source: ip for _, source, ip in entries if source in heavy}
++        self.entries[key] = [e for e in entries if e[1] not in heavy]
++        return sorted(last_ip.items()), first, incident
++
++    def opened(self, event, incident, first, members):
++        self.open[(event.dst, event.port, event.protocol)] = {
++            "id": incident, "primer_evento": first, "miembros": members,
++            "hasta": event.second + self.join_seconds}
++
++
+ class Journal:
+     """Guarda la decisión y el alcance de la regla antes del POST a Floodlight."""
+ 
+@@ -188,6 +261,27 @@
+         self.hosts = int(config.get("host_threshold", 4))
+         if not (1 <= self.window <= 120 and 2 <= self.ports <= 128 and 2 <= self.hosts <= 256):
+             raise ValueError("Ventana o umbrales de R3 inválidos")
++        # Antigüedad máxima de la ubicación en el Device Manager. Con reglas proactivas, Floodlight
++        # solo la renueva cuando un paquete del host llega al controlador (p. ej., ARP).
++        self.device_age = config.get("device_max_age_s", 300)
++        if type(self.device_age) is not int or not 60 <= self.device_age <= 7200:
++            raise ValueError("Antigüedad de ubicación de R3 inválida")
++        # Correlación "todos a uno": apagada si la configuración no trae el bloque fanin.
++        self.fan_in, self.fan_in_alert_only = None, True
++        fan_in = config.get("fanin")
++        if fan_in is not None:
++            seconds = fan_in.get("window_s", self.window)
++            sources = fan_in.get("min_sources", 2)
++            per_source = fan_in.get("per_source", 30)
++            join = fan_in.get("join_s", 60)
++            alert_only = fan_in.get("alert_only", True)
++            if (any(type(v) is not int for v in (seconds, sources, per_source, join))
++                    or type(alert_only) is not bool
++                    or not (1 <= seconds <= 120 and 2 <= sources <= 256 and 2 <= per_source <= 10000
++                            and 0 <= join <= 600)):
++                raise ValueError("Correlación por destino de R3 inválida")
++            self.fan_in = FanInWindow(seconds, sources, per_source, join)
++            self.fan_in_alert_only = alert_only
+         self.windows = {}
+         self.journal = Journal(folder)
+         self.backends = {
+@@ -233,6 +327,8 @@
+                 window = self.windows[window_key] = ScanWindow(self.window, self.ports, self.hosts)
+             detection = window.feed(event)
+             if detection is None:
++                if self.fan_in is not None and event.sid == OBSERVATION_SID:
++                    return self._fan_in(event, binding, assignments, now)
+                 return {"status": "OBSERVATION_ONLY"}
+             threat, first = detection
+         else:
+@@ -250,31 +346,78 @@
+         cached = self.journal.get(result["id_decision"])
+         if cached is not None:
+             return cached
+-        if {event.src, expected} & self.trusted:
++        observe = ("firma_en_observacion"
++                   if event.sid == ICMP_OBSERVATION_SID or event.sid in self.alert_only_sids else None)
++        return self._decide(result, binding, expected, ingress, event.src, event.mac, event.protocol, now, observe)
++
++    def _decide(self, result, binding, expected, ingress, source, mac, protocol, now, observe):
++        """Verifica identidad, confianza y modo; después mitiga o solo registra."""
++        if {source, expected} & self.trusted:
+             result["motivo"] = "origen_de_confianza"
+-        elif binding is not None and expected is not None and event.mac is not None:
++        elif binding is not None and expected is not None and mac is not None:
+             try:
+                 # El espejo de ingreso se enlaza a un puerto físico de OVS.
+-                valid = ingress is not None or verified_port(self.request, binding, now)
++                valid = ingress is not None or verified_port(self.request, binding, now, self.device_age)
+             except (OSError, RuntimeError, ValueError, TypeError):
+                 valid = False
+                 result["motivo"] = "controlador_no_verificado"
+             if valid:
+                 result.update(switch=binding.switch, puerto=binding.port)
+-                if event.sid == ICMP_OBSERVATION_SID or event.sid in self.alert_only_sids:
+-                    result["motivo"] = "firma_en_observacion"
++                if observe is not None:
++                    result["motivo"] = observe
+                 elif self.mode == "monitor":
+                     result["motivo"] = "modo_monitor"
+-                elif event.protocol is None:
++                elif protocol is None:
+                     result["motivo"] = "protocolo_no_verificado"
+                 else:
+-                    return self._mitigate(result, binding, now, event.protocol)
++                    return self._mitigate(result, binding, now, protocol)
+         self.journal.reserve(result, now)
+         self.journal.emit(result)
+         return result
+ 
++    def _scope(self, binding):
++        return f"{binding.switch}/{binding.port}/{binding.mac}"
++
++    def _fan_in(self, event, binding, assignments, now):
++        """Ataque coordinado: un incidente y una decisión por participante."""
++        if self.journal.active(self._scope(binding)):
++            # Un origen ya contenido no vuelve a contar hasta que vence su regla.
++            return {"status": "OBSERVATION_ONLY"}
++        hit = self.fan_in.feed(event, binding.mac)
++        if hit is None:
++            return {"status": "OBSERVATION_ONLY"}
++        participants, first, open_incident = hit
++        if open_incident is None:
++            key = [FAN_IN_THREAT, event.dst, event.port, event.protocol, first, [mac for mac, _ in participants]]
++            incident, offset = "r3-" + hashlib.sha256(json.dumps(key).encode()).hexdigest()[:24], 0
++            self.fan_in.opened(event, incident, first, len(participants))
++        else:
++            # Incorporación tardía: el origen alcanzó el umbral mientras el incidente seguía abierto.
++            incident, offset = open_incident["id"], open_incident["miembros"]
++            open_incident["miembros"] += len(participants)
++        results = []
++        for number, (mac, source) in enumerate(participants, start=offset + 1):
++            member = self.inventory[mac]
++            expected = member.network_ip or assignments.get(mac)
++            result = {
++                "version_esquema": 1, "id_incidente": incident, "id_decision": f"{incident}-{number}",
++                "amenaza": FAN_IN_THREAT, "src_ip": source, "src_mac": mac, "dst_ip": event.dst,
++                "switch": None, "puerto": None, "t_primer_evento": utc(first), "t_alerta": utc(event.second),
++                "t_decision": utc(max(now, event.second)), "t_regla_verificada": None, "accion": "sin_bloqueo",
++                "motivo": "identidad_no_verificada", "nombre_regla": None, "vence_en": None,
++            }
++            cached = self.journal.get(result["id_decision"])
++            if cached is not None:
++                results.append(cached)
++                continue
++            ingress = member if member.ingress_mirror else None
++            observe = "correlacion_en_observacion" if self.fan_in_alert_only else None
++            results.append(self._decide(result, member, expected, ingress, source, mac, event.protocol,
++                                        now, observe))
++        return {**results[0], "participantes": len(results)}
++
+     def _mitigate(self, result, binding, now, protocol):
+-        scope = f"{binding.switch}/{binding.port}/{binding.mac}"
++        scope = self._scope(binding)
+         if self.journal.active(scope):
+             result["motivo"] = "mitigacion_activa"
+             self.journal.reserve(result, now)
+@@ -283,8 +426,11 @@
+         count = self.journal.previous_blocks(scope, now - 600)
+         ttl = self.durations[min(count, len(self.durations) - 1)]
+         target = str(DATA) if result["amenaza"] == "barrido_hosts" else result["dst_ip"] + "/32"
++        # Un incidente coordinado tiene varias reglas: desde la segunda, el nombre sale de la decisión.
++        name = ("g2-" + result["id_incidente"] if result["id_decision"].endswith("-1")
++                else "g2-r3-" + hashlib.sha256(result["id_decision"].encode()).hexdigest()[:24])
+         rule = {
+-            "switch": binding.switch, "name": "g2-" + result["id_incidente"],
++            "switch": binding.switch, "name": name,
+             "table": "0", "priority": str(self.priority), "active": "true", "idle_timeout": "0",
+             "hard_timeout": str(ttl), "in_port": str(binding.port), "eth_type": "0x0800",
+             "eth_src": result["src_mac"], "ip_proto": protocol,
+--- a/r3_access.py
++++ b/r3_access.py
+@@ -101,8 +101,8 @@
+         }
+ 
+ 
+-def verified_port(request, binding, now):
+-    """Exige una ubicación única y reciente según el Device Manager."""
++def verified_port(request, binding, now, max_age=300):
++    """Exige una ubicación única y reciente (hasta max_age s) según el Device Manager."""
+     devices = request("/wm/device/")
+     if isinstance(devices, dict):
+         devices = devices.get("devices")
+@@ -121,7 +121,7 @@
+         return False
+     point = points[0]
+     return (
+-        -5 <= now - number(device.get("lastSeen", 0)) / 1000 <= 300
++        -5 <= now - number(device.get("lastSeen", 0)) / 1000 <= max_age
+         and point.get("errorStatus") is None
+         and point.get("switchDPID", "").lower() == binding.switch
+         and number(point.get("port")) == binding.port
+--- a/preparar_monitor_r3.py
++++ b/preparar_monitor_r3.py
+@@ -24,6 +24,14 @@
+     "p03_collector.py": "7fdac235097a5e84a4939cc7d2de355b7424709078861636f0faa643bcb1fb41",
+     "r3_general.py": "c6c684194cd295ff85b774f527b1bb943324248f8d58f624d54111ca2280724e",
+ }
++# Versiones que app-a3 puede reemplazar: A2 (verificada el 08/12) y la primera A3 en observación.
++A3_REPLACEABLE = {
++    "r3_general.py": {
++        "a339bc39e3c10827ada60251f8f0579b4b35836400bbb55168bf9058db4bcb1c",
++        "cbb3818e8a18b2999e61da35312d2492895f9a2a6b1f0f9c699ccb6b889b2004",
++    },
++    "r3_access.py": {"c723477083a4e719049dd271513779746490088a6dd0d1abffee2c501b202a0f"},
++}
+ SID = re.compile(r"\bsid\s*:\s*(\d+)\s*;")
+ 
+ 
+@@ -60,14 +68,16 @@
+                 candidate.unlink(missing_ok=True)
+ 
+ 
+-def code_files(names):
++def code_files(names, expected=EXPECTED_SOURCES):
+     changes = []
+     for name in names:
+         data = (BUNDLE / name).read_bytes()
+         compile(data, name, "exec")
+         change = Change.read(OPT / name, data)
+         if change.original != data:
+-            if change.original is not None and sha256(change.original).hexdigest() != EXPECTED_SOURCES.get(name):
++            allowed = expected.get(name)
++            allowed = {allowed} if isinstance(allowed, str) else set(allowed or ())
++            if change.original is not None and sha256(change.original).hexdigest() not in allowed:
+                 raise ValueError(f"Versión activa distinta de la revisada: {name}")
+             changes.append(change)
+     return changes
+@@ -173,6 +183,28 @@
+     return changes, ("sdn-p03-events.service",)
+ 
+ 
++def app_a3_plan(alert_only=True, remove=False):
++    """A3: correlación "todos a uno" y antigüedad de ubicación.
++
++    Toca r3_general.py, r3_access.py y, en r3, los campos fanin y device_max_age_s.
++    """
++    changes = [] if remove else code_files(("r3_general.py", "r3_access.py"), expected=A3_REPLACEABLE)
++    path = ETC / "receiver.json"
++    original = path.read_bytes()
++    data = json.loads(original)
++    policy = data["r3"]
++    if remove:
++        policy.pop("fanin", None)
++    else:
++        profile = json.loads((BUNDLE / "r3-g2.json").read_bytes())
++        fanin = dict(profile["fanin"])
++        fanin["alert_only"] = alert_only
++        policy["fanin"] = fanin
++        policy["device_max_age_s"] = profile["device_max_age_s"]
++    changes.append(update_json(path, original, data))
++    return changes, ("sdn-p03-events.service",)
++
++
+ def sensor_a2_plan():
+     rule_change, ids = sensor_rules()
+     path = ETC / "collector.json"
+@@ -259,7 +291,13 @@
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    plans = {"app": app_plan, "ids": sensor_plan, "app-a2": app_a2_plan, "ids-a2": sensor_a2_plan}
++    plans = {
++        "app": app_plan, "ids": sensor_plan, "app-a2": app_a2_plan, "ids-a2": sensor_a2_plan,
++        # app-a3: instala la correlación en observación; -bloqueo la activa; -retirar la apaga.
++        "app-a3": app_a3_plan,
++        "app-a3-bloqueo": lambda: app_a3_plan(alert_only=False),
++        "app-a3-retirar": lambda: app_a3_plan(remove=True),
++    }
+     parser.add_argument("role", choices=plans)
+     parser.add_argument("--apply", action="store_true")
+     args = parser.parse_args()
+@@ -271,7 +309,11 @@
+             check_receiver()
+         elif args.role == "ids-a2":
+             check_receiver(("monitor", "enforce"))
+-        message = "Firmas A2 actualizadas" if args.role.endswith("-a2") else "Monitor R3 activo"
++        message = {
++            "app-a3": "Correlación todos a uno activa en observación",
++            "app-a3-bloqueo": "Correlación todos a uno activa con bloqueo",
++            "app-a3-retirar": "Correlación todos a uno retirada",
++        }.get(args.role, "Firmas A2 actualizadas" if args.role.endswith("-a2") else "Monitor R3 activo")
+         apply(changes, services, success=message)
+     else:
+         pending = sum(change.original != change.replacement for change in changes)
+--- a/r3-g2.json
++++ b/r3-g2.json
+@@ -6,6 +6,7 @@
+   "host_threshold": 4,
+   "priority": 30000,
+   "durations_s": [30, 60, 120],
++  "device_max_age_s": 3600,
+   "signatures": {
+     "1103010": "sondeo_tcp_null",
+     "1103011": "sondeo_tcp_fin",
+@@ -20,5 +21,6 @@
+     {"mac": "fa:16:3e:e0:26:a7", "switch": "00:00:00:00:00:00:00:02", "port": 5},
+     {"mac": "fa:16:3e:e3:32:d5", "switch": "00:00:00:00:00:00:00:03", "port": 3, "static_ip": "192.168.10.102"},
+     {"mac": "fa:16:3e:ce:27:f8", "switch": "00:00:00:00:00:00:00:03", "port": 4, "static_ip": "192.168.10.101"}
+-  ]
++  ],
++  "fanin": {"window_s": 10, "min_sources": 2, "per_source": 30, "join_s": 60, "alert_only": true}
+ }
+--- a/README.md
++++ b/README.md
+@@ -50,6 +50,41 @@
+ 
+ El 06/12 se desplegó A2 y el receptor siguió en `enforce`. Suricata 7.0.3 aceptó las reglas. Una solicitud ICMP y una consulta HTTPS legítimas desde h1 quedaron registradas en EVE. El colector recibió HTTP 200 del receptor por ambas observaciones y el portal devolvió HTTP 200. Los casos positivos de las firmas y el barrido ICMP se validaron en el receptor con eventos EVE de prueba. [Evidencia del despliegue](evidencias/a2-validacion-vnrt-20261206.json)
+ 
++## A3 · Correlación «todos a uno»
++
++R3 correlaciona conexiones de varios hosts internos hacia un mismo destino:puerto. Con HTTPS, el sensor solo ve metadatos de conexión, de modo que la correlación usa la firma 1103001 y no requiere reglas nuevas en Suricata. Hay ataque coordinado cuando al menos dos orígenes abren cada uno 30 conexiones o más al mismo destino:puerto dentro de 10 s. Una avalancha de usuarios normales no cumple ese criterio, porque cada uno abre pocas conexiones. Un único origen intenso tampoco lo cumple. Mientras el incidente siga abierto (60 s), un origen que alcance el umbral por su cuenta se suma al mismo incidente. Se cuentan conexiones y no paquetes: un SYN retransmitido repite el puerto de origen y no suma.
++
++Cada participante recibe su propia decisión (`<id_incidente>-N`) y su propia regla de descarte hacia el destino /32, en el puerto de ingreso verificado. Aplica el escalamiento 30/60/120 s por alcance, como en el resto de R3. Un participante de `trusted_ips` queda registrado sin regla. Las copias del otro espejo no se cuentan dos veces. Si el bloque `fanin` no está presente, el receptor se comporta igual que A2. Con `alert_only: true`, registra la decisión `correlacion_en_observacion` sin instalar reglas.
++
++| Referencia del 08/12 | Conexiones por origen en 10 s | Resultado A3 |
++| --- | --- | --- |
++| Usuarios del portal (h1–h3) | 9–10 | Sin incidente |
++| Un solo origen intenso (L5) | 60 | Sin incidente (no es coordinado) |
++| Carga sintética de capacidad (3 hosts) | ≈70 | `ataque_coordinado` con los tres orígenes |
++
++Se reprocesaron 2409 observaciones EVE reales del 08/12, de 16:11 a 16:30 UTC, con y sin el bloque `fanin`. Las decisiones de escaneo y barrido quedaron idénticas a las de A2. Ninguna corrida legítima generó `ataque_coordinado`. La carga sintética agrupó h1, h3 y h2 en un incidente entre 16:22:44 y 16:22:45. Después de cerrarse la ventana de 60 s, h1 y h3 abrieron un segundo incidente a las 16:23:55. Las pruebas `test_fanin_r3.py` cubren el criterio, los umbrales, los espejos, la observación, la incorporación tardía y el escalamiento. La suite completa pasó con 43 pruebas en Windows y en Python 3.12.3 de la VM app. [Reproceso](evidencias/fanin-reproceso-20261208.json)
++
++### Observación en VNRT y correcciones (08/12)
++
++A3 se desplegó en observación a las 17:57:22 UTC. Las nueve corridas etiquetadas dieron el resultado esperado. No hubo decisiones en las tres corridas legítimas. Con 29 conexiones por bot no hubo incidente y con 30 sí. Los cuatro ataques generaron un incidente con todos los bots. De la alerta a la decisión pasaron 226,5 ms de mediana. La campaña mostró dos problemas:
++
++- **Identidad sin verificar.** 8 de 19 decisiones quedaron como `identidad_no_verificada`. `verified_port` exigía que el `lastSeen` del Device Manager tuviera menos de 300 s. Con reglas proactivas, Floodlight solo lo renueva cuando llega al controlador un paquete del host, como el ARP hacia el portal. h2 llevaba 776 s sin renovarse. El nuevo campo `device_max_age_s` fija esa antigüedad: vale 300 por omisión, como en A2, y 3600 en el perfil G2, que es el tiempo en que Floodlight retira un dispositivo inactivo. Se mantienen los demás requisitos: un solo dispositivo, un solo punto de conexión, sin error y en el switch y puerto del inventario. En sw2 la política de acceso solo deja pasar tráfico con el `in_port`, la `eth_src` y la `ipv4_src` del host, así que una MAC suplantada desde otro puerto se descarta en el switch. El cambio también rige para los escaneos.
++- **Paquetes en lugar de conexiones.** Contra el LMS, que no responde, cada conexión retransmitió su SYN: h1 y h3 sumaron 120 eventos con 40 puertos de origen distintos. Con el conteo por puerto de origen, el reproceso de esa campaña pasó de 8 decisiones a 2 en C3 y no cambió las demás corridas. La reproducción de las 2409 observaciones de 16:11 a 16:30 dio el mismo resultado.
++
++[Campaña en observación](evidencias/fanin-observacion-vnrt-20261208.json) · [Reproceso con el código corregido](evidencias/fanin-reproceso-observacion-20261208.json)
++
++### Despliegue
++
++En la VM app, primero se ejecuta sin `--apply` para revisar el cambio. `app-a3` reemplaza `r3_general.py` y `r3_access.py` solo si las versiones activas son las revisadas (A2 o la primera A3). Agrega `fanin` en observación y `device_max_age_s`, con respaldo y restauración si el receptor no arranca. `app-a3-bloqueo` activa los bloqueos y `app-a3-retirar` apaga la correlación sin cambiar el código.
++
++```bash
++# VM app
++python3 /home/ubuntu/r3-a3.1e5e93bc/preparar_monitor_r3.py app-a3
++sudo python3 /home/ubuntu/r3-a3.1e5e93bc/preparar_monitor_r3.py app-a3 --apply
++sudo python3 /home/ubuntu/r3-a3.1e5e93bc/preparar_monitor_r3.py app-a3-bloqueo --apply
++sudo python3 /home/ubuntu/r3-a3.1e5e93bc/preparar_monitor_r3.py app-a3-retirar --apply
++```
++
+ ## Validación de monitor en VNRT
+ 
+ El 05/12 el receptor respondió HTTP 200 en `/health` con modo `monitor` desde el colector autenticado. Se hicieron ocho consultas legítimas desde h1–h3 al portal, LMS y Notas. Las ocho devolvieron HTTP 200 y se correlacionaron por IP y puerto con alertas de observación de Suricata. El receptor respondió `OBSERVATION_ONLY` a las ocho conexiones y descartó como duplicadas las seis copias procedentes del otro espejo. El journal de incidentes y el inventario de reglas R3 quedaron sin entradas en esa ventana. [Evidencia de VNRT](evidencias/monitor-recorrido-vnrt-20261205.json)
+--- /dev/null
++++ b/test_fanin_r3.py
+@@ -0,0 +1,261 @@
++"""Pruebas de la correlación "todos a uno" de R3 (ataques coordinados / bots en intranet)."""
++
++from datetime import datetime, timezone
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from unittest import TestCase
++
++from r3_access import AccessSwitch
++from r3_general import FAN_IN_THREAT, GeneralR3, OBSERVATION_SID, utc
++from r5 import SimulatedSwitch
++
++
++SW2 = "00:00:00:00:00:00:00:02"
++SW3 = "00:00:00:00:00:00:00:03"
++H1, H2, H3 = "02:00:00:00:00:01", "02:00:00:00:00:02", "02:00:00:00:00:03"
++H4, H5 = "02:00:00:00:00:04", "02:00:00:00:00:05"
++PORTAL = "192.168.10.10"
++HOST = {
++    "h1": ("192.168.10.1", H1, "t5rx31"), "h2": ("192.168.10.2", H2, "t5rx31"),
++    "h3": ("192.168.10.3", H3, "t5rx31"), "h4": ("192.168.10.102", H4, "r3rx323"),
++    "h5": ("192.168.10.101", H5, "r3rx324"),
++}
++
++
++class ObservedSwitch(SimulatedSwitch):
++    def track(self, rule):
++        pass
++
++
++class FanInTests(TestCase):
++    def setUp(self):
++        temp = TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.root = Path(temp.name)
++        self.now = datetime(2026, 12, 8, tzinfo=timezone.utc).timestamp()
++        kea = self.root / "leases.csv"
++        kea.write_text(
++            "address,hwaddr,valid_lifetime,expire,state\n"
++            + "".join(f"192.168.10.{n},{mac},1800,{int(self.now + 1800)},0\n"
++                      for n, mac in ((1, H1), (2, H2), (3, H3))),
++            encoding="utf-8",
++        )
++        self.devices = [(H1, SW2, 3), (H2, SW2, 4), (H3, SW2, 5)]
++        self.device_age = 0      # segundos desde el último paquete del host visto por Floodlight
++        self.source_port = 40000
++        self.switches = {dpid: ObservedSwitch(lambda: self.now) for dpid in (SW2, SW3)}
++        defaults = json.loads(Path(__file__).with_name("r3-g2.json").read_bytes())
++        self.config = {
++            "mode": "enforce", "port_threshold": 20, "host_threshold": 4,
++            "signatures": defaults["signatures"], "alert_only_sids": defaults["alert_only_sids"],
++            "trusted_ips": defaults["trusted_ips"],
++            "hosts": [
++                {"mac": H1, "switch": SW2, "port": 3}, {"mac": H2, "switch": SW2, "port": 4},
++                {"mac": H3, "switch": SW2, "port": 5},
++                {"mac": H4, "switch": SW3, "port": 3, "static_ip": "192.168.10.102", "ingress_mirror": "r3rx323"},
++                {"mac": H5, "switch": SW3, "port": 4, "static_ip": "192.168.10.101", "ingress_mirror": "r3rx324"},
++            ],
++            "kea_leases": str(kea),
++            "fanin": {"window_s": 10, "min_sources": 2, "per_source": 30, "alert_only": False},
++        }
++        self.engine = self.create(self.config)
++
++    def create(self, config, name="engine"):
++        engine = GeneralR3(config, self.request, self.root / name, clock=lambda: self.now,
++                           backend=self.switches.__getitem__)
++        self.addCleanup(engine.journal.db.close)
++        return engine
++
++    def request(self, path):
++        self.assertEqual(path, "/wm/device/")
++        return [{"mac": [mac], "lastSeen": int((self.now - self.device_age) * 1000),
++                 "attachmentPoint": [{"switchDPID": dpid, "port": port, "errorStatus": None}]}
++                for mac, dpid, port in self.devices]
++
++    def event(self, host, target, port, iface=None, source_port=None):
++        source, mac, capture = HOST[host]
++        eve = {"timestamp": utc(self.now), "in_iface": iface or capture, "event_type": "alert",
++               "proto": "TCP", "src_ip": source, "dest_ip": target, "dest_port": port,
++               "ether": {"src_mac": mac}, "alert": {"signature_id": OBSERVATION_SID}}
++        if source_port is not None:
++            eve["src_port"] = source_port
++        return eve
++
++    def burst(self, plan, target=PORTAL, port=443, mirror_copies=False, engine=None, syns=1,
++              source_ports=True):
++        """plan = {"h2": 30, "h3": 30}: conexiones intercaladas cada 50 ms.
++
++        Cada conexión usa un puerto de origen nuevo y envía `syns` SYN (retransmisiones).
++        """
++        engine = engine or self.engine
++        pending = dict(plan)
++        while any(pending.values()):
++            for host in plan:
++                if pending[host]:
++                    pending[host] -= 1
++                    self.source_port += 1
++                    sport = self.source_port if source_ports else None
++                    for _ in range(syns):
++                        self.now += .05
++                        engine.process(self.event(host, target, port, source_port=sport))
++                        if mirror_copies:
++                            engine.process(self.event(host, target, port, iface="t5rx32", source_port=sport))
++
++    def decisions(self, engine=None):
++        path = (engine or self.engine).journal.path
++        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
++
++    def installs(self):
++        return sum(s.install_calls for s in self.switches.values())
++
++    def test_coordinated_bots_are_blocked_on_their_own_access_ports(self):
++        self.burst({"h2": 30, "h3": 30})
++        found = self.decisions()
++        self.assertEqual(len(found), 2)
++        self.assertEqual({d["id_incidente"] for d in found}, {found[0]["id_incidente"]})
++        self.assertEqual({d["amenaza"] for d in found}, {FAN_IN_THREAT})
++        self.assertEqual({(d["accion"], d["switch"], d["puerto"]) for d in found},
++                         {("bloqueo_verificado", SW2, 4), ("bloqueo_verificado", SW2, 5)})
++        names = {d["nombre_regla"] for d in found}
++        self.assertEqual(len(names), 2)
++        for decision in found:
++            rule = self.switches[SW2].observe(decision["nombre_regla"])
++            self.assertEqual((rule["ipv4_src"], rule["ipv4_dst"], rule["ip_proto"], rule["eth_src"]),
++                             (decision["src_ip"] + "/32", PORTAL + "/32", "6", decision["src_mac"]))
++            AccessSwitch(SW2, request=self.request).track(rule)  # valida el alcance de R3
++
++    def test_flash_crowd_of_normal_users_is_not_an_attack(self):
++        self.burst({"h1": 10, "h2": 10, "h3": 10})
++        self.assertEqual(self.engine.journal.path.read_text(), "")
++        self.assertEqual(self.installs(), 0)
++
++    def test_single_heavy_user_is_not_coordinated(self):
++        self.burst({"h2": 60})
++        self.assertEqual(self.engine.journal.path.read_text(), "")
++
++    def test_witness_with_few_connections_is_left_out(self):
++        self.burst({"h2": 30, "h1": 3, "h3": 30})
++        self.assertEqual({d["src_mac"] for d in self.decisions()}, {H2, H3})
++
++    def test_threshold_is_thirty_connections_per_participant(self):
++        self.burst({"h2": 29, "h3": 29})
++        self.assertEqual(self.engine.journal.path.read_text(), "")
++        self.burst({"h2": 1, "h3": 1})
++        self.assertEqual(len(self.decisions()), 2)
++
++    def test_connections_outside_the_window_do_not_add_up(self):
++        self.burst({"h2": 20, "h3": 20})
++        self.now += 11
++        self.burst({"h2": 15, "h3": 15})
++        self.assertEqual(self.engine.journal.path.read_text(), "")
++
++    def test_mirror_copies_do_not_count_twice(self):
++        self.burst({"h2": 15, "h3": 15}, mirror_copies=True)
++        self.assertEqual(self.engine.journal.path.read_text(), "")
++
++    def test_trusted_participant_is_audited_without_rule(self):
++        config = dict(self.config, trusted_ips=self.config["trusted_ips"] + ["192.168.10.3"])
++        engine = self.create(config, "trusted")
++        self.burst({"h2": 30, "h3": 30}, engine=engine)
++        motives = {d["src_ip"]: (d["accion"], d["motivo"]) for d in self.decisions(engine)}
++        self.assertEqual(motives["192.168.10.3"], ("sin_bloqueo", "origen_de_confianza"))
++        self.assertEqual(motives["192.168.10.2"], ("bloqueo_verificado", "regla_confirmada"))
++
++    def test_alert_only_and_monitor_record_without_installing(self):
++        observe = self.create(dict(self.config, fanin=dict(self.config["fanin"], alert_only=True)), "observe")
++        self.burst({"h2": 30, "h3": 30}, engine=observe)
++        self.assertEqual({d["motivo"] for d in self.decisions(observe)}, {"correlacion_en_observacion"})
++        monitor = self.create(dict(self.config, mode="monitor"), "monitor")
++        self.burst({"h2": 30, "h3": 30}, engine=monitor)
++        self.assertEqual({d["motivo"] for d in self.decisions(monitor)}, {"modo_monitor"})
++        self.assertEqual(self.installs(), 0)
++
++    def test_contained_bots_are_not_reprocessed_and_recurrence_escalates(self):
++        self.burst({"h2": 30, "h3": 30})
++        first = self.decisions()
++        self.burst({"h2": 40, "h3": 40})
++        self.assertEqual(self.decisions(), first)
++        self.now += 31
++        self.engine.cleanup()
++        self.assertEqual(self.switches[SW2].remove_calls, 2)
++        self.burst({"h2": 30, "h3": 30})
++        second = self.decisions()[2:]
++        self.assertEqual({self.switches[SW2].observe(d["nombre_regla"])["hard_timeout"] for d in second}, {"60"})
++
++    def test_late_bot_joins_the_open_incident(self):
++        self.burst({"h2": 30, "h3": 30, "h1": 20})
++        self.assertEqual({d["src_mac"] for d in self.decisions()}, {H2, H3})
++        self.burst({"h1": 10})
++        found = self.decisions()
++        self.assertEqual(len(found), 3)
++        self.assertEqual({d["id_incidente"] for d in found}, {found[0]["id_incidente"]})
++        self.assertEqual(found[2]["id_decision"], found[0]["id_incidente"] + "-3")
++        self.assertEqual((found[2]["src_mac"], found[2]["accion"], found[2]["puerto"]),
++                         (H1, "bloqueo_verificado", 3))
++
++    def test_single_heavy_user_after_the_join_period_is_not_an_attack(self):
++        self.burst({"h2": 30, "h3": 30})
++        self.now += 61
++        self.burst({"h1": 40})
++        self.assertEqual({d["src_mac"] for d in self.decisions()}, {H2, H3})
++
++    def test_retransmitted_syns_are_not_new_connections(self):
++        # Servidor que no responde: cada conexión retransmite su SYN (mismo puerto de origen).
++        self.burst({"h2": 12, "h3": 12}, syns=3)
++        self.assertEqual(self.engine.journal.path.read_text(), "")
++        self.now += 11
++        self.burst({"h2": 30, "h3": 30}, syns=2)
++        self.assertEqual({d["src_mac"] for d in self.decisions()}, {H2, H3})
++
++    def test_events_without_source_port_are_counted_one_by_one(self):
++        self.burst({"h2": 30, "h3": 30}, source_ports=False)
++        self.assertEqual(len(self.decisions()), 2)
++
++    def test_stale_floodlight_location_is_accepted_within_the_configured_age(self):
++        # Con reglas proactivas, Floodlight renueva lastSeen solo con paquetes al controlador (ARP).
++        self.device_age = 900
++        self.burst({"h2": 30, "h3": 30})
++        self.assertEqual({d["motivo"] for d in self.decisions()}, {"identidad_no_verificada"})
++        self.assertEqual(self.installs(), 0)
++        engine = self.create(dict(self.config, device_max_age_s=3600), "edad")
++        self.now += 61
++        self.burst({"h2": 30, "h3": 30}, engine=engine)
++        self.assertEqual({(d["accion"], d["puerto"]) for d in self.decisions(engine)},
++                         {("bloqueo_verificado", 4), ("bloqueo_verificado", 5)})
++
++    def test_location_older_than_the_configured_age_is_not_trusted(self):
++        self.device_age = 3700
++        engine = self.create(dict(self.config, device_max_age_s=3600), "vieja")
++        self.burst({"h2": 30, "h3": 30}, engine=engine)
++        self.assertEqual({d["motivo"] for d in self.decisions(engine)}, {"identidad_no_verificada"})
++        self.assertEqual(self.installs(), 0)
++
++    def test_bots_on_sw3_are_identified_by_their_ingress_mirrors(self):
++        self.devices.clear()
++        self.burst({"h4": 30, "h5": 30}, target="192.168.10.1")
++        self.assertEqual({(d["switch"], d["puerto"], d["accion"]) for d in self.decisions()},
++                         {(SW3, 3, "bloqueo_verificado"), (SW3, 4, "bloqueo_verificado")})
++
++    def test_port_scan_still_works_with_fan_in_enabled(self):
++        for port in range(9000, 9020):
++            self.now += .05
++            result = self.engine.process(self.event("h1", "192.168.10.102", port))
++        self.assertEqual((result["amenaza"], result["accion"]), ("escaneo_puertos", "bloqueo_verificado"))
++
++    def test_disabled_when_configuration_has_no_fanin_block(self):
++        config = {k: v for k, v in self.config.items() if k != "fanin"}
++        engine = self.create(config, "legacy")
++        self.burst({"h2": 30, "h3": 30}, engine=engine)
++        self.assertEqual(engine.journal.path.read_text(), "")
++
++    def test_invalid_fanin_configuration_is_rejected(self):
++        for bad in ({"min_sources": 1}, {"per_source": "30"}, {"alert_only": "no"}, {"window_s": 0},
++                    {"join_s": -1}):
++            with self.subTest(bad=bad), self.assertRaises(ValueError):
++                GeneralR3(dict(self.config, fanin=dict(self.config["fanin"], **bad)), self.request,
++                          self.root / "bad", backend=self.switches.__getitem__)
++        for age in (30, 7201, "3600", 3600.0):
++            with self.subTest(device_max_age_s=age), self.assertRaises(ValueError):
++                GeneralR3(dict(self.config, device_max_age_s=age), self.request,
++                          self.root / "bad", backend=self.switches.__getitem__)
+--- /dev/null
++++ b/evidencias/fanin-reproceso-20261208.json
+@@ -0,0 +1,267 @@
++{
++ "fuente": "EVE de P03 (VM suricata), 08/12/2026 16:11:30-16:30:00 UTC, firmas 1103001/1103002/11030xx",
++ "eventos": 2409,
++ "configuracion_fanin": {
++  "window_s": 10,
++  "min_sources": 2,
++  "per_source": 30,
++  "join_s": 60,
++  "alert_only": false
++ },
++ "decisiones_a2": [
++  {
++   "corrida": "B2",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "CARGA",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "CARGA",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P1",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P1",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P2",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P2",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P3",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P3",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P4",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P4",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P5",
++   "amenaza": "barrido_hosts",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P7",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P7",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  }
++ ],
++ "decisiones_a3": [
++  {
++   "corrida": "B2",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "CARGA",
++   "amenaza": "ataque_coordinado",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 5
++  },
++  {
++   "corrida": "CARGA",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "CARGA",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P1",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P1",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P2",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P2",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P3",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P3",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P4",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P4",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P5",
++   "amenaza": "barrido_hosts",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P7",
++   "amenaza": "escaneo_puertos",
++   "accion": "bloqueo_verificado",
++   "motivo": "regla_confirmada",
++   "decisiones": 1
++  },
++  {
++   "corrida": "P7",
++   "amenaza": "escaneo_puertos",
++   "accion": "sin_bloqueo",
++   "motivo": "mitigacion_activa",
++   "decisiones": 1
++  }
++ ],
++ "escaneos_y_barridos_identicos": true,
++ "incidentes_coordinados": [
++  {
++   "corrida": "CARGA",
++   "id_incidente": "r3-117782fb91836c49469bead3",
++   "src_ip": "192.168.10.1",
++   "dst_ip": "192.168.10.10",
++   "t_primer_evento": "2026-12-08T16:22:39.901618Z",
++   "t_alerta": "2026-12-08T16:22:44.364372Z",
++   "accion": "bloqueo_verificado"
++  },
++  {
++   "corrida": "CARGA",
++   "id_incidente": "r3-117782fb91836c49469bead3",
++   "src_ip": "192.168.10.3",
++   "dst_ip": "192.168.10.10",
++   "t_primer_evento": "2026-12-08T16:22:39.901618Z",
++   "t_alerta": "2026-12-08T16:22:44.364372Z",
++   "accion": "bloqueo_verificado"
++  },
++  {
++   "corrida": "CARGA",
++   "id_incidente": "r3-117782fb91836c49469bead3",
++   "src_ip": "192.168.10.2",
++   "dst_ip": "192.168.10.10",
++   "t_primer_evento": "2026-12-08T16:22:39.901618Z",
++   "t_alerta": "2026-12-08T16:22:45.430589Z",
++   "accion": "bloqueo_verificado"
++  },
++  {
++   "corrida": "CARGA",
++   "id_incidente": "r3-ce518bd198bcb9f6f063352d",
++   "src_ip": "192.168.10.1",
++   "dst_ip": "192.168.10.10",
++   "t_primer_evento": "2026-12-08T16:23:49.992508Z",
++   "t_alerta": "2026-12-08T16:23:55.214297Z",
++   "accion": "bloqueo_verificado"
++  },
++  {
++   "corrida": "CARGA",
++   "id_incidente": "r3-ce518bd198bcb9f6f063352d",
++   "src_ip": "192.168.10.3",
++   "dst_ip": "192.168.10.10",
++   "t_primer_evento": "2026-12-08T16:23:49.992508Z",
++   "t_alerta": "2026-12-08T16:23:55.214297Z",
++   "accion": "bloqueo_verificado"
++  }
++ ],
++ "corridas_legitimas_con_ataque_coordinado": []
++}
+\ No newline at end of file
+--- /dev/null
++++ b/evidencias/fanin-reproceso-observacion-20261208.json
+@@ -0,0 +1,110 @@
++{
++ "fuente": "EVE de P03 (VM suricata), 08/12/2026 17:58-18:10 UTC, con src_port",
++ "eventos": 1453,
++ "configuracion_fanin": {
++  "window_s": 10,
++  "min_sources": 2,
++  "per_source": 30,
++  "join_s": 60,
++  "alert_only": true
++ },
++ "receptor_en_servicio": {
++  "B2": {
++   "incidentes": 1,
++   "decisiones": 2,
++   "origenes": {
++    "192.168.10.2": 1,
++    "192.168.10.3": 1
++   },
++   "primera_alerta": "2026-12-08T18:01:13.746132Z"
++  },
++  "C3": {
++   "incidentes": 1,
++   "decisiones": 8,
++   "origenes": {
++    "192.168.10.1": 4,
++    "192.168.10.3": 4
++   },
++   "primera_alerta": "2026-12-08T18:02:30.203873Z"
++  },
++  "C1": {
++   "incidentes": 1,
++   "decisiones": 2,
++   "origenes": {
++    "192.168.10.2": 1,
++    "192.168.10.3": 1
++   },
++   "primera_alerta": "2026-12-08T18:03:51.569776Z"
++  },
++  "C2": {
++   "incidentes": 1,
++   "decisiones": 3,
++   "origenes": {
++    "192.168.10.1": 1,
++    "192.168.10.2": 1,
++    "192.168.10.3": 1
++   },
++   "primera_alerta": "2026-12-08T18:05:10.544209Z"
++  },
++  "CAP": {
++   "incidentes": 1,
++   "decisiones": 4,
++   "origenes": {
++    "192.168.10.2": 2,
++    "192.168.10.3": 2
++   },
++   "primera_alerta": "2026-12-08T18:07:26.660852Z"
++  }
++ },
++ "codigo_corregido": {
++  "B2": {
++   "incidentes": 1,
++   "decisiones": 2,
++   "origenes": {
++    "192.168.10.2": 1,
++    "192.168.10.3": 1
++   },
++   "primera_alerta": "2026-12-08T18:01:13.746132Z"
++  },
++  "C3": {
++   "incidentes": 1,
++   "decisiones": 2,
++   "origenes": {
++    "192.168.10.1": 1,
++    "192.168.10.3": 1
++   },
++   "primera_alerta": "2026-12-08T18:02:32.538330Z"
++  },
++  "C1": {
++   "incidentes": 1,
++   "decisiones": 2,
++   "origenes": {
++    "192.168.10.2": 1,
++    "192.168.10.3": 1
++   },
++   "primera_alerta": "2026-12-08T18:03:51.569776Z"
++  },
++  "C2": {
++   "incidentes": 1,
++   "decisiones": 3,
++   "origenes": {
++    "192.168.10.1": 1,
++    "192.168.10.2": 1,
++    "192.168.10.3": 1
++   },
++   "primera_alerta": "2026-12-08T18:05:10.544209Z"
++  },
++  "CAP": {
++   "incidentes": 1,
++   "decisiones": 4,
++   "origenes": {
++    "192.168.10.2": 2,
++    "192.168.10.3": 2
++   },
++   "primera_alerta": "2026-12-08T18:07:26.660852Z"
++  }
++ },
++ "motivos_codigo_corregido": {
++  "correlacion_en_observacion": 13
++ }
++}
+\ No newline at end of file
+--- /dev/null
++++ b/evidencias/fanin-observacion-vnrt-20261208.json
+@@ -0,0 +1,723 @@
++{
++ "corridas_correctas": 9,
++ "corridas": 9,
++ "metricas": {
++  "por_amenaza": {
++   "ataque_coordinado": {
++    "deteccion": {
++     "numerador": 4,
++     "denominador": 4,
++     "proporcion": 1.0
++    },
++    "mitigacion_verificada": {
++     "numerador": 0,
++     "denominador": 4,
++     "proporcion": 0.0
++    },
++    "tiempo_deteccion": {
++     "n": 4,
++     "media_ms": 18347.662,
++     "p95_ms": 61762.252
++    },
++    "tiempo_mitigacion": {
++     "n": 0,
++     "media_ms": null,
++     "p95_ms": null
++    }
++   }
++  },
++  "corridas_legitimas_con_alerta": {
++   "numerador": 0,
++   "denominador": 3,
++   "proporcion": 0.0
++  },
++  "corridas_legitimas_con_bloqueo": {
++   "numerador": 0,
++   "denominador": 3,
++   "proporcion": 0.0
++  },
++  "incidentes_en_corridas_legitimas": {
++   "numerador": 0,
++   "denominador": 4,
++   "proporcion": 0.0
++  },
++  "incidentes_sin_corrida": []
++ },
++ "tiempos": {
++  "arranque_bots_a_alerta": {
++   "n": 5,
++   "mediana_ms": 4651.0,
++   "p95_ms": 4849.6,
++   "min_ms": 1765.5,
++   "max_ms": 4849.6
++  },
++  "primer_evento_a_alerta": {
++   "n": 19,
++   "mediana_ms": 4839.9,
++   "p95_ms": 13769.5,
++   "min_ms": 2285.2,
++   "max_ms": 13769.5
++  },
++  "alerta_a_decision": {
++   "n": 19,
++   "mediana_ms": 226.5,
++   "p95_ms": 1151.3,
++   "min_ms": 79.7,
++   "max_ms": 1151.3
++  },
++  "decision_a_regla": {
++   "n": 0,
++   "mediana_ms": null,
++   "p95_ms": null,
++   "min_ms": null,
++   "max_ms": null
++  }
++ },
++ "reglas_observadas": [],
++ "decisiones_sin_corrida": [],
++ "recursos": {
++  "app": {
++   "sdn-p03-events": {
++    "muestras": 322,
++    "cpu_pct_mediana": 3.0,
++    "cpu_pct_max": 81.2,
++    "rss_mib_max": 27.4
++   }
++  },
++  "ids": {
++   "sdn-p03-ids": {
++    "muestras": 325,
++    "cpu_pct_mediana": 1.0,
++    "cpu_pct_max": 2.5,
++    "rss_mib_max": 84.9
++   },
++   "sdn-p03-collector": {
++    "muestras": 325,
++    "cpu_pct_mediana": 1.0,
++    "cpu_pct_max": 9.5,
++    "rss_mib_max": 20.5
++   }
++  }
++ },
++ "por_corrida": {
++  "N1": {
++   "tipo": "legitima",
++   "amenaza_esperada": null,
++   "origenes": [
++    "h1",
++    "h2",
++    "h3"
++   ],
++   "bots": [],
++   "inicio": "2026-12-08T17:58:12.890097Z",
++   "resultado": "correcto",
++   "incidentes": [],
++   "decisiones": [],
++   "solicitudes_por_agente": {
++    "h2": {
++     "solicitudes": 10,
++     "http_200": 10,
++     "otros": []
++    },
++    "h3": {
++     "solicitudes": 10,
++     "http_200": 10,
++     "otros": []
++    },
++    "h1": {
++     "solicitudes": 10,
++     "http_200": 10,
++     "otros": []
++    }
++   }
++  },
++  "N2": {
++   "tipo": "legitima",
++   "amenaza_esperada": null,
++   "origenes": [
++    "h2"
++   ],
++   "bots": [],
++   "inicio": "2026-12-08T17:58:56.892669Z",
++   "resultado": "correcto",
++   "incidentes": [],
++   "decisiones": [],
++   "solicitudes_por_agente": {
++    "h2": {
++     "solicitudes": 60,
++     "http_200": 60,
++     "otros": []
++    },
++    "testigo_h1": {
++     "solicitudes": 16,
++     "http_200": 16,
++     "otros": []
++    }
++   }
++  },
++  "N3": {
++   "tipo": "legitima",
++   "amenaza_esperada": null,
++   "origenes": [
++    "h1",
++    "h2"
++   ],
++   "bots": [],
++   "inicio": "2026-12-08T17:59:40.892087Z",
++   "resultado": "correcto",
++   "incidentes": [],
++   "decisiones": [],
++   "solicitudes_por_agente": {
++    "h2": {
++     "solicitudes": 20,
++     "http_200": 20,
++     "otros": []
++    },
++    "h1": {
++     "solicitudes": 20,
++     "http_200": 20,
++     "otros": []
++    },
++    "testigo_h3": {
++     "solicitudes": 15,
++     "http_200": 15,
++     "otros": []
++    }
++   }
++  },
++  "B1": {
++   "tipo": "umbral",
++   "amenaza_esperada": null,
++   "origenes": [
++    "h2",
++    "h3"
++   ],
++   "bots": [],
++   "inicio": "2026-12-08T18:00:24.892616Z",
++   "resultado": "correcto",
++   "incidentes": [],
++   "decisiones": [],
++   "solicitudes_por_agente": {
++    "h2": {
++     "solicitudes": 29,
++     "http_200": 29,
++     "otros": []
++    },
++    "h3": {
++     "solicitudes": 29,
++     "http_200": 29,
++     "otros": []
++    },
++    "testigo_h1": {
++     "solicitudes": 15,
++     "http_200": 15,
++     "otros": []
++    }
++   }
++  },
++  "B2": {
++   "tipo": "umbral",
++   "amenaza_esperada": "ataque_coordinado",
++   "origenes": [
++    "h2",
++    "h3"
++   ],
++   "bots": [
++    "h2",
++    "h3"
++   ],
++   "inicio": "2026-12-08T18:01:08.896579Z",
++   "resultado": "correcto",
++   "incidentes": [
++    "r3-42f0d5631c4364c8c4aa517d"
++   ],
++   "decisiones": [
++    {
++     "id_decision": "r3-42f0d5631c4364c8c4aa517d-1",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.2",
++     "dst_ip": "192.168.10.10",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 4,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:01:08.906252Z",
++     "t_alerta": "2026-12-08T18:01:13.746132Z",
++     "t_decision": "2026-12-08T18:01:13.883474Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-42f0d5631c4364c8c4aa517d-2",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.3",
++     "dst_ip": "192.168.10.10",
++     "switch": null,
++     "puerto": null,
++     "accion": "sin_bloqueo",
++     "motivo": "identidad_no_verificada",
++     "t_primer_evento": "2026-12-08T18:01:08.906252Z",
++     "t_alerta": "2026-12-08T18:01:13.746132Z",
++     "t_decision": "2026-12-08T18:01:13.883474Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    }
++   ],
++   "solicitudes_por_agente": {
++    "h2": {
++     "solicitudes": 30,
++     "http_200": 30,
++     "otros": []
++    },
++    "h3": {
++     "solicitudes": 30,
++     "http_200": 30,
++     "otros": []
++    },
++    "testigo_h1": {
++     "solicitudes": 33,
++     "http_200": 33,
++     "otros": []
++    }
++   }
++  },
++  "C3": {
++   "tipo": "positiva",
++   "amenaza_esperada": "ataque_coordinado",
++   "origenes": [
++    "h1",
++    "h3"
++   ],
++   "bots": [
++    "h1",
++    "h3"
++   ],
++   "inicio": "2026-12-08T18:02:27.901757Z",
++   "resultado": "correcto",
++   "incidentes": [
++    "r3-93f5ca5c3729efdb9314ffbd"
++   ],
++   "decisiones": [
++    {
++     "id_decision": "r3-93f5ca5c3729efdb9314ffbd-1",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.1",
++     "dst_ip": "192.168.10.101",
++     "switch": null,
++     "puerto": null,
++     "accion": "sin_bloqueo",
++     "motivo": "identidad_no_verificada",
++     "t_primer_evento": "2026-12-08T18:02:27.918656Z",
++     "t_alerta": "2026-12-08T18:02:30.203873Z",
++     "t_decision": "2026-12-08T18:02:30.283620Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-93f5ca5c3729efdb9314ffbd-2",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.3",
++     "dst_ip": "192.168.10.101",
++     "switch": null,
++     "puerto": null,
++     "accion": "sin_bloqueo",
++     "motivo": "identidad_no_verificada",
++     "t_primer_evento": "2026-12-08T18:02:27.918656Z",
++     "t_alerta": "2026-12-08T18:02:30.203873Z",
++     "t_decision": "2026-12-08T18:02:30.283620Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-93f5ca5c3729efdb9314ffbd-3",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.1",
++     "dst_ip": "192.168.10.101",
++     "switch": null,
++     "puerto": null,
++     "accion": "sin_bloqueo",
++     "motivo": "identidad_no_verificada",
++     "t_primer_evento": "2026-12-08T18:02:27.918656Z",
++     "t_alerta": "2026-12-08T18:02:32.044129Z",
++     "t_decision": "2026-12-08T18:02:32.452072Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-93f5ca5c3729efdb9314ffbd-4",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.3",
++     "dst_ip": "192.168.10.101",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 5,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:02:27.918656Z",
++     "t_alerta": "2026-12-08T18:02:32.059923Z",
++     "t_decision": "2026-12-08T18:02:33.211268Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-93f5ca5c3729efdb9314ffbd-5",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.1",
++     "dst_ip": "192.168.10.101",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 3,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:02:27.918656Z",
++     "t_alerta": "2026-12-08T18:02:33.964115Z",
++     "t_decision": "2026-12-08T18:02:34.402102Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-93f5ca5c3729efdb9314ffbd-6",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.3",
++     "dst_ip": "192.168.10.101",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 5,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:02:27.918656Z",
++     "t_alerta": "2026-12-08T18:02:33.979806Z",
++     "t_decision": "2026-12-08T18:02:34.522137Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-93f5ca5c3729efdb9314ffbd-7",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.1",
++     "dst_ip": "192.168.10.101",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 3,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:02:27.918656Z",
++     "t_alerta": "2026-12-08T18:02:36.844222Z",
++     "t_decision": "2026-12-08T18:02:36.988159Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-93f5ca5c3729efdb9314ffbd-8",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.3",
++     "dst_ip": "192.168.10.101",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 5,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:02:27.918656Z",
++     "t_alerta": "2026-12-08T18:02:36.859904Z",
++     "t_decision": "2026-12-08T18:02:37.205771Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    }
++   ],
++   "solicitudes_por_agente": {
++    "h3": {
++     "solicitudes": 40,
++     "http_200": 0,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "h1": {
++     "solicitudes": 40,
++     "http_200": 0,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "testigo_h2": {
++     "solicitudes": 33,
++     "http_200": 33,
++     "otros": []
++    }
++   }
++  },
++  "C1": {
++   "tipo": "positiva",
++   "amenaza_esperada": "ataque_coordinado",
++   "origenes": [
++    "h2",
++    "h3"
++   ],
++   "bots": [
++    "h2",
++    "h3"
++   ],
++   "inicio": "2026-12-08T18:03:46.894473Z",
++   "resultado": "correcto",
++   "incidentes": [
++    "r3-cf3b908da50182a4bee93d25"
++   ],
++   "decisiones": [
++    {
++     "id_decision": "r3-cf3b908da50182a4bee93d25-1",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.2",
++     "dst_ip": "192.168.10.10",
++     "switch": null,
++     "puerto": null,
++     "accion": "sin_bloqueo",
++     "motivo": "identidad_no_verificada",
++     "t_primer_evento": "2026-12-08T18:03:46.906555Z",
++     "t_alerta": "2026-12-08T18:03:51.569776Z",
++     "t_decision": "2026-12-08T18:03:51.799576Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-cf3b908da50182a4bee93d25-2",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.3",
++     "dst_ip": "192.168.10.10",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 5,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:03:46.906555Z",
++     "t_alerta": "2026-12-08T18:03:51.569776Z",
++     "t_decision": "2026-12-08T18:03:51.799576Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    }
++   ],
++   "solicitudes_por_agente": {
++    "h2": {
++     "solicitudes": 40,
++     "http_200": 31,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "h3": {
++     "solicitudes": 40,
++     "http_200": 32,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "testigo_h1": {
++     "solicitudes": 33,
++     "http_200": 30,
++     "otros": [
++      "URLError"
++     ]
++    }
++   }
++  },
++  "C2": {
++   "tipo": "positiva",
++   "amenaza_esperada": "ataque_coordinado",
++   "origenes": [
++    "h1",
++    "h2",
++    "h3"
++   ],
++   "bots": [
++    "h1",
++    "h2",
++    "h3"
++   ],
++   "inicio": "2026-12-08T18:05:05.893230Z",
++   "resultado": "correcto",
++   "incidentes": [
++    "r3-671836d489cbfcdbdf902c7c"
++   ],
++   "decisiones": [
++    {
++     "id_decision": "r3-671836d489cbfcdbdf902c7c-1",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.1",
++     "dst_ip": "192.168.10.10",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 3,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:05:05.905713Z",
++     "t_alerta": "2026-12-08T18:05:10.544209Z",
++     "t_decision": "2026-12-08T18:05:10.763047Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-671836d489cbfcdbdf902c7c-2",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.2",
++     "dst_ip": "192.168.10.10",
++     "switch": null,
++     "puerto": null,
++     "accion": "sin_bloqueo",
++     "motivo": "identidad_no_verificada",
++     "t_primer_evento": "2026-12-08T18:05:05.905713Z",
++     "t_alerta": "2026-12-08T18:05:10.544209Z",
++     "t_decision": "2026-12-08T18:05:10.763047Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-671836d489cbfcdbdf902c7c-3",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.3",
++     "dst_ip": "192.168.10.10",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 5,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:05:05.905713Z",
++     "t_alerta": "2026-12-08T18:05:10.544542Z",
++     "t_decision": "2026-12-08T18:05:11.397466Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    }
++   ],
++   "solicitudes_por_agente": {
++    "h2": {
++     "solicitudes": 40,
++     "http_200": 15,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "h1": {
++     "solicitudes": 40,
++     "http_200": 15,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "h3": {
++     "solicitudes": 40,
++     "http_200": 15,
++     "otros": [
++      "URLError"
++     ]
++    }
++   }
++  },
++  "CAP": {
++   "tipo": "positiva",
++   "amenaza_esperada": "ataque_coordinado",
++   "origenes": [
++    "h1",
++    "h2",
++    "h3"
++   ],
++   "bots": [
++    "h2",
++    "h3"
++   ],
++   "inicio": "2026-12-08T18:06:24.898600Z",
++   "resultado": "correcto",
++   "incidentes": [
++    "r3-4de866c54cf9b23382307c8d"
++   ],
++   "decisiones": [
++    {
++     "id_decision": "r3-4de866c54cf9b23382307c8d-1",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.2",
++     "dst_ip": "192.168.10.10",
++     "switch": null,
++     "puerto": null,
++     "accion": "sin_bloqueo",
++     "motivo": "identidad_no_verificada",
++     "t_primer_evento": "2026-12-08T18:07:16.900665Z",
++     "t_alerta": "2026-12-08T18:07:26.660852Z",
++     "t_decision": "2026-12-08T18:07:26.855224Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-4de866c54cf9b23382307c8d-2",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.3",
++     "dst_ip": "192.168.10.10",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 5,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:07:16.900665Z",
++     "t_alerta": "2026-12-08T18:07:26.660852Z",
++     "t_decision": "2026-12-08T18:07:26.855224Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-4de866c54cf9b23382307c8d-3",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.3",
++     "dst_ip": "192.168.10.10",
++     "switch": "00:00:00:00:00:00:00:02",
++     "puerto": 5,
++     "accion": "sin_bloqueo",
++     "motivo": "correlacion_en_observacion",
++     "t_primer_evento": "2026-12-08T18:07:16.900665Z",
++     "t_alerta": "2026-12-08T18:07:30.668104Z",
++     "t_decision": "2026-12-08T18:07:30.894601Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    },
++    {
++     "id_decision": "r3-4de866c54cf9b23382307c8d-4",
++     "amenaza": "ataque_coordinado",
++     "src_ip": "192.168.10.2",
++     "dst_ip": "192.168.10.10",
++     "switch": null,
++     "puerto": null,
++     "accion": "sin_bloqueo",
++     "motivo": "identidad_no_verificada",
++     "t_primer_evento": "2026-12-08T18:07:16.900665Z",
++     "t_alerta": "2026-12-08T18:07:30.670163Z",
++     "t_decision": "2026-12-08T18:07:31.356680Z",
++     "t_regla_verificada": null,
++     "vence_en": null
++    }
++   ],
++   "solicitudes_por_agente": {
++    "bot_h2": {
++     "solicitudes": 40,
++     "http_200": 25,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "bot_h3": {
++     "solicitudes": 40,
++     "http_200": 24,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "h2": {
++     "solicitudes": 180,
++     "http_200": 175,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "h3": {
++     "solicitudes": 180,
++     "http_200": 175,
++     "otros": [
++      "URLError"
++     ]
++    },
++    "h1": {
++     "solicitudes": 180,
++     "http_200": 175,
++     "otros": [
++      "URLError"
++     ]
++    }
++   }
++  }
++ }
++}
+\ No newline at end of file

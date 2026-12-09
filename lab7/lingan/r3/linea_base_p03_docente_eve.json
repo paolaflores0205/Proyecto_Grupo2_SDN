@@ -1,0 +1,344 @@
+{
+  "archivo": "/var/log/suricata-p03/eve.json",
+  "bytes": 8722024,
+  "flujos_nuevos": 15,
+  "conexiones_coincidentes": 6,
+  "coincidencias": [
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 49120,
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx32",
+      "flow_id": 146333839890607,
+      "timestamp": "2026-12-05T17:28:21.772774+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:20.296215+0000",
+        "end": "2026-12-05T17:27:20.321585+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 56698,
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx31",
+      "flow_id": 113263418463651,
+      "timestamp": "2026-12-05T17:28:22.674662+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:20.288515+0000",
+        "end": "2026-12-05T17:27:20.311049+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 49120,
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx31",
+      "flow_id": 142390215319152,
+      "timestamp": "2026-12-05T17:28:22.674810+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:20.295296+0000",
+        "end": "2026-12-05T17:27:20.321849+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 56698,
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx32",
+      "flow_id": 129570793397016,
+      "timestamp": "2026-12-05T17:28:22.674937+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:20.292312+0000",
+        "end": "2026-12-05T17:27:20.310877+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 49126,
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx32",
+      "flow_id": 1103942877184438,
+      "timestamp": "2026-12-05T17:28:24.638545+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:23.322567+0000",
+        "end": "2026-12-05T17:27:23.337710+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 56712,
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx32",
+      "flow_id": 1103942974447499,
+      "timestamp": "2026-12-05T17:28:25.641057+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:23.322567+0000",
+        "end": "2026-12-05T17:27:23.339164+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 56712,
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx31",
+      "flow_id": 1102249451019031,
+      "timestamp": "2026-12-05T17:28:25.684951+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:23.322173+0000",
+        "end": "2026-12-05T17:27:23.339495+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 49126,
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx31",
+      "flow_id": 1102005567055265,
+      "timestamp": "2026-12-05T17:28:25.685040+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:23.322116+0000",
+        "end": "2026-12-05T17:27:23.337912+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 56724,
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx31",
+      "flow_id": 1740510629463524,
+      "timestamp": "2026-12-05T17:28:27.589101+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:26.339708+0000",
+        "end": "2026-12-05T17:27:26.356379+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 56724,
+      "dest_ip": "192.168.10.101",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx32",
+      "flow_id": 1742684404674174,
+      "timestamp": "2026-12-05T17:28:28.580617+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:26.340214+0000",
+        "end": "2026-12-05T17:27:26.356060+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 49132,
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx31",
+      "flow_id": 1740515880162826,
+      "timestamp": "2026-12-05T17:28:28.582226+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:26.339709+0000",
+        "end": "2026-12-05T17:27:26.354247+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    },
+    {
+      "event_type": "flow",
+      "src_ip": "192.168.10.1",
+      "src_port": 49132,
+      "dest_ip": "192.168.10.102",
+      "dest_port": 443,
+      "proto": "TCP",
+      "in_iface": "t5rx32",
+      "flow_id": 1742684467156370,
+      "timestamp": "2026-12-05T17:28:29.553087+0000",
+      "flow": {
+        "start": "2026-12-05T17:27:26.340214+0000",
+        "end": "2026-12-05T17:27:26.353967+0000",
+        "state": "closed",
+        "pkts_toserver": 9,
+        "pkts_toclient": 6
+      }
+    }
+  ],
+  "resumen_por_origen": {
+    "h1": {
+      "ip": "192.168.10.1",
+      "registros_flow": 12,
+      "maximos": {
+        "destinos_distintos": 2,
+        "puertos_distintos": 1,
+        "puertos_distintos_en_un_destino": 1
+      }
+    },
+    "h2": {
+      "ip": "192.168.10.2",
+      "registros_flow": 0,
+      "maximos": null
+    },
+    "h3": {
+      "ip": "192.168.10.3",
+      "registros_flow": 0,
+      "maximos": null
+    },
+    "h4": {
+      "ip": "192.168.10.102",
+      "registros_flow": 0,
+      "maximos": null
+    },
+    "h5": {
+      "ip": "192.168.10.101",
+      "registros_flow": 0,
+      "maximos": null
+    }
+  },
+  "por_interfaz": {
+    "t5rx32": 6,
+    "t5rx31": 6
+  },
+  "inicio_utc": "2026-12-05T17:27:11.540526+00:00",
+  "fin_utc": "2026-12-05T17:27:26.354565+00:00",
+  "leido_en_utc": "2026-12-05T17:28:30.432959+00:00",
+  "solicitudes_con_respuesta": 6,
+  "referencia": "linea_base_p03_docente_casos.json",
+  "ventana_tres_servicios": {
+    "inicio_utc": "2026-12-05T17:28:19.831234+00:00",
+    "fin_utc": "2026-12-05T17:28:23.247134+00:00",
+    "origen": "linea_base_sw3_docente.json",
+    "resumen_por_origen": {
+      "h1": {
+        "ip": "192.168.10.1",
+        "registros_flow": 5,
+        "maximos": {
+          "destinos_distintos": 3,
+          "puertos_distintos": 1,
+          "puertos_distintos_en_un_destino": 1
+        }
+      }
+    },
+    "solicitudes_http_200": 3,
+    "por_interfaz": {
+      "t5rx31": 3,
+      "t5rx32": 2
+    },
+    "conexiones_coincidentes": 3,
+    "registros": [
+      {
+        "src_ip": "192.168.10.1",
+        "src_port": 55842,
+        "dest_ip": "192.168.10.102",
+        "dest_port": 443,
+        "event_type": "flow",
+        "in_iface": "t5rx31",
+        "flow": {
+          "start": "2026-12-05T17:28:23.511797+0000"
+        }
+      },
+      {
+        "src_ip": "192.168.10.1",
+        "src_port": 41882,
+        "dest_ip": "192.168.10.101",
+        "dest_port": 443,
+        "event_type": "flow",
+        "in_iface": "t5rx32",
+        "flow": {
+          "start": "2026-12-05T17:28:23.490305+0000"
+        }
+      },
+      {
+        "src_ip": "192.168.10.1",
+        "src_port": 55842,
+        "dest_ip": "192.168.10.102",
+        "dest_port": 443,
+        "event_type": "flow",
+        "in_iface": "t5rx32",
+        "flow": {
+          "start": "2026-12-05T17:28:23.512627+0000"
+        }
+      },
+      {
+        "src_ip": "192.168.10.1",
+        "src_port": 41882,
+        "dest_ip": "192.168.10.101",
+        "dest_port": 443,
+        "event_type": "flow",
+        "in_iface": "t5rx31",
+        "flow": {
+          "start": "2026-12-05T17:28:23.488428+0000"
+        }
+      },
+      {
+        "src_ip": "192.168.10.1",
+        "src_port": 57790,
+        "dest_ip": "192.168.10.10",
+        "dest_port": 443,
+        "event_type": "flow",
+        "in_iface": "t5rx31",
+        "flow": {
+          "start": "2026-12-05T17:28:23.511237+0000"
+        }
+      }
+    ],
+    "margen_correlacion_s": 2
+  }
+}

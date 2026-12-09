@@ -1,0 +1,95 @@
+{
+  "inicio": {
+    "utc": "2026-12-05T17:00:13.709999+00:00",
+    "switches": {
+      "sw2": {
+        "puerto": "6",
+        "tx_packets": 462751,
+        "tx_bytes": 292013023
+      },
+      "sw3": {
+        "puerto": "5",
+        "tx_packets": 278075,
+        "tx_bytes": 185377783
+      }
+    },
+    "interfaces_ids": {
+      "t5rx31": {
+        "rx_packets": 3280442,
+        "rx_bytes": 1177546932,
+        "rx_dropped": 154531
+      },
+      "t5rx32": {
+        "rx_packets": 2480820,
+        "rx_bytes": 870879037,
+        "rx_dropped": 136693
+      }
+    }
+  },
+  "fin": {
+    "utc": "2026-12-05T17:00:21.809908+00:00",
+    "switches": {
+      "sw2": {
+        "puerto": "6",
+        "tx_packets": 462774,
+        "tx_bytes": 292022303
+      },
+      "sw3": {
+        "puerto": "5",
+        "tx_packets": 278078,
+        "tx_bytes": 185377965
+      }
+    },
+    "interfaces_ids": {
+      "t5rx31": {
+        "rx_packets": 3280468,
+        "rx_bytes": 1177556410,
+        "rx_dropped": 154531
+      },
+      "t5rx32": {
+        "rx_packets": 2480823,
+        "rx_bytes": 870879219,
+        "rx_dropped": 136693
+      }
+    }
+  },
+  "delta": {
+    "switches": {
+      "sw2": {
+        "tx_packets": 23,
+        "tx_bytes": 9280
+      },
+      "sw3": {
+        "tx_packets": 3,
+        "tx_bytes": 182
+      }
+    },
+    "interfaces_ids": {
+      "t5rx31": {
+        "rx_packets": 26,
+        "rx_bytes": 9478,
+        "rx_dropped": 0
+      },
+      "t5rx32": {
+        "rx_packets": 3,
+        "rx_bytes": 182,
+        "rx_dropped": 0
+      }
+    }
+  },
+  "actividad": "Una solicitud HTTPS al portal desde h1 y una comprobacion ICMP desde h4 hacia h3",
+  "sondas": [
+    {
+      "host": "h1",
+      "exit": 0,
+      "salida": "200",
+      "stderr": ""
+    },
+    {
+      "host": "h4",
+      "exit": 1,
+      "salida": "PING 192.168.10.3 (192.168.10.3) 56(84) bytes of data.\n\n--- 192.168.10.3 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms",
+      "stderr": ""
+    }
+  ]
+}

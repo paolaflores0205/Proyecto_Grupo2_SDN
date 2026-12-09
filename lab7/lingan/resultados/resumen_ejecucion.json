@@ -1,0 +1,128 @@
+{
+  "run_id_unitarias_pc": "lab7-lingan-unit-pc-20261124",
+  "run_id_unitarias_app": "lab7-lingan-unit-app-20261124",
+  "entorno_pc": "Windows 11, Python 3.14",
+  "entorno_app": "VM app, Python 3.12.3, ~/lab7/lingan/codigo",
+  "tests_total": 25,
+  "tests_pass_pc": 25,
+  "tests_pass_app": 25,
+  "tests_fail": 0,
+  "tests_skipped": 0,
+  "coverage_tool": "python -m trace --count --summary --missing",
+  "coverage_type": "lineas ejecutadas por modulo",
+  "coverage": {
+    "medicion.agregacion": {
+      "lines": 83,
+      "cov_pct": 100.0
+    },
+    "medicion.contadores": {
+      "lines": 70,
+      "cov_pct": 100.0
+    },
+    "medicion.floodlight_stats": {
+      "lines": 34,
+      "cov_pct": 100.0
+    },
+    "medicion.suavizado": {
+      "lines": 76,
+      "cov_pct": 98.7,
+      "nota": "la unica linea marcada es la 46, continuacion de la firma de ewma_series(); todas las instrucciones se ejecutan"
+    },
+    "medicion.tasas": {
+      "lines": 51,
+      "cov_pct": 100.0
+    },
+    "medir_vnrt": {
+      "lines": 120,
+      "cov_pct": 50.8,
+      "nota": "linea de comandos; leer, calcular, ventana, serie y comparar se validan en VNRT (4.5.1 a 4.5.3 y 4.7.1 a 4.7.3)"
+    }
+  },
+  "vnrt": {
+    "reposo-20261123-044420": {
+      "intervalo_s": 30.087,
+      "hosts_ok": 7,
+      "max_bps": 187,
+      "errores": 0
+    },
+    "carga-20261123-044503": {
+      "peticiones": 1500,
+      "ok": 1500,
+      "segundos_carga": 123.645,
+      "h1_envia_switch_vs_nic_bytes": [
+        2162420,
+        2162354
+      ],
+      "h1_recibe_switch_vs_nic_bytes": [
+        11538950,
+        11538126
+      ],
+      "ingreso_red_bytes": 13700314,
+      "suma_ingenua_rx_bytes": 41107054,
+      "factor_doble_conteo": 3.0004,
+      "espejos_tx_bytes": {
+        "sw2 p6": 13710834,
+        "sw3 p5": 9362,
+        "sw5 p6": 2844
+      }
+    },
+    "p0p1-20261124-024402": {
+      "serie": {
+        "lecturas": 66,
+        "errores_switch": 0,
+        "periodo_s": 2,
+        "tau_s": 10,
+        "host": "h1",
+        "sentido": "recibe",
+        "umbral_bps": 300000,
+        "umbral_origen": "fijado antes del ensayo: ~45 % de lo que h1 recibio con 4 hilos en 4.5.2 (680 kbit/s)"
+      },
+      "rafaga": {
+        "carga_s": 3.582,
+        "descargas": 35,
+        "pico_p0_bps": 577017,
+        "pico_p1_bps": 179490,
+        "atenuacion": 0.311,
+        "intervalos_sobre_umbral_p0": 2,
+        "intervalos_sobre_umbral_p1": 0,
+        "bytes_switch_vs_nic": [
+          270523,
+          267772
+        ]
+      },
+      "sostenida": {
+        "carga_s": 60.296,
+        "descargas": 688,
+        "cruce_p0_s": 62.407,
+        "cruce_p1_s": 68.455,
+        "retraso_p1_s": 6.048,
+        "p1_final_bps": 731251,
+        "media_p0_bps": 696886,
+        "intervalos_sobre_umbral_p0": 30,
+        "intervalos_sobre_umbral_p1": 27,
+        "bytes_switch_vs_nic": [
+          5295511,
+          5299364
+        ]
+      },
+      "reposo_y_salida": {
+        "pico_p0_reposo_bps": 626,
+        "alertas_reposo": 0,
+        "p1_bajo_umbral_s": 130.155,
+        "fin_carga_s": 120.99
+      }
+    }
+  },
+  "sha256": {
+    "medicion/__init__.py": "c182fbce02dad119668e919efc547a80e6ee37be08d18db0a7b55365e610f3aa",
+    "medicion/agregacion.py": "c9c5e0d7395538e4aeef01ce4d805bbb055a5c910576067aaf0ae935578c7a4e",
+    "medicion/contadores.py": "98caf66ffffaabe79112e6655aca462886328a7b02cfe9453e2880ad9ca831f9",
+    "medicion/floodlight_stats.py": "827aa94c97bd876216c4fb8958253587e6cfa58ec1ee93ffacf56830bbbb2211",
+    "medicion/suavizado.py": "8be0894d66a2d61b60ebd5d200f0f9b4470339a738c2bb46a3c8551b79d8160f",
+    "medicion/tasas.py": "5f01a40e9f587ad9040ef102d33a1246b80aab47068b6e4662032718ec498cf7",
+    "medir_vnrt.py": "5d823c12f70b22bf912640855c6abc7e1c2b3410cd938cafe12b85f28fc6eb6c",
+    "carga_h1.py": "5b3f48955e011b3015d9c8388f6ea3bdbe7e7f49607914354c96754d47f6bfc3",
+    "graficar_p0p1.py": "31ba2b5ba9dc29d1cf72dff50aa44cc466da8aefeccc8cc979eb8d7f889c0181",
+    "inventario_g2.json": "2b480ac6f16a6ec242bf08aba2009a3d659ca9f2e658ab8c761bb7f9b984023b"
+  }
+}

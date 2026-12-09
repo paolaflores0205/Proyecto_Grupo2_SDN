@@ -1,0 +1,398 @@
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:48.103463Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:48.685490Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:49.264227Z 0 []
+2026-12-08T16:00:49.837655Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:50.417895Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:50.989117Z 0 []
+2026-12-08T16:00:51.551144Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:52.119592Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:52.692748Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:53.261254Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:53.846562Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:54.434695Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:55.009832Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:55.587125Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+2026-12-08T16:00:56.163993Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:56.739432Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+2026-12-08T16:00:57.313452Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:57.888063Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:58.462367Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:59.035266Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:00:59.610855Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:00.186372Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:00.761713Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:01.343264Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:01.921720Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:02.496546Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:03.071393Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+2026-12-08T16:01:03.644506Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:04.218331Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:04.791021Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:05.369790Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:05.945065Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:06.517522Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:07.101310Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:07.675649Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:08.245898Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+2026-12-08T16:01:08.820150Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:09.401936Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:09.987893Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+2026-12-08T16:01:10.569203Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:11.146292Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:11.720263Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+2026-12-08T16:01:12.294379Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:12.873759Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+2026-12-08T16:01:13.449479Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:14.022141Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:14.596389Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:15.170966Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:15.744227Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:16.317286Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:16.891628Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:17.449582Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:18.024639Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:18.601992Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:19.176590Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:19.751771Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:20.326973Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:20.902572Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:21.478181Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:22.062296Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:22.636195Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:23.209905Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:23.784167Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:24.359373Z 1 [{"match": {"in_port": "5", "eth_src": "fa:16:3e:e0:26:a7", "eth_type": "0x0x800", "ip_proto": "0x6", "ipv4_src": "192.168.10.3", "ipv4_dst": "192.168.10.101"}, "packet_count": null, "hard_timeout_s": null, "duration_sec": null, "instructions": {"none": "drop"}}]
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:24.934067Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:25.507649Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:26.082777Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:26.655881Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:27.232706Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:27.784053Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:28.357144Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:28.932020Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:29.507789Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:30.081122Z 0 []
+2026-12-08T16:01:30.653814Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:31.227621Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:31.802418Z 0 []
+2026-12-08T16:01:32.375470Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:32.952886Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:33.525467Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:34.100256Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:34.674602Z 0 []
+2026-12-08T16:01:35.248428Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:35.821420Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:36.395135Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:36.967747Z 0 []
+2026-12-08T16:01:37.541786Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:38.115603Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:38.694510Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:39.269700Z 0 []
+2026-12-08T16:01:39.846663Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:40.421934Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:40.994505Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:41.568410Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:42.143672Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:42.720450Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:43.298445Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:43.873280Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:44.432695Z 0 []
+2026-12-08T16:01:45.003900Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:45.579969Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:46.152981Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:46.726407Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:47.300769Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:47.872926Z 0 []
+2026-12-08T16:01:48.447025Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:49.027673Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:49.605062Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:50.179632Z 0 []
+2026-12-08T16:01:50.762496Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:51.337572Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:51.910902Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:52.484314Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:53.054367Z 0 []
+2026-12-08T16:01:53.627857Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:54.201879Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:54.775972Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:55.352621Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:55.928080Z 0 []
+2026-12-08T16:01:56.512513Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:57.089604Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:57.663596Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:58.216235Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:58.790566Z 0 []
+2026-12-08T16:01:59.368151Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:01:59.949768Z 0 []
+2026-12-08T16:02:00.527222Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:01.100792Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:01.674968Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:02.257989Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:02.834692Z 0 []
+2026-12-08T16:02:03.409497Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:03.988043Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:04.562036Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:05.131448Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:05.705235Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:06.277561Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:06.831228Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:07.411239Z 0 []
+2026-12-08T16:02:07.986589Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:08.565370Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:09.139203Z 0 []
+2026-12-08T16:02:09.711481Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:10.278992Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:10.832416Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:11.407834Z 0 []
+2026-12-08T16:02:11.981290Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:12.553441Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:13.127923Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:13.699080Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:14.272413Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:14.846717Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:15.427255Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:16.003574Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:16.576771Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:17.150545Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:17.722077Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:18.297757Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:18.866283Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:19.438658Z 0 []
+2026-12-08T16:02:20.017563Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:20.593690Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:21.167585Z 0 []
+2026-12-08T16:02:21.744587Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:22.313590Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:22.888016Z 0 []
+2026-12-08T16:02:23.462064Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:24.042779Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:24.618052Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:25.191841Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:25.767439Z 0 []
+2026-12-08T16:02:26.342982Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:26.927307Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:27.505926Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:28.080178Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:28.657839Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:29.232057Z 0 []
+2026-12-08T16:02:29.803927Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:30.376168Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:30.954930Z 0 []
+2026-12-08T16:02:31.518969Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:32.092990Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:32.666401Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:33.243965Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:33.823851Z 0 []
+2026-12-08T16:02:34.403881Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:34.983282Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:35.558374Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:36.136380Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:36.711625Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:37.285596Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:37.861523Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:38.435366Z 0 []
+2026-12-08T16:02:39.013321Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:39.595469Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:40.171671Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:40.748456Z 0 []
+2026-12-08T16:02:41.321847Z 0 []
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<string>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:02:41.898956Z 0 []

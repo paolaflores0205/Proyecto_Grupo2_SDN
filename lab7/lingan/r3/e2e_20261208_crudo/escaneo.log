@@ -1,0 +1,10 @@
++ hostname
+h3
++ curl -sk -m5 -o /dev/null -w '%{http_code}\n' https://192.168.10.10/
+200
++ date -u +%FT%T.%3NZ
+2026-12-08T16:00:52.752Z
++ python3 -
+escaneo TCP h3->h5 puertos 8080-8119: 40 intentos en 1.02 s; abiertos: []
++ date -u +%FT%T.%3NZ
+2026-12-08T16:00:53.864Z

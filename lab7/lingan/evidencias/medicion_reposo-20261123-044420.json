@@ -1,0 +1,148 @@
+{
+  "inicio": "2026-11-23T04:44:23.170361+00:00",
+  "fin": "2026-11-23T04:44:53.332836+00:00",
+  "intervalo_s": 30.087000000057742,
+  "hosts": {
+    "app": {
+      "puerto": "sw5 p4",
+      "envia_bps": 103.21382375353038,
+      "recibe_bps": 178.5678750286014,
+      "envia_bytes": 389,
+      "recibe_bytes": 673,
+      "estado": "ok"
+    },
+    "gw": {
+      "puerto": "sw5 p3",
+      "envia_bps": 0.0,
+      "recibe_bps": 83.84464860216332,
+      "envia_bytes": 0,
+      "recibe_bytes": 316,
+      "estado": "ok"
+    },
+    "h1": {
+      "puerto": "sw2 p3",
+      "envia_bps": 0.0,
+      "recibe_bps": 84.00345583825872,
+      "envia_bytes": 0,
+      "recibe_bytes": 316,
+      "estado": "ok"
+    },
+    "h2": {
+      "puerto": "sw2 p4",
+      "envia_bps": 94.90263839955178,
+      "recibe_bps": 187.41277331003923,
+      "envia_bytes": 357,
+      "recibe_bytes": 705,
+      "estado": "ok"
+    },
+    "h3": {
+      "puerto": "sw2 p5",
+      "envia_bps": 0.0,
+      "recibe_bps": 84.00345583825872,
+      "envia_bytes": 0,
+      "recibe_bytes": 316,
+      "estado": "ok"
+    },
+    "h4": {
+      "puerto": "sw3 p3",
+      "envia_bps": 0.0,
+      "recibe_bps": 83.96160616411659,
+      "envia_bytes": 0,
+      "recibe_bytes": 316,
+      "estado": "ok"
+    },
+    "h5": {
+      "puerto": "sw3 p4",
+      "envia_bps": 0.0,
+      "recibe_bps": 83.95881766858761,
+      "envia_bytes": 0,
+      "recibe_bytes": 316,
+      "estado": "ok"
+    }
+  },
+  "ingreso_red_bytes": 746,
+  "suma_ingenua_rx_bytes": 3649,
+  "factor_doble_conteo": 4.89142091152815,
+  "completo": true,
+  "ignorados": [
+    {
+      "dpid": "00:00:00:00:00:00:00:01",
+      "puerto": "1",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:01",
+      "puerto": "2",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:01",
+      "puerto": "3",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:02",
+      "puerto": "1",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:02",
+      "puerto": "2",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:02",
+      "puerto": "6",
+      "rol": "espejo"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:03",
+      "puerto": "1",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:03",
+      "puerto": "2",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:03",
+      "puerto": "5",
+      "rol": "espejo"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:04",
+      "puerto": "1",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:04",
+      "puerto": "2",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:04",
+      "puerto": "3",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:05",
+      "puerto": "1",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:05",
+      "puerto": "2",
+      "rol": "troncal"
+    },
+    {
+      "dpid": "00:00:00:00:00:00:00:05",
+      "puerto": "6",
+      "rol": "espejo"
+    }
+  ],
+  "estados": [
+    "ok"
+  ],
+  "errores": {}
+}

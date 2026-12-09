@@ -1,0 +1,34 @@
+inicio 2026-12-09T03:25:57Z host=app python=Python 3.12.3 werkzeug=3.0.1
+ca9945006a8ccf4d  /opt/sdn-portal-paso4/access/auth.py
+74aaac7a122b6805  /opt/sdn-portal-paso4/access/lockout.py
+c07342e0dff05c20  /opt/sdn-portal-paso4/access/passwords.py
+test_1_1_2_all_invalid_attempts_rejected_alike (tests.test_r1_01_02_validate_credentials.InvalidCredentials.test_1_1_2_all_invalid_attempts_rejected_alike)
+1.1.2 Invalido (R1-02): clave erronea, usuario inexistente, vacios e inyeccion -> mismo rechazo. ... ok
+test_1_1_4_inactive_user_rejected (tests.test_r1_01_02_validate_credentials.InvalidCredentials.test_1_1_4_inactive_user_rejected)
+1.1.4 Invalido: una cuenta desactivada con la clave correcta se rechaza con el mismo mensaje. ... ok
+test_1_1_5_injection_never_reaches_the_store (tests.test_r1_01_02_validate_credentials.InvalidCredentials.test_1_1_5_injection_never_reaches_the_store)
+1.1.5 Invalido: un usuario con caracteres de SQL se rechaza antes de consultar la base. ... ok
+test_1_1_6_malformed_hash_is_false (tests.test_r1_01_02_validate_credentials.PasswordHashes.test_1_1_6_malformed_hash_is_false)
+1.1.6 Invalido: un hash dañado o de metodo desconocido nunca autentica ni lanza excepcion. ... ok
+test_1_1_7_compatible_with_werkzeug_hashes (tests.test_r1_01_02_validate_credentials.PasswordHashes.test_1_1_7_compatible_with_werkzeug_hashes)
+1.1.7 Integracion: verifica hashes creados por Werkzeug, el formato real de la base del portal. ... ok
+test_1_1_1_valid_user_gets_id_and_role (tests.test_r1_01_02_validate_credentials.ValidCredentials.test_1_1_1_valid_user_gets_id_and_role)
+1.1.1 Normal (R1-01): un usuario activo con clave correcta obtiene su id y su rol. ... ok
+test_1_1_3_username_is_normalized (tests.test_r1_01_02_validate_credentials.ValidCredentials.test_1_1_3_username_is_normalized)
+1.1.3 Limite: el usuario se compara en minusculas y sin espacios, como en el portal. ... ok
+test_1_2_1_lock_at_exactly_n (tests.test_r1_03_lockout.Lockout.test_1_2_1_lock_at_exactly_n)
+1.2.1 Limite (R1-03): con N-1 fallos la cuenta sigue habilitada; al N-esimo queda bloqueada. ... ok
+test_1_2_2_unlocks_after_window (tests.test_r1_03_lockout.Lockout.test_1_2_2_unlocks_after_window)
+1.2.2 Limite: pasados 15 minutos desde los fallos, la cuenta vuelve a estar habilitada. ... ok
+test_1_2_3_account_locked_from_any_terminal (tests.test_r1_03_lockout.Lockout.test_1_2_3_account_locked_from_any_terminal)
+1.2.3 Normal: los fallos de una cuenta desde varios terminales suman (bloqueo por cuenta). ... ok
+test_1_2_4_terminal_locked_for_password_spraying (tests.test_r1_03_lockout.Lockout.test_1_2_4_terminal_locked_for_password_spraying)
+1.2.4 Normal: un terminal que prueba muchas cuentas queda bloqueado (regla actual del portal). ... ok
+test_1_2_5_other_accounts_unaffected (tests.test_r1_03_lockout.Lockout.test_1_2_5_other_accounts_unaffected)
+1.2.5 Falso positivo: el bloqueo de una cuenta no afecta a otra desde otro terminal. ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 253.388s
+
+OK
+fin 2026-12-09T03:31:20Z

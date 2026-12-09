@@ -1,0 +1,267 @@
+{
+ "fuente": "EVE de P03 (VM suricata), 08/12/2026 16:11:30-16:30:00 UTC, firmas 1103001/1103002/11030xx",
+ "eventos": 2409,
+ "configuracion_fanin": {
+  "window_s": 10,
+  "min_sources": 2,
+  "per_source": 30,
+  "join_s": 60,
+  "alert_only": false
+ },
+ "decisiones_a2": [
+  {
+   "corrida": "B2",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "CARGA",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "CARGA",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P1",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P1",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P2",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P2",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P3",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P3",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P4",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P4",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P5",
+   "amenaza": "barrido_hosts",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P7",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P7",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  }
+ ],
+ "decisiones_a3": [
+  {
+   "corrida": "B2",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "CARGA",
+   "amenaza": "ataque_coordinado",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 5
+  },
+  {
+   "corrida": "CARGA",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "CARGA",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P1",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P1",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P2",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P2",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P3",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P3",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P4",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P4",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P5",
+   "amenaza": "barrido_hosts",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P7",
+   "amenaza": "escaneo_puertos",
+   "accion": "bloqueo_verificado",
+   "motivo": "regla_confirmada",
+   "decisiones": 1
+  },
+  {
+   "corrida": "P7",
+   "amenaza": "escaneo_puertos",
+   "accion": "sin_bloqueo",
+   "motivo": "mitigacion_activa",
+   "decisiones": 1
+  }
+ ],
+ "escaneos_y_barridos_identicos": true,
+ "incidentes_coordinados": [
+  {
+   "corrida": "CARGA",
+   "id_incidente": "r3-117782fb91836c49469bead3",
+   "src_ip": "192.168.10.1",
+   "dst_ip": "192.168.10.10",
+   "t_primer_evento": "2026-12-08T16:22:39.901618Z",
+   "t_alerta": "2026-12-08T16:22:44.364372Z",
+   "accion": "bloqueo_verificado"
+  },
+  {
+   "corrida": "CARGA",
+   "id_incidente": "r3-117782fb91836c49469bead3",
+   "src_ip": "192.168.10.3",
+   "dst_ip": "192.168.10.10",
+   "t_primer_evento": "2026-12-08T16:22:39.901618Z",
+   "t_alerta": "2026-12-08T16:22:44.364372Z",
+   "accion": "bloqueo_verificado"
+  },
+  {
+   "corrida": "CARGA",
+   "id_incidente": "r3-117782fb91836c49469bead3",
+   "src_ip": "192.168.10.2",
+   "dst_ip": "192.168.10.10",
+   "t_primer_evento": "2026-12-08T16:22:39.901618Z",
+   "t_alerta": "2026-12-08T16:22:45.430589Z",
+   "accion": "bloqueo_verificado"
+  },
+  {
+   "corrida": "CARGA",
+   "id_incidente": "r3-ce518bd198bcb9f6f063352d",
+   "src_ip": "192.168.10.1",
+   "dst_ip": "192.168.10.10",
+   "t_primer_evento": "2026-12-08T16:23:49.992508Z",
+   "t_alerta": "2026-12-08T16:23:55.214297Z",
+   "accion": "bloqueo_verificado"
+  },
+  {
+   "corrida": "CARGA",
+   "id_incidente": "r3-ce518bd198bcb9f6f063352d",
+   "src_ip": "192.168.10.3",
+   "dst_ip": "192.168.10.10",
+   "t_primer_evento": "2026-12-08T16:23:49.992508Z",
+   "t_alerta": "2026-12-08T16:23:55.214297Z",
+   "accion": "bloqueo_verificado"
+  }
+ ],
+ "corridas_legitimas_con_ataque_coordinado": []
+}

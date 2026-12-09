@@ -1,0 +1,56 @@
+{
+ "t_inicio_reposo": "2026-12-08T16:22:19.102786Z",
+ "t_inicio_carga": "2026-12-08T16:22:39.103153Z",
+ "t_fin_carga": "2026-12-08T16:24:52.295302Z",
+ "solicitudes_por_host": 600,
+ "concurrencia_por_host": 10,
+ "carga": {
+  "h2": {
+   "solicitudes": 600,
+   "http_200": 600,
+   "otros": [],
+   "t_inicio": 1796746959.8862379,
+   "t_fin": 1796747091.7312224
+  },
+  "h1": {
+   "solicitudes": 600,
+   "http_200": 600,
+   "otros": [],
+   "t_inicio": 1796746959.8884063,
+   "t_fin": 1796747092.17665
+  },
+  "h3": {
+   "solicitudes": 600,
+   "http_200": 600,
+   "otros": [],
+   "t_inicio": 1796746959.9595985,
+   "t_fin": 1796747092.5295405
+  }
+ },
+ "ataque_bajo_carga": {
+  "destino": "192.168.10.2",
+  "puertos": [
+   9600,
+   9639
+  ],
+  "intentos": 40,
+  "abiertos": 0,
+  "t_inicio": 1796746980.4440007,
+  "t_fin": 1796746981.4624565,
+  "t_inicio_local": 1796746974.6830008
+ },
+ "desfases": {
+  "h1": 0.474,
+  "h2": 0.472,
+  "h3": 0.479,
+  "h4": 5.761
+ },
+ "ids": {
+  "alertas_1103001": 1880,
+  "max_alertas_por_s": 90,
+  "otras_firmas": {},
+  "lotes_r3_entregados": 196,
+  "lotes_con_error": 0,
+  "eventos_en_respuestas": 1880
+ }
+}

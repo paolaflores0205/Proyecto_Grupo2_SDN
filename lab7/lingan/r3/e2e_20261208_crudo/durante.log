@@ -1,0 +1,9 @@
+2026-12-08T16:00:58.363Z
++ date -u +%FT%T.%3NZ
++ curl -sk -m5 -o /dev/null -w 'portal %{http_code}\n' https://192.168.10.10/
+portal 200
++ timeout 3 bash -c '</dev/tcp/192.168.10.101/8080'
+h5:8080 rc=124
++ echo 'h5:8080 rc=124'
++ curl -sk -m5 -o /dev/null -w 'h1 portal %{http_code}\n' https://192.168.10.10/
+h1 portal 200

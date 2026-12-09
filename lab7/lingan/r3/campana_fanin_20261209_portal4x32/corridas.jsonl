@@ -1,0 +1,2 @@
+{"id_corrida": "C1", "tipo": "positiva", "amenaza": "ataque_coordinado", "inicio": "2026-12-09T01:52:34.911110Z", "fin": "2026-12-09T01:53:49.911110Z", "incidentes": ["r3-2f60e1fa71f79177ed93db2f"]}
+{"id_corrida": "CAP", "tipo": "positiva", "amenaza": "ataque_coordinado", "inicio": "2026-12-09T01:53:53.914840Z", "fin": "2026-12-09T01:56:13.914840Z", "incidentes": ["r3-8768906fefdb1d220b83dd0f"]}

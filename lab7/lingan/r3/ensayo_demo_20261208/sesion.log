@@ -1,0 +1,35 @@
+### ANTES
++ hostname
+h3
++ curl -sk -m3 -o /dev/null -w '%{http_code}\n' https://192.168.10.10/
+200
++ hostname
+h1
++ curl -sk -m3 -o /dev/null -w '%{http_code}\n' https://192.168.10.10/
+200
+### ATAQUE
++ date -u +%T.%3N
+16:34:28.344
++ python3 -c '
+import socket,concurrent.futures as cf
+def f(p):
+    s=socket.socket();s.settimeout(1)
+    try: return s.connect_ex(("192.168.10.10",p))
+    finally: s.close()
+with cf.ThreadPoolExecutor(40) as ex: r=list(ex.map(f,range(9000,9040)))
+print("40 puertos probados; abiertos:",[9000+i for i,c in enumerate(r) if c==0])'
+40 puertos probados; abiertos: []
++ date -u +%T.%3N
+16:34:29.447
+### DURANTE Y RECUPERACION
+16:34:30.025 h3 000 | h1 200
+16:34:33.169 h3 000 | h1 200
+16:34:36.541 h3 000 | h1 200
+16:34:40.048 h3 000 | h1 200
+16:34:43.205 h3 000 | h1 200
+16:34:46.483 h3 000 | h1 200
+16:34:49.727 h3 000 | h1 200
+16:34:52.881 h3 000 | h1 200
+16:34:55.946 h3 000 | h1 200
+16:34:59.080 h3 200 | h1 200
+16:35:01.253 h3 200 | h1 200

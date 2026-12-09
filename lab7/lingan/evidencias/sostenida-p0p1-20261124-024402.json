@@ -1,0 +1,18 @@
+{
+  "inicio": "2026-11-24T02:45:05.825930+00:00",
+  "fin": "2026-11-24T02:46:06.121506+00:00",
+  "segundos": 60.296,
+  "modo": "duracion",
+  "duracion_s": 60.0,
+  "peticiones": 688,
+  "ok": 688,
+  "error": 0,
+  "bytes_cuerpo": 2738240,
+  "nic": "ens4",
+  "nic_delta": {
+    "rx_bytes": 5299364,
+    "tx_bytes": 994220,
+    "rx_packets": 7546,
+    "tx_packets": 7119
+  }
+}

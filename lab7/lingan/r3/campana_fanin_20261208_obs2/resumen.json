@@ -1,0 +1,200 @@
+{
+ "corridas_correctas": 1,
+ "corridas": 1,
+ "metricas": {
+  "por_amenaza": {
+   "ataque_coordinado": {
+    "deteccion": {
+     "numerador": 1,
+     "denominador": 1,
+     "proporcion": 1.0
+    },
+    "mitigacion_verificada": {
+     "numerador": 0,
+     "denominador": 1,
+     "proporcion": 0.0
+    },
+    "tiempo_deteccion": {
+     "n": 1,
+     "media_ms": 4654.795,
+     "p95_ms": 4654.795
+    },
+    "tiempo_mitigacion": {
+     "n": 0,
+     "media_ms": null,
+     "p95_ms": null
+    }
+   }
+  },
+  "corridas_legitimas_con_alerta": {
+   "numerador": 0,
+   "denominador": 0,
+   "proporcion": null
+  },
+  "corridas_legitimas_con_bloqueo": {
+   "numerador": 0,
+   "denominador": 0,
+   "proporcion": null
+  },
+  "incidentes_en_corridas_legitimas": {
+   "numerador": 0,
+   "denominador": 1,
+   "proporcion": 0.0
+  },
+  "incidentes_sin_corrida": []
+ },
+ "tiempos": {
+  "arranque_bots_a_alerta": {
+   "n": 1,
+   "mediana_ms": 4654.8,
+   "p95_ms": 4654.8,
+   "min_ms": 4654.8,
+   "max_ms": 4654.8
+  },
+  "primer_evento_a_alerta": {
+   "n": 3,
+   "mediana_ms": 4639.7,
+   "p95_ms": 4639.7,
+   "min_ms": 4639.7,
+   "max_ms": 4639.7
+  },
+  "alerta_a_decision": {
+   "n": 3,
+   "mediana_ms": 538.3,
+   "p95_ms": 1546.9,
+   "min_ms": 538.3,
+   "max_ms": 1546.9
+  },
+  "decision_a_regla": {
+   "n": 0,
+   "mediana_ms": null,
+   "p95_ms": null,
+   "min_ms": null,
+   "max_ms": null
+  },
+  "alerta_a_regla": {
+   "n": 0,
+   "mediana_ms": null,
+   "p95_ms": null,
+   "min_ms": null,
+   "max_ms": null
+  }
+ },
+ "reglas_observadas": [],
+ "decisiones_sin_corrida": [],
+ "recursos": {
+  "app": {
+   "sdn-p03-events": {
+    "muestras": 44,
+    "cpu_pct_mediana": 0.0,
+    "cpu_pct_max": 80.5,
+    "rss_mib_max": 27.3
+   }
+  },
+  "ids": {
+   "sdn-p03-ids": {
+    "muestras": 46,
+    "cpu_pct_mediana": 1.0,
+    "cpu_pct_max": 2.0,
+    "rss_mib_max": 84.9
+   },
+   "sdn-p03-collector": {
+    "muestras": 46,
+    "cpu_pct_mediana": 0.5,
+    "cpu_pct_max": 3.0,
+    "rss_mib_max": 20.5
+   }
+  }
+ },
+ "por_corrida": {
+  "C2": {
+   "tipo": "positiva",
+   "amenaza_esperada": "ataque_coordinado",
+   "origenes": [
+    "h1",
+    "h2",
+    "h3"
+   ],
+   "bots": [
+    "h1",
+    "h2",
+    "h3"
+   ],
+   "inicio": "2026-12-08T18:50:40.419281Z",
+   "resultado": "correcto",
+   "incidentes": [
+    "r3-b22898eef4e60762a29ac959"
+   ],
+   "decisiones": [
+    {
+     "id_decision": "r3-b22898eef4e60762a29ac959-1",
+     "amenaza": "ataque_coordinado",
+     "src_ip": "192.168.10.1",
+     "dst_ip": "192.168.10.10",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 3,
+     "accion": "sin_bloqueo",
+     "motivo": "correlacion_en_observacion",
+     "t_primer_evento": "2026-12-08T18:50:40.434369Z",
+     "t_alerta": "2026-12-08T18:50:45.074076Z",
+     "t_decision": "2026-12-08T18:50:45.612384Z",
+     "t_regla_verificada": null,
+     "vence_en": null
+    },
+    {
+     "id_decision": "r3-b22898eef4e60762a29ac959-2",
+     "amenaza": "ataque_coordinado",
+     "src_ip": "192.168.10.3",
+     "dst_ip": "192.168.10.10",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 5,
+     "accion": "sin_bloqueo",
+     "motivo": "correlacion_en_observacion",
+     "t_primer_evento": "2026-12-08T18:50:40.434369Z",
+     "t_alerta": "2026-12-08T18:50:45.074076Z",
+     "t_decision": "2026-12-08T18:50:45.612384Z",
+     "t_regla_verificada": null,
+     "vence_en": null
+    },
+    {
+     "id_decision": "r3-b22898eef4e60762a29ac959-3",
+     "amenaza": "ataque_coordinado",
+     "src_ip": "192.168.10.2",
+     "dst_ip": "192.168.10.10",
+     "switch": "00:00:00:00:00:00:00:02",
+     "puerto": 4,
+     "accion": "sin_bloqueo",
+     "motivo": "correlacion_en_observacion",
+     "t_primer_evento": "2026-12-08T18:50:40.434369Z",
+     "t_alerta": "2026-12-08T18:50:45.074076Z",
+     "t_decision": "2026-12-08T18:50:46.620937Z",
+     "t_regla_verificada": null,
+     "vence_en": null
+    }
+   ],
+   "solicitudes_por_agente": {
+    "h1": {
+     "solicitudes": 40,
+     "http_200": 13,
+     "otros": [
+      "URLError"
+     ]
+    },
+    "h3": {
+     "solicitudes": 40,
+     "http_200": 11,
+     "otros": [
+      "URLError"
+     ]
+    },
+    "h2": {
+     "solicitudes": 40,
+     "http_200": 11,
+     "otros": [
+      "URLError"
+     ]
+    }
+   }
+  }
+ }
+}
