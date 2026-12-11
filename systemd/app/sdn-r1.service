@@ -1,0 +1,24 @@
+[Unit]
+Description=Lab 6 R1/R2 policy adapter
+Requires=mysql.service sdn-rest-tunnel.service
+After=mysql.service sdn-rest-tunnel.service
+
+[Service]
+User=sdnportal
+Group=sdnportal
+WorkingDirectory=/opt/sdn-portal-paso4
+ExecStartPre=/usr/bin/python3 /opt/sdn-portal-paso4/vnrt_avz7_red.py bootstrap
+ExecStart=/usr/bin/python3 /opt/sdn-portal-paso4/vnrt_avz7_adapter.py daemon
+Restart=on-failure
+RestartSec=3
+TimeoutStartSec=80
+RuntimeDirectory=sdn-r1
+RuntimeDirectoryMode=0700
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

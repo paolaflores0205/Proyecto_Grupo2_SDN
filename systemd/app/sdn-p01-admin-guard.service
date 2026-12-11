@@ -1,0 +1,11 @@
+[Unit]
+Description=SDN P01 protection of existing administrative listeners
+After=network-pre.target
+Before=sdn-floodlight.service sdn-admin.service sdn-r1.service sdn-portal.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/sdn-g2/p01-admin-guard.nft
+ExecStop=/usr/sbin/nft delete table inet sdn_p01_admin
+[Install]
+WantedBy=multi-user.target

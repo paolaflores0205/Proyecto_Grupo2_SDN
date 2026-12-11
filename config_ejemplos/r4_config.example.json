@@ -1,0 +1,21 @@
+{
+  "floodlight_url": "http://127.0.0.1:8080",
+  "poll_interval_s": 1.0,
+  "persist_windows": 3,
+  "mbps_threshold": 16.0,
+  "pps_threshold": 1500.0,
+  "rule_prefix": "g2-r4-drop-",
+  "drop_table": 0,
+  "drop_priority": 1600,
+  "drop_timeout_s": 30,
+  "recidivism_timeout_s": 120,
+  "meter_enabled": true,
+  "meter_rule_prefix": "g2-r4-meter-",
+  "meter_priority": 1550,
+  "meter_id": 101,
+  "meter_timeout_s": 30,
+  "role_db_config_path": "/etc/sdn-r4/db_ro.json",
+  "suricata_alert_feed_path": "/var/lib/sdn-r4/suricata_dos_alerts.jsonl",
+  "suricata_alert_ttl_s": 60,
+  "state_dir": "/var/lib/sdn-r4"
+}

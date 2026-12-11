@@ -1,0 +1,22 @@
+[Unit]
+Description=Lab 6 sdn-portal HTTPS
+Requires=mysql.service
+Wants=sdn-r1.service network-online.target
+After=mysql.service sdn-r1.service network-online.target
+
+[Service]
+User=sdnportal
+Group=sdnportal
+WorkingDirectory=/opt/sdn-portal-paso4
+ExecStart=/usr/bin/gunicorn --workers 1 --threads 2 --bind 192.168.10.10:443 --certfile /etc/sdn-portal-paso4/server.crt --keyfile /etc/sdn-portal-paso4/server.key --timeout 30 --error-logfile - vnrt_avz7_portal:app
+Restart=on-failure
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

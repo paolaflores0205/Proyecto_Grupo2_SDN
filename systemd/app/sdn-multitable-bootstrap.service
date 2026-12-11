@@ -1,0 +1,15 @@
+[Unit]
+Description=SDN topology D multitable baseline
+After=network-online.target mysql.service sdn-rest-tunnel.service
+Requires=sdn-rest-tunnel.service
+Before=sdn-r1.service sdn-portal.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sdn-portal-paso4
+ExecStart=/usr/bin/python3 /opt/sdn-portal-paso4/vnrt_mt_red.py bootstrap
+RemainAfterExit=yes
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target

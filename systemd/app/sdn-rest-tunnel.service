@@ -1,0 +1,17 @@
+[Unit]
+Description=Restricted Lab 6 tunnel to Floodlight REST
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=sdnportal
+Group=sdnportal
+ExecStart=/usr/bin/ssh -NT -i /var/lib/sdnportal/rest/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/var/lib/sdnportal/rest/known_hosts -o ExitOnForwardFailure=yes -o ConnectTimeout=6 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -L 127.0.0.1:8080:127.0.0.1:8080 sdn-rest@192.168.0.10
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

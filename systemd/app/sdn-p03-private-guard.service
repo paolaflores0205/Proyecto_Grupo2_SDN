@@ -1,0 +1,11 @@
+[Unit]
+Description=SDN P03 private listeners restriction
+After=network-pre.target
+Before=sdn-p03-proxy.service sdn-p03-events.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/sdn-p03/private-guard.nft
+ExecStop=/usr/sbin/nft delete table inet sdn_p03_private
+[Install]
+WantedBy=multi-user.target

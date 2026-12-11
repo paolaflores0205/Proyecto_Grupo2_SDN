@@ -1,0 +1,8 @@
+[Unit]
+Description=Ensure OpenFlow 1.3 meter=101 (5 Mbps) exists on br-sdn for R4 v2
+After=openvswitch-switch.service
+Wants=openvswitch-switch.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ensure-r4-meter101.sh

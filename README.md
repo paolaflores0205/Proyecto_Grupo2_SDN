@@ -1,14 +1,199 @@
-# Proyecto Grupo 2 SDN — código del parcial
+# Proyecto TEL354 - Red SDN de Campus con Control de Acceso y Seguridad (Grupo 2)
 
-Implementación VNRT de R1/R2: portal HTTPS, autenticación y sesiones, autorización por rol, aplicación Python, administración DTI, MySQL, Kea DHCP, Floodlight y OVS/OpenFlow 1.3.
+Implementacion de una red SDN sobre el entorno VNRT (OpenFlow 1.3 + Floodlight + Open vSwitch) para el curso TEL354 (Redes Definidas por Software, PUCP, Ciclo 2026-2).
 
-- `despliegue-portable/`: paquete configurable y guía de instalación. Leer README.md, GUIA_CODEX.md y VALIDACION.md antes de ejecutar. Los nombres históricos son dependencias del código vigente; no ejecutar scripts por separado.
-- `vnrt-actual/`: solo aparece si fue posible obtener una captura por SSH en modo lectura. Consultar ESTADO_EXPORTACION.json; si no existe esta carpeta, se publica únicamente la versión portable archivada del 10/10, no una captura nueva del VNRT.
-- `ESTADO_EXPORTACION.json`: alcance y disponibilidad de la captura actual.
+Integrantes:
+- Paola Micaela Flores Calla
+- Adrian Fidel Moreno Laureano
+- Matthew Steve Salvador Sotelo
+- Luis Alejandro Lingan Silva
 
-R5/Suricata siguen pendientes. No se incluyen contraseñas, claves privadas, certificados privados, cookies, datos MySQL, respaldos ni evidencias de usuarios. El JAR de Floodlight NO se sube al repositorio: antes de generar un despliegue, obtenerlo del paquete portable original o de la instalación autorizada en /opt/sdn-floodlight/floodlight.jar y colocarlo en despliegue-portable/vendor/floodlight.jar. Se conservan sus avisos de licencia. La instalación portable requiere adaptar IP, MAC, DPID, interfaces y puertos al destino.
+## 1. Resumen de requerimientos
 
-La instantánea no incluye configuraciones privadas de /etc ni datos de /var/lib. El paquete portable genera secretos y certificados nuevos. No se modificó el VNRT para esta exportación.
+- **R1 (Control de acceso):** portal cautivo HTTPS, autenticacion contra MySQL (`sdn_g2`), bloqueo temporal ante intentos fallidos (`LoginGuard`) y programacion dinamica de reglas de sesion en `sw2`.
+- **R2 (Acceso a recursos privilegiados):** pipeline OpenFlow 1.3 multitabla en `sw2` (Tablas 0, 10, 20 y 30) con politica `default-deny`, matriz de permisos por rol (`estudiante`, `docente`, `administrativo`, `visitante`) y revocacion selectiva desde la consola DTI.
+- **R3 (Deteccion y mitigacion en intranet):** deteccion de escaneos de puertos, suplantacion IP-MAC-puerto y ataques distribuidos ("todos a uno") mediante Suricata, Kea DHCP y bloqueo temporal en switches de acceso.
+- **R4 (Proteccion volumetrica en intranet):** monitoreo continuo de `sw3`/`sw2` via Floodlight REST, linea base adaptativa EWMA, clasificacion por bytes por paquete (BPP), mitigacion gradual en `sw2` (`meter=101` a 5 Mb/s vs `DROP`), consulta de rol en MySQL y puente de alertas DoS L7 (EVE JSON).
+- **R5 (Seguridad perimetral):** espejo SPAN en `sw5` hacia Suricata, colector mTLS y bloqueo bidireccional automatico en `sw5` por reputacion IP/dominio, firmas ET Open y deteccion de sondeo HTTP/DNS.
 
-## Datos ficticios para publicación
-Las IP de ejemplo utilizan redes de documentación 192.0.2.0/24, 198.51.100.0/24 y 203.0.113.0/24; MAC y DPID se sustituyeron por identificadores ficticios. No representan el VNRT actual. Deben reemplazarse con el inventario privado de cada destino. No usar estas direcciones para un despliegue real sin adaptación. Por esta sanitización, el contenido no es una copia byte a byte de los archivos originales. SHA256SUMS del paquete original no se incluye porque ya no correspondería a estos archivos.
+## 2. Topologia de red (VNRT - 14 VMs)
+
+- **Red de gestion (OOB):** `192.168.0.0/24`
+- **Plano de datos:** `192.168.10.0/24`
+
+| VM | IP Gestion | IP Datos | Rol |
+| --- | --- | --- | --- |
+| `ctrl` (floodlight) | 192.168.0.10 | - | Controlador Floodlight (OpenFlow 1.3 en TCP 6653, REST en 8080) |
+| `sw1` - `sw5` | 192.168.0.11 - .15 | - | Switches Open vSwitch (`br-sdn`): `sw1`/`sw4` nucleo, `sw2` acceso, `sw3` servicios, `sw5` frontera |
+| `app` | 192.168.0.20 | 192.168.10.10 | Portal HTTPS (443), Consola DTI (8443), MySQL, Kea DHCP, `sdn-r1`, `sdn-p03-events`, `sdn-r4`, `sdn-r5` |
+| `h1`, `h2`, `h3` | 192.168.0.21 - .23 | 192.168.10.1 - .3 | Clientes de intranet conectados a `sw2` (puertos 3, 4 y 5) |
+| `h4` | 192.168.0.24 | 192.168.10.102 | Servidor Notas (443) y Administracion (8443) en `sw3` puerto 3 |
+| `h5` | 192.168.0.25 | 192.168.10.101 | Servidor LMS (443) y servicio de ensayo (8080) en `sw3` puerto 4 |
+| `suricata` (ids) | 192.168.0.30 | - | Suricata IDS pasivo + colectores R3 y R5 |
+| `gw` | 10.20.12.231 / 192.168.0.1 | 192.168.10.254 | Gateway exterior con `nftables` y DNAT acotado |
+
+## 3. Estructura del repositorio
+
+```text
+.
+├── README.md
+├── despliegue-portable/          # Scripts y configuracion base del despliegue inicial
+├── modulos/
+│   ├── r1_r2_portal_adaptador/   # /opt/sdn-portal-paso4 (portal, adaptador multitabla, access/)
+│   ├── r1_r2_consola_dti/        # /opt/sdn-admin-paso7 (Consola DTI y grafica en vivo R4)
+│   ├── r3_intranet_ids/
+│   │   ├── app/                  # /opt/sdn-p03 en VM app
+│   │   └── suricata/             # /opt/sdn-p03 en VM suricata
+│   ├── r4_volumetrico/
+│   │   ├── app/                  # /opt/sdn-r4 (daemon, logica adaptativa y pruebas unitarias)
+│   │   └── sw2/                  # ensure-r4-meter101.sh para persistencia del meter=101
+│   └── r5_perimetral/
+│       ├── app/                  # /opt/sdn-r5/current (r5/, access/, tests/, tools/)
+│       └── suricata/             # /opt/sdn-r5-collector en VM suricata
+├── systemd/
+│   ├── app/                      # Unidades sdn-*.service y drop-ins (*.conf)
+│   └── sw2/                      # sdn-r4-meter.service y sdn-r4-meter.timer
+└── config_ejemplos/              # Plantillas de configuracion sin credenciales reales
+```
+
+## 4. Requisitos previos
+
+- Ubuntu 24.04 LTS en las VMs de aplicacion, switches y sensor IDS.
+- Python 3.12 con `flask`, `gunicorn`, `pymysql`, `requests`.
+- Open vSwitch 3.3.9 configurado con bridge `br-sdn` en modo `OpenFlow13` apuntando a `tcp:192.168.0.10:6653`.
+- Controlador Floodlight corriendo en `192.168.0.10` (puerto OpenFlow `6653` y REST en `8080`).
+- MySQL 8.0 en `app` con la base de datos `sdn_g2` y Kea DHCPv4 configurado.
+- Suricata 7.0 en la VM `suricata` recibiendo los espejos SPAN/GRE de `sw2`, `sw3` y `sw5`.
+
+## 5. Pasos de despliegue
+
+### 5.1 Copiar codigo y unidades en la VM `app`
+
+```bash
+sudo mkdir -p /opt/sdn-portal-paso4 /opt/sdn-admin-paso7 /opt/sdn-p03 /opt/sdn-r4 /opt/sdn-r5/current
+sudo cp -r modulos/r1_r2_portal_adaptador/* /opt/sdn-portal-paso4/
+sudo cp -r modulos/r1_r2_consola_dti/* /opt/sdn-admin-paso7/
+sudo cp -r modulos/r3_intranet_ids/app/* /opt/sdn-p03/
+sudo cp -r modulos/r4_volumetrico/app/* /opt/sdn-r4/
+sudo cp -r modulos/r5_perimetral/app/* /opt/sdn-r5/current/
+sudo cp -r systemd/app/* /etc/systemd/system/
+```
+
+Nota: el drop-in `systemd/app/sdn-portal.service.d/99-zz-capacidad.conf` configura Gunicorn con `--workers 4 --threads 32` para evitar agotamiento de hilos ante conexiones TLS interrumpidas durante bloqueos de R3.
+
+### 5.2 Configurar credenciales y certificados (no incluidos en el repo)
+
+Por seguridad, el repositorio no incluye llaves privadas ni contraseñas. Antes de levantar los servicios, crear en `app`:
+- `/etc/sdn-portal-paso4/config.json` y certificados TLS del portal (`server.crt`, `server.key`).
+- `/etc/sdn-admin-paso7/config.json` y certificados TLS de la consola DTI.
+- `/etc/sdn-r4/config.json` y `/etc/sdn-r4/db_ro.json` usando como base los archivos de `config_ejemplos/` (permisos `0640 root:ubuntu`).
+- Certificados mTLS de R3 y R5 en `/etc/sdn-p03/pki/` y `/etc/sdn-r5/pki/`.
+
+En MySQL (`sdn_g2`), crear el usuario de solo lectura para R4:
+
+```sql
+CREATE USER IF NOT EXISTS 'sdn_r4_ro'@'127.0.0.1' IDENTIFIED BY '<PASSWORD>';
+GRANT SELECT ON sdn_g2.sessions TO 'sdn_r4_ro'@'127.0.0.1';
+GRANT SELECT ON sdn_g2.roles TO 'sdn_r4_ro'@'127.0.0.1';
+FLUSH PRIVILEGES;
+```
+
+### 5.3 Configurar persistencia del meter OpenFlow 1.3 en `sw2`
+
+```bash
+sudo cp modulos/r4_volumetrico/sw2/ensure-r4-meter101.sh /usr/local/sbin/
+sudo chmod +x /usr/local/sbin/ensure-r4-meter101.sh
+sudo cp systemd/sw2/sdn-r4-meter.service systemd/sw2/sdn-r4-meter.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now sdn-r4-meter.timer
+sudo ovs-ofctl -O OpenFlow13 dump-meters br-sdn
+```
+
+### 5.4 Copiar colectores en la VM `suricata`
+
+```bash
+sudo mkdir -p /opt/sdn-p03 /opt/sdn-r5-collector
+sudo cp -r modulos/r3_intranet_ids/suricata/* /opt/sdn-p03/
+sudo cp -r modulos/r5_perimetral/suricata/* /opt/sdn-r5-collector/
+```
+
+### 5.5 Levantar servicios en `app`
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now sdn-rest-tunnel sdn-portal sdn-r1 sdn-admin sdn-p03-events sdn-r4 sdn-r5
+systemctl is-active sdn-rest-tunnel sdn-portal sdn-r1 sdn-admin sdn-p03-events sdn-r4 sdn-r5
+```
+
+## 6. Comandos de verificacion y pruebas
+
+### 6.1 Verificar estado base de switches y servicios
+
+```bash
+# En app: verificar 5 switches conectados en Floodlight
+curl -s http://127.0.0.1:8080/wm/core/controller/switches/json | python3 -m json.tool
+
+# En sw2: verificar flujos base y meter=101
+sudo ovs-ofctl -O OpenFlow13 dump-flows br-sdn
+sudo ovs-ofctl -O OpenFlow13 dump-meters br-sdn
+```
+
+### 6.2 Pruebas de R1 y R2 (control de acceso y roles)
+
+```bash
+# Desde h1 (sin sesion): el LMS debe estar bloqueado (000)
+curl -sk --max-time 3 -o /dev/null -w "LMS:%{http_code}\n" https://192.168.10.101/
+
+# En sw2: verificar que no hay regla de sesion para h1 en Tabla 10
+sudo ovs-ofctl -O OpenFlow13 dump-flows br-sdn table=10 | grep 192.168.10.1
+
+# Luego de iniciar sesion en https://192.168.10.10/ desde h1:
+curl -sk --max-time 3 -o /dev/null -w "LMS:%{http_code}\n" https://192.168.10.101/
+curl -sk --max-time 3 -o /dev/null -w "Notas:%{http_code}\n" https://192.168.10.102/
+```
+
+Para abrir la Consola DTI desde un equipo externo mediante tunel SSH:
+
+```bash
+ssh -L 8443:192.168.0.20:8443 vnrt-gw
+# Abrir https://localhost:8443 en el navegador
+```
+
+### 6.3 Pruebas de R3 (intranet)
+
+```bash
+# En app y suricata: comprobar servicios activos
+systemctl is-active sdn-p03-events
+ssh suricata "systemctl is-active sdn-p03-ids sdn-p03-collector"
+```
+
+### 6.4 Pruebas de R4 (unitarias y en vivo)
+
+```bash
+# Pruebas unitarias en app (20 adaptativas + 3 base)
+cd /opt/sdn-r4 && python3 -m unittest discover -v -p "test_*.py"
+
+# Verificar estado limpio de R4
+python3 /opt/sdn-r4/sdn_r4.py status
+
+# En h2 (con iperf3 -s corriendo en h5 puerto 5201):
+# 1) Flood de paquetes pequenos -> dispara DROP (prioridad 1600 en sw2)
+iperf3 -c 192.168.10.101 -p 5201 -u -b 2M -l 64 -t 15
+
+# 2) Carga pesada con paquetes grandes -> dispara METER 5 Mb/s (prioridad 1550 en sw2)
+iperf3 -c 192.168.10.101 -p 5201 -u -b 18M -l 1350 -t 15
+
+# Limpiar reglas temporales de R4 despues de las pruebas (en app)
+python3 /opt/sdn-r4/sdn_r4.py cleanup && sudo systemctl restart sdn-r4.service
+```
+
+### 6.5 Pruebas de R5 (perimetral)
+
+```bash
+# En app: verificar salud de R5 y pruebas unitarias
+curl -s http://127.0.0.1:9451/health
+cd /opt/sdn-r5/current && python3 -m unittest discover -v -s tests
+
+# En sw5: verificar bloqueos perimetrales activos (prioridad 32000)
+sudo ovs-ofctl -O OpenFlow13 dump-flows br-sdn | grep priority=32000
+```

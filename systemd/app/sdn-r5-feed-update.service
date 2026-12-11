@@ -1,0 +1,8 @@
+[Unit]
+Description=Actualizacion automatica de feeds Threat Intel para sdn-r5 (ET Compromised + Spamhaus DROP)
+After=network-online.target sdn-r5.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sdn-r5-update-feed.sh

@@ -1,0 +1,22 @@
+[Unit]
+Description=Lab 6 sdn-admin HTTPS
+Requires=mysql.service
+Wants=sdn-r1.service network-online.target
+After=mysql.service sdn-r1.service network-online.target
+
+[Service]
+User=sdnportal
+Group=sdnportal
+WorkingDirectory=/opt/sdn-admin-paso7
+ExecStart=/usr/bin/gunicorn --workers 1 --threads 2 --bind 192.168.0.20:8443 --certfile /etc/sdn-admin-paso7/server.crt --keyfile /etc/sdn-admin-paso7/server.key --timeout 30 --error-logfile - vnrt_avz7_admin:app
+Restart=on-failure
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

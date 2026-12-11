@@ -1,0 +1,23 @@
+[Unit]
+Description=SDN R5 perimeter protection (G2): Suricata alerts -> OpenFlow drops on sw5
+After=network-online.target sdn-rest-tunnel.service
+Wants=network-online.target sdn-rest-tunnel.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/sdn-r5/current
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/opt/sdn-r5/current
+ExecStart=/usr/bin/python3 -m r5.service --config /etc/sdn-r5/service.json
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/sdn-r5
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
