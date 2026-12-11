@@ -4,6 +4,8 @@
 **Qué se demuestra:** un equipo de adentro que ataca es detectado y bloqueado en su switch de acceso en menos de 2 s, el bloqueo vence solo, y los demás usuarios no se ven afectados.
 **Duración:** unos 8 minutos en total (Prueba 1: ~3 min; Prueba 2: ~2 min; Prueba 3: ~3 min). **Si solo hay tiempo para dos, haz la 1 y la 3** (escaneo completo y «todos a uno» con el usuario de control).
 **Esquema de cada prueba (para el slide):** qué entra → quién decide → qué cambia → qué se verá en pantalla.
+> **Reparto acordado el 10/12 para la presentación:** se presentan la **Prueba 1** (escaneo, la hace el compañero, con su guía propia [`GUIA_ESCANEO_PRESENTACION.md`](GUIA_ESCANEO_PRESENTACION.md), que agrega la verificación IP–MAC–puerto con `ver_identidad.sh` en la terminal **T8**) y la **Prueba 3** («todos a uno», la hace Luis), en ese orden y con las mismas terminales. La Prueba 2 (unitarias) queda de respaldo por si preguntan cómo se prueba el validador.
+
 **Ensayado completo:** 09/12/2026 a las 14:22 UTC, con los mismos comandos de esta guía. Los resultados esperados que aparecen abajo son los de ese ensayo.
 
 ---
@@ -100,7 +102,8 @@ Abre **6 ventanas de PowerShell** (o 6 pestañas de Windows Terminal). En cada u
 | **T4** | h3, el atacante: consultar el portal | `ssh -p 5813 ubuntu@10.20.12.231` |
 | **T5** | h3, el atacante: lanzar los ataques | `ssh -p 5813 ubuntu@10.20.12.231` |
 | **T6** | h2, el segundo bot (solo Prueba 3) | `ssh -p 5812 ubuntu@10.20.12.231` |
-| **T7** | Tu PC: pruebas unitarias (Prueba 2) | Ninguno: PowerShell local, en `C:\Users\ASUS\Desktop\PROYECTOSDN` |
+| **T7** | Tu PC: pruebas unitarias (Prueba 2, de respaldo) | Ninguno: PowerShell local, en `C:\Users\ASUS\Desktop\PROYECTOSDN` |
+| **T8** | App: verificación IP–MAC–puerto (Prueba 1, compañero) | `ssh -p 5810 ubuntu@10.20.12.231`, y dejar escrito `~/r3_demo/ver_identidad.sh` |
 
 **Cómo ordenarlas en la pantalla:**
 
