@@ -1,0 +1,10 @@
+[Unit]
+Description=Temporizador diario de actualizacion de feeds Threat Intel para sdn-r5
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

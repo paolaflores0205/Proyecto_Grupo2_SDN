@@ -1,0 +1,21 @@
+[Unit]
+Description=SDN R5 collector (G2): forwards perimeter events from Suricata eve.json to sdn-r5
+After=network-online.target suricata.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/sdn-r5-collector/collector.py --config /etc/sdn-r5/collector.json
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/sdn-r5-collector
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

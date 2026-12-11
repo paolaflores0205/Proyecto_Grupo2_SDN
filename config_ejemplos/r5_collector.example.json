@@ -1,0 +1,16 @@
+{
+  "eve": "/var/log/suricata/eve.json",
+  "state": "/var/lib/sdn-r5-collector/cursor.json",
+  "receiver_url": "https://192.168.0.20:9450/r5/events",
+  "internal_networks": [
+    "192.168.10.0/24",
+    "192.168.0.0/24"
+  ],
+  "poll_seconds": 0.5,
+  "batch_lines": 500,
+  "tls": {
+    "cert": "/etc/sdn-r5/tls/<client.crt>",
+    "key": "/etc/sdn-r5/tls/<client.key>",
+    "ca": "/etc/sdn-r5/tls/<ca.crt>"
+  }
+}

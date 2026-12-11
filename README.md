@@ -48,12 +48,12 @@ Integrantes:
 │   │   ├── app/                  # /opt/sdn-r4 (daemon, logica adaptativa y pruebas unitarias)
 │   │   └── sw2/                  # ensure-r4-meter101.sh para persistencia del meter=101
 │   └── r5_perimetral/
-│       ├── app/                  # /opt/sdn-r5/current (r5/, access/, tests/, tools/)
-│       └── suricata/             # /opt/sdn-r5-collector en VM suricata
+│       ├── app/                  # /opt/sdn-r5/current (r5/, access/, tests/, tools/, config/ con policy.json y blacklist.txt, bin/ con el script de feeds)
+│       └── suricata/             # /opt/sdn-r5-collector en VM suricata (rules/: regla propia SID 1000005)
 ├── systemd/
 │   ├── app/                      # Unidades sdn-*.service y drop-ins (*.conf)
 │   ├── sw2/                      # sdn-r4-meter.service y sdn-r4-meter.timer
-│   └── suricata/                 # sdn-p03-ids (+ drop-ins), sdn-p03-collector y sdn-p03-mirror-transport
+│   └── suricata/                 # sdn-p03-ids (+ drop-ins), sdn-p03-collector, sdn-p03-mirror-transport y sdn-r5-collector
 └── config_ejemplos/              # Plantillas de configuracion sin credenciales reales
 └── presentacion_final_lingan/    # Guias, scripts de demo y diagramas de la presentacion final (R3 y R5)
 ```
@@ -89,8 +89,9 @@ Por seguridad, el repositorio no incluye llaves privadas ni contraseñas. Antes 
 - `/etc/sdn-portal-paso4/config.json` y certificados TLS del portal (`server.crt`, `server.key`).
 - `/etc/sdn-admin-paso7/config.json` y certificados TLS de la consola DTI.
 - `/etc/sdn-r4/config.json` y `/etc/sdn-r4/db_ro.json` usando como base los archivos de `config_ejemplos/` (permisos `0640 root:ubuntu`).
-- Certificados mTLS de R3 y R5 en `/etc/sdn-p03/pki/` y `/etc/sdn-r5/pki/`.
+- Certificados mTLS de R3 y R5 en `/etc/sdn-p03/pki/` y `/etc/sdn-r5/tls/`.
 - `/etc/sdn-p03/receiver.json` y `/etc/sdn-p03/flows.json` de R3, a partir de `config_ejemplos/r3_receiver.example.json` y `config_ejemplos/r3_flows.example.json`, y `/etc/sdn-p03/private-guard.nft` desde `modulos/r3_intranet_ids/app/`.
+- R5: `/etc/sdn-r5/service.json` desde `config_ejemplos/r5_service.example.json`; `/etc/sdn-r5/policy.json` y `/etc/sdn-r5/blacklist_local.txt` desde `modulos/r5_perimetral/app/config/` (`policy.json` y `blacklist.txt`); el script de feeds con `sudo install -m 755 modulos/r5_perimetral/app/bin/sdn-r5-update-feed.sh /usr/local/bin/` y `sudo systemctl enable --now sdn-r5-feed-update.timer` (ET Compromised + Spamhaus DROP cada dia a las 04:00).
 
 En MySQL (`sdn_g2`), crear el usuario de solo lectura para R4:
 
@@ -125,8 +126,18 @@ sudo cp config_ejemplos/r3_collector.example.json /etc/sdn-p03/collector.json
 sudo cp -r systemd/suricata/* /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now sdn-p03-mirror-transport sdn-p03-ids sdn-p03-collector
-sudo cp -r modulos/r5_perimetral/suricata/* /opt/sdn-r5-collector/
+sudo cp modulos/r5_perimetral/suricata/collector.py /opt/sdn-r5-collector/
+# R5: collector.json a partir de config_ejemplos/r5_collector.example.json (rutas reales de /etc/sdn-r5/tls/)
+sudo mkdir -p /etc/sdn-r5/tls /var/lib/sdn-r5-collector && sudo chown ubuntu:ubuntu /var/lib/sdn-r5-collector
+sudo cp config_ejemplos/r5_collector.example.json /etc/sdn-r5/collector.json
+# R5: regla propia de ensayo (SID 1000005, severidad media) agregada al final de las reglas ET Open
+cat modulos/r5_perimetral/suricata/rules/g2-r5-local.rules | sudo tee -a /var/lib/suricata/rules/suricata.rules
+sudo systemctl reload suricata
+sudo systemctl daemon-reload
+sudo systemctl enable --now sdn-r5-collector
 ```
+
+Nota: el `suricata.yaml` compartido de la VM `suricata` tiene `ja3-fingerprints: yes` (activado el 10/12/2026); el resto es la configuracion por defecto de Suricata 7.0.
 
 ### 5.5 Levantar servicios en `app`
 

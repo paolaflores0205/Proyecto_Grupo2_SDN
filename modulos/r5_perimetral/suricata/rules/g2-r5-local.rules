@@ -1,0 +1,1 @@
+alert http 203.0.113.2 any -> 192.168.10.101 8080 (msg:"G2 R5 ensayo severidad media"; flow:established,to_server; http.uri; content:"/g2-r5-test"; startswith; endswith; priority:2; threshold:type limit, track by_src, count 1, seconds 3; sid:1000005; rev:1;)

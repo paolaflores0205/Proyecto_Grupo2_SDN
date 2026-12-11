@@ -1,0 +1,15 @@
+{
+  "policy": "/etc/sdn-r5/policy.json",
+  "floodlight_url": "http://127.0.0.1:8080",
+  "listen_host": "192.168.0.20",
+  "listen_port": 9450,
+  "admin_port": 9451,
+  "incident_log": "/var/lib/sdn-r5/incidents.jsonl",
+  "dedupe_seconds": 125,
+  "tls": {
+    "cert": "/etc/sdn-r5/tls/<server.crt>",
+    "key": "/etc/sdn-r5/tls/<server.key>",
+    "ca": "/etc/sdn-r5/tls/<ca.crt>"
+  },
+  "block_state": "/var/lib/sdn-r5/r5-block-state.json"
+}
