@@ -1,0 +1,179 @@
+{
+  "ca": "/etc/sdn-p03/pki/<ca.crt>",
+  "cert": "/etc/sdn-p03/pki/<cert.crt>",
+  "key": "/etc/sdn-p03/pki/<cert.key>",
+  "state": "/var/lib/sdn-p03/receiver",
+  "policies": {
+    "I01": {
+      "schema_version": 1,
+      "policy_id": "p03-i01",
+      "trial_id": "p03-i01-ready-002",
+      "sensor_id": "sdn-p03-ids",
+      "source_mode": "live",
+      "direction": "request",
+      "src_ip": "192.168.10.3",
+      "dest_ip": "192.168.10.101",
+      "protocol": "TCP",
+      "dest_port": 8080,
+      "signature_ids": [
+        1000002
+      ],
+      "switch_dpid": "00:00:00:00:00:00:00:02",
+      "ingress_port": 5,
+      "priority": 2000,
+      "duration_seconds": 30,
+      "max_event_age_seconds": 120,
+      "future_tolerance_seconds": 5,
+      "protected_ips": [
+        "192.168.10.10",
+        "192.168.10.254"
+      ]
+    },
+    "I03": {
+      "schema_version": 1,
+      "policy_id": "p03-i03",
+      "trial_id": "p03-i03-ready-002",
+      "sensor_id": "sdn-p03-ids",
+      "source_mode": "live",
+      "direction": "request",
+      "src_ip": "192.168.10.3",
+      "dest_ip": "192.168.10.101",
+      "protocol": "TCP",
+      "dest_port": 8080,
+      "signature_ids": [
+        1000003
+      ],
+      "switch_dpid": "00:00:00:00:00:00:00:02",
+      "ingress_port": 5,
+      "priority": 2000,
+      "duration_seconds": 30,
+      "max_event_age_seconds": 120,
+      "future_tolerance_seconds": 5,
+      "protected_ips": [
+        "192.168.10.10",
+        "192.168.10.254"
+      ]
+    },
+    "E02": {
+      "schema_version": 1,
+      "policy_id": "p03-e02",
+      "trial_id": "p03-e02-ready-002",
+      "sensor_id": "sdn-p03-ids",
+      "source_mode": "live",
+      "direction": "request",
+      "src_ip": "203.0.113.2",
+      "dest_ip": "192.168.10.101",
+      "protocol": "TCP",
+      "dest_port": 8080,
+      "signature_ids": [
+        1000005
+      ],
+      "switch_dpid": "00:00:00:00:00:00:00:05",
+      "ingress_port": 3,
+      "priority": 2000,
+      "duration_seconds": 30,
+      "max_event_age_seconds": 120,
+      "future_tolerance_seconds": 5,
+      "protected_ips": [
+        "192.168.10.10",
+        "192.168.10.254"
+      ]
+    },
+    "E04": {
+      "schema_version": 1,
+      "policy_id": "p03-e04",
+      "trial_id": "p03-e04-ready-002",
+      "sensor_id": "sdn-p03-ids",
+      "source_mode": "live",
+      "direction": "request",
+      "src_ip": "192.168.10.101",
+      "dest_ip": "203.0.113.2",
+      "protocol": "TCP",
+      "dest_port": 8081,
+      "signature_ids": [
+        1000005
+      ],
+      "switch_dpid": "00:00:00:00:00:00:00:05",
+      "ingress_port": 1,
+      "priority": 2000,
+      "duration_seconds": 30,
+      "max_event_age_seconds": 120,
+      "future_tolerance_seconds": 5,
+      "protected_ips": [
+        "192.168.10.10",
+        "192.168.10.254"
+      ]
+    }
+  },
+  "r3": {
+    "mode": "enforce",
+    "kea_leases": "/var/lib/kea/kea-leases4.csv",
+    "window_s": 10,
+    "port_threshold": 20,
+    "host_threshold": 4,
+    "priority": 30000,
+    "durations_s": [
+      30,
+      60,
+      120
+    ],
+    "trusted_ips": [
+      "192.168.10.10",
+      "192.168.10.254",
+      "192.168.0.10",
+      "192.168.0.20",
+      "192.168.0.30"
+    ],
+    "hosts": [
+      {
+        "mac": "fa:16:3e:53:96:3e",
+        "switch": "00:00:00:00:00:00:00:02",
+        "port": 3
+      },
+      {
+        "mac": "fa:16:3e:a1:30:9f",
+        "switch": "00:00:00:00:00:00:00:02",
+        "port": 4
+      },
+      {
+        "mac": "fa:16:3e:e0:26:a7",
+        "switch": "00:00:00:00:00:00:00:02",
+        "port": 5
+      },
+      {
+        "mac": "fa:16:3e:e3:32:d5",
+        "switch": "00:00:00:00:00:00:00:03",
+        "port": 3,
+        "static_ip": "192.168.10.102",
+        "ingress_mirror": "r3rx323"
+      },
+      {
+        "mac": "fa:16:3e:ce:27:f8",
+        "switch": "00:00:00:00:00:00:00:03",
+        "port": 4,
+        "static_ip": "192.168.10.101",
+        "ingress_mirror": "r3rx324"
+      }
+    ],
+    "signatures": {
+      "1103010": "sondeo_tcp_null",
+      "1103011": "sondeo_tcp_fin",
+      "1103012": "sondeo_tcp_xmas",
+      "1103013": "solicitud_http_delimitacion_ambigua"
+    },
+    "alert_only_sids": [
+      1103010,
+      1103011,
+      1103012,
+      1103013
+    ],
+    "fanin": {
+      "window_s": 10,
+      "min_sources": 2,
+      "per_source": 30,
+      "join_s": 60,
+      "alert_only": false
+    },
+    "device_max_age_s": 3600
+  }
+}

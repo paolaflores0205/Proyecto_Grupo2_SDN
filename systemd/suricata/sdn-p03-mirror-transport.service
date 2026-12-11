@@ -1,0 +1,11 @@
+[Unit]
+Description=SDN P03 GRE transport for perimeter mirror
+After=network-online.target openvswitch-switch.service
+Wants=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /opt/sdn-p03/p03_mirror.py start
+ExecStop=/usr/bin/python3 /opt/sdn-p03/p03_mirror.py stop
+[Install]
+WantedBy=multi-user.target

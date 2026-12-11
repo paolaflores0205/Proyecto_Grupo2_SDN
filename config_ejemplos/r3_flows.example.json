@@ -1,0 +1,105 @@
+{
+  "topology": {
+    "data_cidr": "192.168.10.0/24",
+    "controller_management_ip": "192.168.0.10",
+    "app_management_ip": "192.168.0.20",
+    "clients": [
+      "h1",
+      "h2",
+      "h3"
+    ],
+    "nodes": {
+      "app": {
+        "switch": "sw5",
+        "port": 4,
+        "mac": "fa:16:3e:63:74:d0",
+        "ip": "192.168.10.10",
+        "data_interface": "ens5",
+        "management_interface": "ens3"
+      },
+      "h1": {
+        "switch": "sw2",
+        "port": 3,
+        "mac": "fa:16:3e:53:96:3e",
+        "ip": "192.168.10.1",
+        "data_interface": "ens4",
+        "management_interface": "ens3"
+      },
+      "h2": {
+        "switch": "sw2",
+        "port": 4,
+        "mac": "fa:16:3e:a1:30:9f",
+        "ip": "192.168.10.2",
+        "data_interface": "ens4",
+        "management_interface": "ens3"
+      },
+      "h3": {
+        "switch": "sw2",
+        "port": 5,
+        "mac": "fa:16:3e:e0:26:a7",
+        "ip": "192.168.10.3",
+        "data_interface": "ens4",
+        "management_interface": "ens3"
+      },
+      "h4": {
+        "switch": "sw3",
+        "port": 3,
+        "mac": "fa:16:3e:e3:32:d5",
+        "ip": "192.168.10.102",
+        "data_interface": "ens4",
+        "management_interface": "ens3"
+      },
+      "h5": {
+        "switch": "sw3",
+        "port": 4,
+        "mac": "fa:16:3e:ce:27:f8",
+        "ip": "192.168.10.101",
+        "data_interface": "ens4",
+        "management_interface": "ens3"
+      }
+    },
+    "switches": {
+      "sw1": {
+        "dpid": "00:00:00:00:00:00:00:01",
+        "bridge": "br-sdn",
+        "links": {
+          "sw2": 1,
+          "sw3": 2,
+          "sw5": 3
+        }
+      },
+      "sw2": {
+        "dpid": "00:00:00:00:00:00:00:02",
+        "bridge": "br-sdn",
+        "links": {
+          "sw1": 1
+        }
+      },
+      "sw3": {
+        "dpid": "00:00:00:00:00:00:00:03",
+        "bridge": "br-sdn",
+        "links": {
+          "sw1": 1
+        }
+      },
+      "sw4": {
+        "dpid": "00:00:00:00:00:00:00:04",
+        "bridge": "br-sdn",
+        "links": {}
+      },
+      "sw5": {
+        "dpid": "00:00:00:00:00:00:00:05",
+        "bridge": "br-sdn",
+        "links": {
+          "sw1": 1
+        }
+      }
+    }
+  },
+  "gateway": {
+    "switch": "sw5",
+    "port": 3,
+    "mac": "fa:16:3e:d2:93:d8",
+    "ip": "192.168.10.254"
+  }
+}

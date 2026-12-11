@@ -1,0 +1,464 @@
+%YAML 1.1
+---
+suricata-version: '7.0'
+vars:
+  address-groups:
+    HOME_NET: '[192.168.0.0/16,10.0.0.0/8,172.16.0.0/12]'
+    EXTERNAL_NET: '!$HOME_NET'
+    HTTP_SERVERS: $HOME_NET
+    SMTP_SERVERS: $HOME_NET
+    SQL_SERVERS: $HOME_NET
+    DNS_SERVERS: $HOME_NET
+    TELNET_SERVERS: $HOME_NET
+    AIM_SERVERS: $EXTERNAL_NET
+    DC_SERVERS: $HOME_NET
+    DNP3_SERVER: $HOME_NET
+    DNP3_CLIENT: $HOME_NET
+    MODBUS_CLIENT: $HOME_NET
+    MODBUS_SERVER: $HOME_NET
+    ENIP_CLIENT: $HOME_NET
+    ENIP_SERVER: $HOME_NET
+  port-groups:
+    HTTP_PORTS: '[80,8080,8081]'
+    SHELLCODE_PORTS: '!80'
+    ORACLE_PORTS: 1521
+    SSH_PORTS: 22
+    DNP3_PORTS: 20000
+    MODBUS_PORTS: 502
+    FILE_DATA_PORTS: '[$HTTP_PORTS,110,143]'
+    FTP_PORTS: 21
+    GENEVE_PORTS: 6081
+    VXLAN_PORTS: 4789
+    TEREDO_PORTS: 3544
+default-log-dir: /var/log/suricata-p03
+stats:
+  enabled: true
+  interval: 60
+plugins: null
+outputs:
+- eve-log:
+    enabled: true
+    filetype: regular
+    filename: eve.json
+    ethernet: yes
+    types:
+    - alert
+    - flow
+logging:
+  default-log-level: notice
+  default-output-filter: null
+  outputs:
+  - console:
+      enabled: true
+  - file:
+      enabled: true
+      level: info
+      filename: suricata.log
+  - syslog:
+      enabled: false
+      facility: local5
+      format: '[%i] <%d> -- '
+af-packet:
+- interface: t5rx31
+  threads: 1
+  cluster-id: 131
+  cluster-type: cluster_flow
+  defrag: true
+  use-mmap: true
+- interface: t5rx32
+  threads: 1
+  cluster-id: 132
+  cluster-type: cluster_flow
+  defrag: true
+  use-mmap: true
+- interface: t5rx33
+  threads: 1
+  cluster-id: 133
+  cluster-type: cluster_flow
+  defrag: true
+  use-mmap: true
+- interface: r3rx323
+  threads: 1
+  cluster-id: 136
+  cluster-type: cluster_flow
+  defrag: true
+  use-mmap: true
+- interface: r3rx324
+  threads: 1
+  cluster-id: 137
+  cluster-type: cluster_flow
+  defrag: true
+  use-mmap: true
+af-xdp:
+- interface: default
+dpdk:
+  eal-params:
+    proc-type: primary
+  interfaces:
+  - interface: 0000:3b:00.0
+    threads: auto
+    promisc: true
+    multicast: true
+    checksum-checks: true
+    checksum-checks-offload: true
+    mtu: 1500
+    mempool-size: 65535
+    mempool-cache-size: 257
+    rx-descriptors: 1024
+    tx-descriptors: 1024
+    copy-mode: none
+    copy-iface: none
+  - interface: default
+    threads: auto
+    promisc: true
+    multicast: true
+    checksum-checks: true
+    checksum-checks-offload: true
+    mtu: 1500
+    rss-hash-functions: auto
+    mempool-size: 65535
+    mempool-cache-size: 257
+    rx-descriptors: 1024
+    tx-descriptors: 1024
+    copy-mode: none
+    copy-iface: none
+pcap:
+- interface: eth0
+- interface: default
+pcap-file:
+  checksum-checks: auto
+app-layer:
+  protocols:
+    telnet:
+      enabled: true
+    rfb:
+      enabled: true
+      detection-ports:
+        dp: 5900, 5901, 5902, 5903, 5904, 5905, 5906, 5907, 5908, 5909
+    mqtt:
+      enabled: true
+    krb5:
+      enabled: true
+    bittorrent-dht:
+      enabled: true
+    snmp:
+      enabled: true
+    ike:
+      enabled: true
+    tls:
+      enabled: true
+      detection-ports:
+        dp: 443
+    pgsql:
+      enabled: false
+      stream-depth: 0
+    dcerpc:
+      enabled: true
+    ftp:
+      enabled: true
+    rdp: null
+    ssh:
+      enabled: true
+    http2:
+      enabled: true
+    smtp:
+      enabled: true
+      raw-extraction: false
+      mime:
+        decode-mime: true
+        decode-base64: true
+        decode-quoted-printable: true
+        header-value-depth: 2000
+        extract-urls: true
+        body-md5: false
+      inspected-tracker:
+        content-limit: 100000
+        content-inspect-min-size: 32768
+        content-inspect-window: 4096
+    imap:
+      enabled: detection-only
+    smb:
+      enabled: true
+      detection-ports:
+        dp: 139, 445
+    nfs:
+      enabled: true
+    tftp:
+      enabled: true
+    dns:
+      tcp:
+        enabled: true
+        detection-ports:
+          dp: 53
+      udp:
+        enabled: true
+        detection-ports:
+          dp: 53
+    http:
+      enabled: true
+      libhtp:
+        default-config:
+          personality: IDS
+          request-body-limit: 100kb
+          response-body-limit: 100kb
+          request-body-minimal-inspect-size: 32kb
+          request-body-inspect-window: 4kb
+          response-body-minimal-inspect-size: 40kb
+          response-body-inspect-window: 16kb
+          response-body-decompress-layer-limit: 2
+          http-body-inline: auto
+          swf-decompression:
+            enabled: false
+            type: both
+            compress-depth: 100kb
+            decompress-depth: 100kb
+          double-decode-path: false
+          double-decode-query: false
+        server-config: null
+    modbus:
+      enabled: false
+      detection-ports:
+        dp: 502
+      stream-depth: 0
+    dnp3:
+      enabled: false
+      detection-ports:
+        dp: 20000
+    enip:
+      enabled: false
+      detection-ports:
+        dp: 44818
+        sp: 44818
+    ntp:
+      enabled: true
+    quic:
+      enabled: true
+    dhcp:
+      enabled: true
+    sip: null
+asn1-max-frames: 256
+datasets:
+  defaults: null
+  rules: null
+security:
+  limit-noproc: true
+  landlock:
+    enabled: false
+    directories:
+      read:
+      - /usr/
+      - /etc/
+      - /etc/suricata/
+  lua: null
+coredump:
+  max-dump: unlimited
+host-mode: auto
+unix-command:
+  enabled: false
+legacy:
+  uricontent: enabled
+exception-policy: auto
+engine-analysis:
+  rules-fast-pattern: true
+  rules: true
+pcre:
+  match-limit: 3500
+  match-limit-recursion: 1500
+host-os-policy:
+  windows:
+  - 0.0.0.0/0
+  bsd: []
+  bsd-right: []
+  old-linux: []
+  linux: []
+  old-solaris: []
+  solaris: []
+  hpux10: []
+  hpux11: []
+  irix: []
+  macos: []
+  vista: []
+  windows2k3: []
+defrag:
+  memcap: 32mb
+  hash-size: 65536
+  trackers: 65535
+  max-frags: 65535
+  prealloc: true
+  timeout: 60
+flow:
+  memcap: 16mb
+  hash-size: 65536
+  prealloc: 10000
+  emergency-recovery: 30
+vlan:
+  use-for-tracking: true
+livedev:
+  use-for-tracking: true
+flow-timeouts:
+  default:
+    new: 30
+    established: 300
+    closed: 0
+    bypassed: 100
+    emergency-new: 10
+    emergency-established: 100
+    emergency-closed: 0
+    emergency-bypassed: 50
+  tcp:
+    new: 60
+    established: 600
+    closed: 60
+    bypassed: 100
+    emergency-new: 5
+    emergency-established: 100
+    emergency-closed: 10
+    emergency-bypassed: 50
+  udp:
+    new: 30
+    established: 300
+    bypassed: 100
+    emergency-new: 10
+    emergency-established: 100
+    emergency-bypassed: 50
+  icmp:
+    new: 30
+    established: 300
+    bypassed: 100
+    emergency-new: 10
+    emergency-established: 100
+    emergency-bypassed: 50
+stream:
+  memcap: 16mb
+  checksum-validation: true
+  inline: auto
+  reassembly:
+    memcap: 16mb
+    depth: 1mb
+    toserver-chunk-size: 2560
+    toclient-chunk-size: 2560
+    randomize-chunk-size: true
+host:
+  hash-size: 4096
+  prealloc: 1000
+  memcap: 32mb
+decoder:
+  teredo:
+    enabled: true
+    ports: $TEREDO_PORTS
+  vxlan:
+    enabled: true
+    ports: $VXLAN_PORTS
+  geneve:
+    enabled: true
+    ports: $GENEVE_PORTS
+detect:
+  profile: medium
+  custom-values:
+    toclient-groups: 3
+    toserver-groups: 25
+  sgh-mpm-context: auto
+  inspection-recursion-limit: 3000
+  prefilter:
+    default: mpm
+  grouping: null
+  profiling:
+    grouping:
+      dump-to-disk: false
+      include-rules: false
+      include-mpm-stats: false
+mpm-algo: auto
+spm-algo: auto
+threading:
+  set-cpu-affinity: false
+  cpu-affinity:
+  - management-cpu-set:
+      cpu:
+      - 0
+  - receive-cpu-set:
+      cpu:
+      - 0
+  - worker-cpu-set:
+      cpu:
+      - all
+      mode: exclusive
+      prio:
+        low:
+        - 0
+        medium:
+        - 1-2
+        high:
+        - 3
+        default: medium
+  detect-thread-ratio: 1.0
+luajit:
+  states: 128
+profiling:
+  rules:
+    enabled: true
+    filename: rule_perf.log
+    append: true
+    limit: 10
+    json: true
+  keywords:
+    enabled: true
+    filename: keyword_perf.log
+    append: true
+  prefilter:
+    enabled: true
+    filename: prefilter_perf.log
+    append: true
+  rulegroups:
+    enabled: true
+    filename: rule_group_perf.log
+    append: true
+  packets:
+    enabled: true
+    filename: packet_stats.log
+    append: true
+    csv:
+      enabled: false
+      filename: packet_stats.csv
+  locks:
+    enabled: false
+    filename: lock_stats.log
+    append: true
+  pcap-log:
+    enabled: false
+    filename: pcaplog_stats.log
+    append: true
+nfq: null
+nflog:
+- group: 2
+  buffer-size: 18432
+- group: default
+  qthreshold: 1
+  qtimeout: 100
+  max-size: 20000
+capture: null
+netmap:
+- interface: eth2
+- interface: default
+pfring:
+- interface: eth0
+  threads: auto
+  cluster-id: 99
+  cluster-type: cluster_flow
+- interface: default
+ipfw: null
+napatech:
+  streams:
+  - 0-3
+  enable-stream-stats: false
+  auto-config: true
+  hardware-bypass: true
+  inline: false
+  ports:
+  - 0-1
+  - 2-3
+  hashmode: hash5tuplesorted
+default-rule-path: /var/lib/suricata/rules
+rule-files:
+- /etc/sdn-p03/marker.rules
+classification-file: /etc/suricata/classification.config
+reference-config-file: /etc/suricata/reference.config

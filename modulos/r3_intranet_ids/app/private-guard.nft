@@ -1,0 +1,7 @@
+table inet sdn_p03_private {
+ chain input {
+  type filter hook input priority -11; policy accept;
+  iifname "ens3" ip saddr 192.168.0.30 tcp dport 9443 counter accept
+  tcp dport 9443 counter reject with tcp reset
+ }
+}

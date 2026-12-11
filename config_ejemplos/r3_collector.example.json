@@ -1,0 +1,119 @@
+{
+  "ca": "/etc/sdn-p03/pki/<ca.crt>",
+  "cert": "/etc/sdn-p03/pki/<cert.crt>",
+  "key": "/etc/sdn-p03/pki/<cert.key>",
+  "state": "/var/lib/sdn-p03/collector",
+  "eve": "/var/log/suricata-p03/eve.json",
+  "policies": {
+    "I01": {
+      "schema_version": 1,
+      "policy_id": "p03-i01",
+      "trial_id": "p03-i01-ready-002",
+      "sensor_id": "sdn-p03-ids",
+      "source_mode": "live",
+      "direction": "request",
+      "src_ip": "192.168.10.3",
+      "dest_ip": "192.168.10.101",
+      "protocol": "TCP",
+      "dest_port": 8080,
+      "signature_ids": [
+        1000002
+      ],
+      "switch_dpid": "00:00:00:00:00:00:00:02",
+      "ingress_port": 5,
+      "priority": 2000,
+      "duration_seconds": 30,
+      "max_event_age_seconds": 120,
+      "future_tolerance_seconds": 5,
+      "protected_ips": [
+        "192.168.10.10",
+        "192.168.10.254"
+      ]
+    },
+    "I03": {
+      "schema_version": 1,
+      "policy_id": "p03-i03",
+      "trial_id": "p03-i03-ready-002",
+      "sensor_id": "sdn-p03-ids",
+      "source_mode": "live",
+      "direction": "request",
+      "src_ip": "192.168.10.3",
+      "dest_ip": "192.168.10.101",
+      "protocol": "TCP",
+      "dest_port": 8080,
+      "signature_ids": [
+        1000003
+      ],
+      "switch_dpid": "00:00:00:00:00:00:00:02",
+      "ingress_port": 5,
+      "priority": 2000,
+      "duration_seconds": 30,
+      "max_event_age_seconds": 120,
+      "future_tolerance_seconds": 5,
+      "protected_ips": [
+        "192.168.10.10",
+        "192.168.10.254"
+      ]
+    },
+    "E02": {
+      "schema_version": 1,
+      "policy_id": "p03-e02",
+      "trial_id": "p03-e02-ready-002",
+      "sensor_id": "sdn-p03-ids",
+      "source_mode": "live",
+      "direction": "request",
+      "src_ip": "203.0.113.2",
+      "dest_ip": "192.168.10.101",
+      "protocol": "TCP",
+      "dest_port": 8080,
+      "signature_ids": [
+        1000005
+      ],
+      "switch_dpid": "00:00:00:00:00:00:00:05",
+      "ingress_port": 3,
+      "priority": 2000,
+      "duration_seconds": 30,
+      "max_event_age_seconds": 120,
+      "future_tolerance_seconds": 5,
+      "protected_ips": [
+        "192.168.10.10",
+        "192.168.10.254"
+      ]
+    },
+    "E04": {
+      "schema_version": 1,
+      "policy_id": "p03-e04",
+      "trial_id": "p03-e04-ready-002",
+      "sensor_id": "sdn-p03-ids",
+      "source_mode": "live",
+      "direction": "request",
+      "src_ip": "192.168.10.101",
+      "dest_ip": "203.0.113.2",
+      "protocol": "TCP",
+      "dest_port": 8081,
+      "signature_ids": [
+        1000005
+      ],
+      "switch_dpid": "00:00:00:00:00:00:00:05",
+      "ingress_port": 1,
+      "priority": 2000,
+      "duration_seconds": 30,
+      "max_event_age_seconds": 120,
+      "future_tolerance_seconds": 5,
+      "protected_ips": [
+        "192.168.10.10",
+        "192.168.10.254"
+      ]
+    }
+  },
+  "r3": {
+    "signature_ids": [
+      1103001,
+      1103002,
+      1103010,
+      1103011,
+      1103012,
+      1103013
+    ]
+  }
+}

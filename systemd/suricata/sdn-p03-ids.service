@@ -1,0 +1,10 @@
+[Unit]
+Description=SDN P03 dedicated capture without modifying shared IDS
+After=network-online.target
+[Service]
+User=root
+ExecStart=/usr/bin/suricata --af-packet -k none -c /etc/sdn-p03/suricata.yaml -S /etc/sdn-p03/marker.rules --pidfile /run/suricata-p03.pid
+Restart=on-failure
+RestartSec=2
+[Install]
+WantedBy=multi-user.target

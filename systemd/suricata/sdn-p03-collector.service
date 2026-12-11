@@ -1,0 +1,19 @@
+[Unit]
+Description=SDN P03 sdn-p03-collector
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/sdn-p03
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -u /opt/sdn-p03/p03_collector.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/sdn-p03
+PrivateTmp=yes
+[Install]
+WantedBy=multi-user.target

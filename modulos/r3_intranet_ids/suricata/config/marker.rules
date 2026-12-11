@@ -1,0 +1,11 @@
+alert tcp 192.168.10.3 any -> 192.168.10.101 8080:8099 (msg:"G2 P03 SYN scan marker"; flags:S; flow:stateless; sid:1000002; rev:1;)
+alert http 192.168.10.3 any -> 192.168.10.101 8080 (msg:"G2 P03 R3 harmless marker"; flow:established,to_server; http.uri; content:"/g2-r3-test"; startswith; endswith; sid:1000003; rev:1;)
+alert http any any -> any [8080,8081] (msg:"G2 P03 R5 harmless marker"; flow:established,to_server; http.uri; content:"/g2-r5-test"; startswith; endswith; sid:1000005; rev:1;)
+# Telemetría pasiva. El correlador confirma patrones antes de decidir.
+alert tcp 192.168.10.0/24 any -> 192.168.10.0/24 any (msg:"G2 R3 inicio de conexion TCP intranet"; flow:stateless; flags:S,CE; sid:1103001; rev:1;)
+
+alert icmp 192.168.10.0/24 any -> 192.168.10.0/24 any (msg:"G2 R3 solicitud de eco ICMP intranet"; itype:8; icode:0; sid:1103002; rev:1;)
+alert tcp 192.168.10.0/24 any -> 192.168.10.0/24 any (msg:"G2 R3 segmento TCP NULL"; flow:stateless; flags:0; sid:1103010; rev:1;)
+alert tcp 192.168.10.0/24 any -> 192.168.10.0/24 any (msg:"G2 R3 segmento TCP FIN sin ACK"; flow:stateless; flags:F; sid:1103011; rev:1;)
+alert tcp 192.168.10.0/24 any -> 192.168.10.0/24 any (msg:"G2 R3 segmento TCP Xmas"; flow:stateless; flags:FPU; sid:1103012; rev:1;)
+alert http 192.168.10.0/24 any -> 192.168.10.0/24 any (msg:"G2 R3 solicitud HTTP con delimitacion ambigua"; flow:established,to_server; http.header_names; content:"|0d 0a|Transfer-Encoding|0d 0a|"; nocase; content:"|0d 0a|Content-Length|0d 0a|"; nocase; sid:1103013; rev:1;)

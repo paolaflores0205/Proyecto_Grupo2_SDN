@@ -43,7 +43,7 @@ Integrantes:
 │   ├── r1_r2_consola_dti/        # /opt/sdn-admin-paso7 (Consola DTI y grafica en vivo R4)
 │   ├── r3_intranet_ids/
 │   │   ├── app/                  # /opt/sdn-p03 en VM app
-│   │   └── suricata/             # /opt/sdn-p03 en VM suricata
+│   │   └── suricata/             # /opt/sdn-p03 en VM suricata (config/: marker.rules y suricata.yaml de R3)
 │   ├── r4_volumetrico/
 │   │   ├── app/                  # /opt/sdn-r4 (daemon, logica adaptativa y pruebas unitarias)
 │   │   └── sw2/                  # ensure-r4-meter101.sh para persistencia del meter=101
@@ -52,7 +52,8 @@ Integrantes:
 │       └── suricata/             # /opt/sdn-r5-collector en VM suricata
 ├── systemd/
 │   ├── app/                      # Unidades sdn-*.service y drop-ins (*.conf)
-│   └── sw2/                      # sdn-r4-meter.service y sdn-r4-meter.timer
+│   ├── sw2/                      # sdn-r4-meter.service y sdn-r4-meter.timer
+│   └── suricata/                 # sdn-p03-ids (+ drop-ins), sdn-p03-collector y sdn-p03-mirror-transport
 └── config_ejemplos/              # Plantillas de configuracion sin credenciales reales
 └── presentacion_final_lingan/    # Guias, scripts de demo y diagramas de la presentacion final (R3 y R5)
 ```
@@ -89,6 +90,7 @@ Por seguridad, el repositorio no incluye llaves privadas ni contraseñas. Antes 
 - `/etc/sdn-admin-paso7/config.json` y certificados TLS de la consola DTI.
 - `/etc/sdn-r4/config.json` y `/etc/sdn-r4/db_ro.json` usando como base los archivos de `config_ejemplos/` (permisos `0640 root:ubuntu`).
 - Certificados mTLS de R3 y R5 en `/etc/sdn-p03/pki/` y `/etc/sdn-r5/pki/`.
+- `/etc/sdn-p03/receiver.json` y `/etc/sdn-p03/flows.json` de R3, a partir de `config_ejemplos/r3_receiver.example.json` y `config_ejemplos/r3_flows.example.json`, y `/etc/sdn-p03/private-guard.nft` desde `modulos/r3_intranet_ids/app/`.
 
 En MySQL (`sdn_g2`), crear el usuario de solo lectura para R4:
 
@@ -115,6 +117,14 @@ sudo ovs-ofctl -O OpenFlow13 dump-meters br-sdn
 ```bash
 sudo mkdir -p /opt/sdn-p03 /opt/sdn-r5-collector
 sudo cp -r modulos/r3_intranet_ids/suricata/* /opt/sdn-p03/
+# R3: reglas propias (SID 1103001-1103013) y configuracion de la instancia dedicada de Suricata
+sudo mkdir -p /etc/sdn-p03/pki /var/lib/sdn-p03 /var/log/suricata-p03
+sudo cp modulos/r3_intranet_ids/suricata/config/marker.rules modulos/r3_intranet_ids/suricata/config/suricata.yaml /etc/sdn-p03/
+# collector.json a partir de config_ejemplos/r3_collector.example.json (rutas reales de la PKI mTLS)
+sudo cp config_ejemplos/r3_collector.example.json /etc/sdn-p03/collector.json
+sudo cp -r systemd/suricata/* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now sdn-p03-mirror-transport sdn-p03-ids sdn-p03-collector
 sudo cp -r modulos/r5_perimetral/suricata/* /opt/sdn-r5-collector/
 ```
 
