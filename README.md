@@ -54,6 +54,7 @@ Integrantes:
 │   ├── app/                      # Unidades sdn-*.service y drop-ins (*.conf)
 │   └── sw2/                      # sdn-r4-meter.service y sdn-r4-meter.timer
 └── config_ejemplos/              # Plantillas de configuracion sin credenciales reales
+└── presentacion_final_lingan/    # Guias, scripts de demo y diagramas de la presentacion final (R3 y R5)
 ```
 
 ## 4. Requisitos previos

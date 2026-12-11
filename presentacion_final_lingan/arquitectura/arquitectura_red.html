@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura de red · Grupo 2</title>
+<meta name="claude:search" content="Esquema de la arquitectura de una red SDN de laboratorio: controlador Floodlight, cinco switches OVS en núcleo y borde, hosts, gateway, sensor Suricata y espejos de tráfico. Diagrama de red de un solo vistazo, tipo topología spine-leaf, con la red de gestión arriba y el plano de datos abajo.">
+<style>
+/*
+VOICE: técnico y sobrio, como un plano de red de un informe de ingeniería.
+IDEA: la hoja de topología que se pega en la pared del laboratorio.
+PICTURE: el propio esquema SVG, ocupando todo el ancho.
+COLOUR and TYPE: tinta casi negra sobre blanco; azul para control, naranja para espejos, rojo para R3.
+LAYOUT: una sola figura en una tarjeta blanca, con su pie de figura debajo.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#15171b);--ink:light-dark(#1d2330,#e7e9ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif;overflow-x:clip}
+figure{margin:0 auto;max-width:1500px;background:#fff;color:#1d2330}
+figure svg{display:block;width:100%;height:auto}
+figcaption{padding:12px 20px 18px;font-size:14px;color:#5b6472}
+</style>
+</head>
+<body>
+<figure>
+<svg viewBox="0 0 1500 1014" role="img" aria-label="Arquitectura de red del grupo 2: controlador Floodlight, núcleo sw1 y sw4, bordes sw2, sw3 y sw5, hosts, gateway y Suricata" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <marker id="flecha-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563c9"/></marker>
+  <marker id="flecha-naranja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9822b"/></marker>
+  <marker id="flecha-roja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker>
+</defs>
+<rect x="0" y="0" width="1500" height="1014" fill="#ffffff"/>
+
+<!-- ===== PARTE 1: plano de datos, switches y enlaces ===== -->
+<g id="plano-datos">
+  <rect x="30" y="230" width="1190" height="560" rx="12" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.25"/>
+  <text x="46" y="254" font-size="15" font-weight="700" fill="#1d2330">Plano de datos · 192.168.10.0/24</text>
+  <text x="46" y="273" font-size="12" fill="#5b6472">OVS br-sdn en cada switch · reglas proactivas (Floodlight sin módulo Forwarding)</text>
+</g>
+
+<g id="enlaces" fill="none">
+  <!-- sw1 (núcleo) a cada borde: enlaces activos -->
+  <line x1="440" y1="356" x2="170" y2="452" stroke="#1d2330" stroke-width="1.75"/>
+  <line x1="480" y1="356" x2="680" y2="452" stroke="#1d2330" stroke-width="1.75"/>
+  <line x1="520" y1="356" x2="1030" y2="452" stroke="#1d2330" stroke-width="1.75"/>
+  <!-- sw4 (respaldo) a cada borde: enlaces de respaldo -->
+  <line x1="740" y1="356" x2="230" y2="452" stroke="#8a93a3" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <line x1="780" y1="356" x2="750" y2="452" stroke="#8a93a3" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <line x1="820" y1="356" x2="1090" y2="452" stroke="#8a93a3" stroke-width="1.5" stroke-dasharray="7 5"/>
+</g>
+
+<g id="puertos-borde" font-size="11.5" fill="#5b6472">
+  <text x="163" y="446" text-anchor="end">p1</text>
+  <text x="237" y="446">p2</text>
+  <text x="687" y="446">p1</text>
+  <text x="743" y="446" text-anchor="end">p2</text>
+  <text x="1023" y="446" text-anchor="end">p1</text>
+  <text x="1097" y="446">p2</text>
+</g>
+
+<g id="sw1">
+  <rect x="375" y="284" width="210" height="72" rx="8" fill="#e9eef8" stroke="#1d2330" stroke-width="1.5"/>
+  <text x="480" y="306" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2330">sw1 · núcleo</text>
+  <text x="480" y="324" text-anchor="middle" font-size="12" fill="#5b6472">DPID …:01 · 192.168.0.11</text>
+  <text x="480" y="342" text-anchor="middle" font-size="12" fill="#5b6472">p1→sw2 · p2→sw3 · p3→sw5</text>
+</g>
+<g id="sw4">
+  <rect x="675" y="284" width="210" height="72" rx="8" fill="#f6f7f9" stroke="#8a93a3" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="780" y="306" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2330">sw4 · núcleo respaldo</text>
+  <text x="780" y="324" text-anchor="middle" font-size="12" fill="#5b6472">DPID …:04 · 192.168.0.14</text>
+  <text x="780" y="342" text-anchor="middle" font-size="12" fill="#5b6472">p1–p3 → p2 de cada borde</text>
+</g>
+
+<g id="sw2">
+  <rect x="100" y="452" width="200" height="72" rx="8" fill="#e9eef8" stroke="#1d2330" stroke-width="1.5"/>
+  <text x="200" y="475" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">sw2 · acceso h1–h3</text>
+  <text x="200" y="494" text-anchor="middle" font-size="12" fill="#5b6472">DPID …:02 · 192.168.0.12</text>
+  <text x="200" y="513" text-anchor="middle" font-size="12" font-weight="700" fill="#c8371e">R3 bloquea en p3–p5</text>
+</g>
+<g id="sw3">
+  <rect x="615" y="452" width="200" height="72" rx="8" fill="#e9eef8" stroke="#1d2330" stroke-width="1.5"/>
+  <text x="715" y="475" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">sw3 · acceso h4, h5</text>
+  <text x="715" y="494" text-anchor="middle" font-size="12" fill="#5b6472">DPID …:03 · 192.168.0.13</text>
+  <text x="715" y="513" text-anchor="middle" font-size="12" font-weight="700" fill="#c8371e">R3 bloquea en p3–p4</text>
+</g>
+<g id="sw5">
+  <rect x="960" y="452" width="200" height="72" rx="8" fill="#e9eef8" stroke="#1d2330" stroke-width="1.5"/>
+  <text x="1060" y="475" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">sw5 · borde / perímetro</text>
+  <text x="1060" y="494" text-anchor="middle" font-size="12" fill="#5b6472">DPID …:05 · 192.168.0.15</text>
+  <text x="1060" y="513" text-anchor="middle" font-size="12" font-weight="700" fill="#c8371e">R5 bloquea tráfico externo</text>
+</g>
+
+<!-- ===== PARTE 2: título, red de gestión, controlador, gateway e Internet ===== -->
+<g id="titulo">
+  <text x="30" y="42" font-size="24" font-weight="700" fill="#1d2330">Arquitectura de red · TEL354 Grupo 2</text>
+  <text x="30" y="66" font-size="13" fill="#5b6472">Topología D en OpenStack · 14 VMs · verificado en vivo contra Floodlight el 10/12/2026</text>
+</g>
+
+<g id="red-gestion">
+  <rect x="30" y="84" width="1190" height="128" rx="12" fill="#f3f6fc" stroke="#9db4e0" stroke-width="1.25"/>
+  <text x="46" y="108" font-size="15" font-weight="700" fill="#1d2330">Red de gestión · 192.168.0.0/24</text>
+  <text x="46" y="126" font-size="12" fill="#5b6472">interfaz ens3 de todas las VMs · por aquí viajan OpenFlow, las alertas y las órdenes de bloqueo</text>
+</g>
+
+<g id="acceso-ssh">
+  <rect x="46" y="140" width="474" height="62" rx="8" fill="#ffffff" stroke="#c9ced6" stroke-width="1"/>
+  <text x="60" y="159" font-size="12" font-weight="700" fill="#1d2330">Acceso SSH desde fuera: gw 10.20.12.231 con DNAT</text>
+  <text x="60" y="176" font-size="12" fill="#5b6472">5800 controller · 5801–5805 sw1–sw5 · 5808 suricata</text>
+  <text x="60" y="193" font-size="12" fill="#5b6472">5810 app · 5811–5815 h1–h5</text>
+</g>
+
+<g id="controlador">
+  <rect x="820" y="100" width="380" height="96" rx="8" fill="#e3ecfb" stroke="#2563c9" stroke-width="2"/>
+  <text x="836" y="122" font-size="15" font-weight="700" fill="#1d2330">Controlador Floodlight</text>
+  <text x="836" y="140" font-size="12" fill="#1d2330">192.168.0.10 · OpenFlow 1.3 :6653</text>
+  <text x="836" y="157" font-size="12" fill="#5b6472">REST 127.0.0.1:8080 · proxy mTLS :9444</text>
+  <text x="836" y="174" font-size="12" fill="#5b6472">StaticFlowPusher · LinkDiscovery · DeviceManager</text>
+</g>
+
+<g id="openflow">
+  <line x1="1010" y1="196" x2="1010" y2="226" stroke="#2563c9" stroke-width="2" marker-end="url(#flecha-azul)"/>
+  <text x="1000" y="223" text-anchor="end" font-size="11.5" fill="#2563c9">OpenFlow 1.3 → sw1–sw5 (192.168.0.11–.15)</text>
+</g>
+
+<g id="gateway">
+  <rect x="1250" y="440" width="210" height="88" rx="8" fill="#fbf3e6" stroke="#1d2330" stroke-width="1.5"/>
+  <text x="1264" y="462" font-size="14" font-weight="700" fill="#1d2330">gw · gateway</text>
+  <text x="1264" y="480" font-size="12" fill="#1d2330">uplink 10.20.12.231</text>
+  <text x="1264" y="497" font-size="12" fill="#5b6472">gestión 192.168.0.1</text>
+  <text x="1264" y="514" font-size="12" fill="#5b6472">datos 192.168.10.254</text>
+</g>
+<g id="enlace-gw">
+  <line x1="1160" y1="480" x2="1250" y2="480" stroke="#1d2330" stroke-width="1.75"/>
+  <text x="1190" y="472" text-anchor="middle" font-size="11.5" fill="#5b6472">p3 ↔ ens4</text>
+</g>
+
+<g id="internet">
+  <rect x="1260" y="286" width="190" height="80" rx="40" fill="#ffffff" stroke="#1d2330" stroke-width="1.5"/>
+  <text x="1355" y="314" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">Internet</text>
+  <text x="1355" y="332" text-anchor="middle" font-size="12" fill="#5b6472">exterior simulado (netns)</text>
+  <text x="1355" y="349" text-anchor="middle" font-size="12" fill="#5b6472">203.0.113.2</text>
+  <line x1="1355" y1="366" x2="1355" y2="440" stroke="#1d2330" stroke-width="1.75"/>
+  <text x="1363" y="408" font-size="11.5" fill="#5b6472">NAT · nftables</text>
+</g>
+<!-- ===== PARTE 3: hosts, app y Suricata ===== -->
+<g id="enlaces-hosts" stroke="#1d2330" stroke-width="1.5">
+  <line x1="160" y1="524" x2="105" y2="612"/>
+  <line x1="200" y1="524" x2="250" y2="612"/>
+  <line x1="240" y1="524" x2="395" y2="612"/>
+  <line x1="690" y1="524" x2="635" y2="612"/>
+  <line x1="740" y1="524" x2="795" y2="612"/>
+  <line x1="1060" y1="524" x2="1060" y2="612"/>
+</g>
+
+<g id="h1">
+  <rect x="37" y="612" width="136" height="72" rx="8" fill="#ffffff" stroke="#1d2330" stroke-width="1.25"/>
+  <text x="105" y="634" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">h1 · cliente</text>
+  <text x="105" y="652" text-anchor="middle" font-size="12" fill="#1d2330">192.168.10.1</text>
+  <text x="105" y="669" text-anchor="middle" font-size="12" fill="#5b6472">sw2 p3 · .0.21</text>
+</g>
+<g id="h2">
+  <rect x="182" y="612" width="136" height="72" rx="8" fill="#ffffff" stroke="#1d2330" stroke-width="1.25"/>
+  <text x="250" y="634" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">h2 · cliente</text>
+  <text x="250" y="652" text-anchor="middle" font-size="12" fill="#1d2330">192.168.10.2</text>
+  <text x="250" y="669" text-anchor="middle" font-size="12" fill="#5b6472">sw2 p4 · .0.22</text>
+</g>
+<g id="h3">
+  <rect x="327" y="612" width="136" height="72" rx="8" fill="#ffffff" stroke="#1d2330" stroke-width="1.25"/>
+  <text x="395" y="634" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">h3 · cliente</text>
+  <text x="395" y="652" text-anchor="middle" font-size="12" fill="#1d2330">192.168.10.3</text>
+  <text x="395" y="669" text-anchor="middle" font-size="12" fill="#5b6472">sw2 p5 · .0.23</text>
+</g>
+<g id="h4">
+  <rect x="567" y="612" width="136" height="72" rx="8" fill="#ffffff" stroke="#1d2330" stroke-width="1.25"/>
+  <text x="635" y="634" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">h4 · notas</text>
+  <text x="635" y="652" text-anchor="middle" font-size="12" fill="#1d2330">192.168.10.102</text>
+  <text x="635" y="669" text-anchor="middle" font-size="12" fill="#5b6472">sw3 p3 · .0.24</text>
+</g>
+<g id="h5">
+  <rect x="727" y="612" width="136" height="72" rx="8" fill="#ffffff" stroke="#1d2330" stroke-width="1.25"/>
+  <text x="795" y="634" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">h5 · LMS</text>
+  <text x="795" y="652" text-anchor="middle" font-size="12" fill="#1d2330">192.168.10.101</text>
+  <text x="795" y="669" text-anchor="middle" font-size="12" fill="#5b6472">sw3 p4 · .0.25</text>
+</g>
+<g id="app">
+  <rect x="975" y="612" width="170" height="88" rx="8" fill="#fdecea" stroke="#c8371e" stroke-width="2"/>
+  <text x="1060" y="634" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2330">app · portal</text>
+  <text x="1060" y="652" text-anchor="middle" font-size="12" fill="#1d2330">192.168.10.10 :443</text>
+  <text x="1060" y="669" text-anchor="middle" font-size="12" fill="#5b6472">sw5 p4 · .0.20 · Kea</text>
+  <text x="1060" y="686" text-anchor="middle" font-size="12" font-weight="700" fill="#c8371e">corre R3 y R5</text>
+</g>
+
+<g id="suricata">
+  <rect x="470" y="840" width="510" height="80" rx="8" fill="#fdf1e4" stroke="#d9822b" stroke-width="2"/>
+  <text x="486" y="863" font-size="15" font-weight="700" fill="#1d2330">Suricata · IDS (192.168.0.30)</text>
+  <text x="486" y="882" font-size="12" fill="#1d2330">recibe los espejos GRE: t5rx31, t5rx32, t5rx33, r3rx323, r3rx324</text>
+  <text x="486" y="900" font-size="12" fill="#5b6472">collector p03 lee eve.json y envía las alertas a app por mTLS</text>
+</g>
+<!-- ===== PARTE 4: espejos, flujos de alerta y control, leyenda y ciclo de R3 ===== -->
+<g id="espejos" fill="none" stroke="#d9822b" stroke-width="1.75" stroke-dasharray="3 4">
+  <path d="M300 500H520V838" marker-end="url(#flecha-naranja)"/>
+  <path d="M715 524V838" marker-end="url(#flecha-naranja)"/>
+  <path d="M960 500H930V838" marker-end="url(#flecha-naranja)"/>
+</g>
+<g id="espejos-etiquetas" font-size="11.5" fill="#b86a1d">
+  <text x="526" y="760">GRE · sw2 p6</text>
+  <text x="721" y="760">GRE · sw3 p5–p7</text>
+  <text x="936" y="760">GRE · sw5 p6</text>
+</g>
+
+<g id="alertas">
+  <path d="M980 880H1060V702" fill="none" stroke="#c8371e" stroke-width="2" marker-end="url(#flecha-roja)"/>
+  <text x="1068" y="822" font-size="11.5" fill="#c8371e">alertas EVE · mTLS :9443</text>
+</g>
+
+<g id="ordenes">
+  <path d="M1145 656H1235V148H1202" fill="none" stroke="#2563c9" stroke-width="2" marker-end="url(#flecha-azul)"/>
+  <text x="1243" y="572" font-size="11.5" fill="#2563c9">órdenes de bloqueo</text>
+  <text x="1243" y="588" font-size="11.5" fill="#2563c9">REST mTLS :9444</text>
+</g>
+
+<g id="leyenda">
+  <rect x="30" y="808" width="420" height="190" rx="8" fill="#ffffff" stroke="#c9ced6" stroke-width="1"/>
+  <text x="46" y="832" font-size="13" font-weight="700" fill="#1d2330">Leyenda</text>
+  <line x1="46" y1="852" x2="96" y2="852" stroke="#1d2330" stroke-width="1.75"/>
+  <text x="106" y="856" font-size="12" fill="#1d2330">enlace de datos activo (núcleo sw1)</text>
+  <line x1="46" y1="876" x2="96" y2="876" stroke="#8a93a3" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="106" y="880" font-size="12" fill="#1d2330">enlace de respaldo (núcleo sw4)</text>
+  <line x1="46" y1="900" x2="96" y2="900" stroke="#d9822b" stroke-width="1.75" stroke-dasharray="3 4"/>
+  <text x="106" y="904" font-size="12" fill="#1d2330">espejo GRE del tráfico hacia Suricata</text>
+  <line x1="46" y1="924" x2="94" y2="924" stroke="#2563c9" stroke-width="2" marker-end="url(#flecha-azul)"/>
+  <text x="106" y="928" font-size="12" fill="#1d2330">control: OpenFlow y órdenes REST (mTLS)</text>
+  <line x1="46" y1="948" x2="94" y2="948" stroke="#c8371e" stroke-width="2" marker-end="url(#flecha-roja)"/>
+  <text x="106" y="952" font-size="12" fill="#1d2330">alertas de Suricata hacia app (mTLS)</text>
+  <text x="46" y="976" font-size="12" font-weight="700" fill="#c8371e">R3 / R5</text>
+  <text x="106" y="976" font-size="12" fill="#1d2330">switch donde se instala la regla DROP</text>
+</g>
+
+<g id="ciclo-r3">
+  <rect x="1100" y="840" width="360" height="150" rx="8" fill="#ffffff" stroke="#c8371e" stroke-width="1.25"/>
+  <text x="1116" y="862" font-size="13" font-weight="700" fill="#1d2330">Ciclo de R3, de la alerta al bloqueo</text>
+  <text x="1116" y="884" font-size="12" fill="#1d2330">1 · sw2/sw3 copian el tráfico a Suricata (GRE)</text>
+  <text x="1116" y="904" font-size="12" fill="#1d2330">2 · Suricata alerta; el collector la envía a app</text>
+  <text x="1116" y="924" font-size="12" fill="#1d2330">3 · R3 verifica IP, MAC y puerto del atacante</text>
+  <text x="1116" y="944" font-size="12" fill="#1d2330">4 · R3 pide a Floodlight una regla DROP (:9444)</text>
+  <text x="1116" y="964" font-size="12" fill="#1d2330">5 · el switch descarta solo al atacante, 30–120 s</text>
+</g>
+</svg>
+<figcaption>Arriba, la red de gestión: controlador y accesos SSH. Al centro, el plano de datos, con sw1 como núcleo, sw4 de respaldo y sw2, sw3 y sw5 como bordes. Abajo, Suricata recibe los espejos y alerta a app, donde corren R3 y R5. El rojo marca dónde se instala la regla DROP.</figcaption>
+</figure>
+</body>
+</html>

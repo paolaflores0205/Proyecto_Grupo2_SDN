@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo de R3 · Grupo 2</title>
+<meta name="claude:search" content="Diagrama de flujo de un sistema de respuesta a amenazas internas en una red SDN: desde el ataque y la alerta del IDS hasta las decisiones de detección, confianza, verificación de identidad y la regla de bloqueo en el switch. Diagrama de flujo con rombos de decisión y salidas sin bloqueo.">
+<style>
+/*
+VOICE: técnico y claro, para proyectar en una exposición.
+IDEA: el diagrama de flujo de un manual de operación.
+PICTURE: el propio flujo SVG, a todo el ancho.
+COLOUR and TYPE: los colores de cada VM de la topología del grupo; gris para lo que no bloquea, rojo para el bloqueo.
+LAYOUT: dos filas en serpiente, salidas sin bloqueo a la derecha y abajo.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#15171b);--ink:light-dark(#1d2330,#e7e9ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif;overflow-x:clip}
+figure{margin:0 auto;max-width:1600px;background:#fff;color:#1d2330}
+figure svg{display:block;width:100%;height:auto}
+figcaption{padding:12px 20px 18px;font-size:14px;color:#5b6472}
+</style>
+</head>
+<body>
+<figure>
+<svg viewBox="0 0 1600 900" role="img" aria-label="Flujo de R3: de la alerta al bloqueo verificado" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3b4250"/></marker>
+  <marker id="fl-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa1ab"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+
+<!-- ===== PARTE 1: título, fila 1 (alerta y detección) ===== -->
+<g id="titulo">
+  <text x="40" y="52" font-size="28" font-weight="700" fill="#1f3a5f">R3: de la alerta al bloqueo verificado</text>
+  <text x="40" y="80" font-size="14" fill="#5b6472">Recorrido real del código (r3_general.py · r3_access.py) · ejemplo: h3 ataca desde sw2 p5</text>
+</g>
+
+<g id="paso1">
+  <rect x="40" y="200" width="210" height="100" rx="10" fill="#fdf3e3" stroke="#b07a3a" stroke-width="1.75"/>
+  <text x="145" y="228" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d2330">1 · Ataque desde h3</text>
+  <text x="145" y="252" text-anchor="middle" font-size="12" fill="#1d2330">escanea 20+ puertos en 10 s</text>
+  <text x="145" y="272" text-anchor="middle" font-size="12" fill="#5b6472">sw2 p5 · plano de datos</text>
+</g>
+<g id="paso2">
+  <rect x="280" y="200" width="210" height="100" rx="10" fill="#e6f4ee" stroke="#2e8b6e" stroke-width="1.75"/>
+  <text x="385" y="228" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d2330">2 · Suricata (VM ids)</text>
+  <text x="385" y="252" text-anchor="middle" font-size="12" fill="#1d2330">copia GRE de sw2 (t5rx31)</text>
+  <text x="385" y="272" text-anchor="middle" font-size="12" fill="#5b6472">alerta EVE · firma 1103001</text>
+</g>
+<g id="paso3">
+  <rect x="520" y="200" width="210" height="100" rx="10" fill="#e6f4ee" stroke="#2e8b6e" stroke-width="1.75"/>
+  <text x="625" y="228" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d2330">3 · Colector R3</text>
+  <text x="625" y="252" text-anchor="middle" font-size="12" fill="#1d2330">reenvía la alerta a app</text>
+  <text x="625" y="272" text-anchor="middle" font-size="12" fill="#5b6472">mTLS :9443 · CN sdn-p03-ids</text>
+</g>
+
+<g id="paso4">
+  <polygon points="770,250 880,180 990,250 880,320" fill="#e9f1fa" stroke="#2b5f8f" stroke-width="1.75"/>
+  <text x="880" y="246" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">4 · ¿Es una</text>
+  <text x="880" y="264" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">amenaza?</text>
+</g>
+<g id="paso5">
+  <polygon points="1040,250 1150,180 1260,250 1150,320" fill="#e9f1fa" stroke="#2b5f8f" stroke-width="1.75"/>
+  <text x="1150" y="246" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">5 · ¿Origen de</text>
+  <text x="1150" y="264" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">confianza?</text>
+</g>
+
+<g id="salida-observa">
+  <rect x="780" y="104" width="200" height="52" rx="10" fill="#f2f3f5" stroke="#9aa1ab" stroke-width="1.25"/>
+  <text x="880" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#5b6472">Sigue observando</text>
+  <text x="880" y="144" text-anchor="middle" font-size="12" fill="#5b6472">sin acción</text>
+</g>
+<g id="salida-confianza">
+  <rect x="1310" y="200" width="250" height="100" rx="10" fill="#f2f3f5" stroke="#9aa1ab" stroke-width="1.25"/>
+  <text x="1435" y="228" text-anchor="middle" font-size="14" font-weight="700" fill="#5b6472">No bloquea</text>
+  <text x="1435" y="252" text-anchor="middle" font-size="12" fill="#5b6472">motivo origen_de_confianza</text>
+  <text x="1435" y="272" text-anchor="middle" font-size="12" fill="#5b6472">portal .10.10 · gw .254</text>
+</g>
+
+<g id="criterios">
+  <rect x="740" y="345" width="280" height="122" rx="10" fill="#ffffff" stroke="#2b5f8f" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="756" y="366" font-size="12" font-weight="700" fill="#1d2330">En una ventana de 10 s:</text>
+  <text x="756" y="385" font-size="11.5" fill="#1d2330">≥20 puertos a un host → escaneo</text>
+  <text x="756" y="401" font-size="11.5" fill="#1d2330">≥4 hosts distintos → barrido</text>
+  <text x="756" y="417" font-size="11.5" fill="#1d2330">IP o MAC no cuadra → suplantación</text>
+  <text x="756" y="433" font-size="11.5" fill="#1d2330">≥2 orígenes con ≥30 conexiones</text>
+  <text x="756" y="449" font-size="11.5" fill="#1d2330">cada uno → ataque coordinado</text>
+</g>
+
+<g id="flechas-fila1" fill="none" stroke="#3b4250" stroke-width="1.75">
+  <line x1="250" y1="250" x2="278" y2="250" marker-end="url(#fl)"/>
+  <line x1="490" y1="250" x2="518" y2="250" marker-end="url(#fl)"/>
+  <line x1="730" y1="250" x2="768" y2="250" marker-end="url(#fl)"/>
+  <line x1="990" y1="250" x2="1038" y2="250" marker-end="url(#fl)"/>
+  <line x1="1260" y1="250" x2="1308" y2="250" stroke="#9aa1ab" marker-end="url(#fl-gris)"/>
+  <line x1="880" y1="180" x2="880" y2="158" stroke="#9aa1ab" marker-end="url(#fl-gris)"/>
+  <line x1="880" y1="320" x2="880" y2="345" stroke="#2b5f8f" stroke-width="1" stroke-dasharray="3 3"/>
+</g>
+<g id="etiquetas-fila1" font-size="12.5" font-weight="700">
+  <text x="1014" y="240" text-anchor="middle" fill="#1d6b3a">Sí</text>
+  <text x="1284" y="240" text-anchor="middle" fill="#5b6472">Sí</text>
+  <text x="892" y="174" fill="#5b6472">No</text>
+</g>
+
+<!-- ===== PARTE 2: fila 2 (verificación y bloqueo), leyenda ===== -->
+<g id="paso6">
+  <polygon points="1040,580 1150,510 1260,580 1150,650" fill="#e9f1fa" stroke="#2b5f8f" stroke-width="1.75"/>
+  <text x="1150" y="576" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">6 · ¿Identidad</text>
+  <text x="1150" y="594" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">verificada?</text>
+</g>
+<g id="paso7">
+  <polygon points="770,580 880,510 990,580 880,650" fill="#e9f1fa" stroke="#2b5f8f" stroke-width="1.75"/>
+  <text x="880" y="576" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">7 · ¿Ya hay regla</text>
+  <text x="880" y="594" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">en ese puerto?</text>
+</g>
+<g id="paso8">
+  <rect x="520" y="530" width="210" height="100" rx="10" fill="#e9f1fa" stroke="#2b5f8f" stroke-width="1.75"/>
+  <text x="625" y="558" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d2330">8 · Elige la duración</text>
+  <text x="625" y="582" text-anchor="middle" font-size="12" fill="#1d2330">30 → 60 → 120 s</text>
+  <text x="625" y="602" text-anchor="middle" font-size="12" fill="#5b6472">según bloqueos en 10 min</text>
+</g>
+<g id="paso9">
+  <rect x="280" y="530" width="210" height="100" rx="10" fill="#f1ebf8" stroke="#6b4b9a" stroke-width="1.75"/>
+  <text x="385" y="558" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d2330">9 · Floodlight (VM ctrl)</text>
+  <text x="385" y="582" text-anchor="middle" font-size="12" fill="#1d2330">R3 pide por mTLS :9444</text>
+  <text x="385" y="602" text-anchor="middle" font-size="12" fill="#5b6472">DROP prio 30000 en sw2 p5</text>
+</g>
+<g id="paso10">
+  <rect x="40" y="530" width="210" height="100" rx="10" fill="#fdecea" stroke="#c8371e" stroke-width="2.25"/>
+  <text x="145" y="558" text-anchor="middle" font-size="14.5" font-weight="700" fill="#c8371e">10 · Bloqueo verificado</text>
+  <text x="145" y="582" text-anchor="middle" font-size="12" fill="#1d2330">R3 ve la regla en sw2</text>
+  <text x="145" y="602" text-anchor="middle" font-size="12" fill="#5b6472">y la registra; vence sola</text>
+</g>
+
+<g id="salida-identidad">
+  <rect x="1310" y="530" width="250" height="100" rx="10" fill="#f2f3f5" stroke="#9aa1ab" stroke-width="1.25"/>
+  <text x="1435" y="558" text-anchor="middle" font-size="14" font-weight="700" fill="#5b6472">No bloquea</text>
+  <text x="1435" y="582" text-anchor="middle" font-size="12" fill="#5b6472">motivo identidad_no_verificada</text>
+  <text x="1435" y="602" text-anchor="middle" font-size="12" fill="#5b6472">no castiga a un posible inocente</text>
+</g>
+<g id="salida-activa">
+  <rect x="780" y="700" width="200" height="72" rx="10" fill="#f2f3f5" stroke="#9aa1ab" stroke-width="1.25"/>
+  <text x="880" y="728" text-anchor="middle" font-size="14" font-weight="700" fill="#5b6472">No duplica</text>
+  <text x="880" y="750" text-anchor="middle" font-size="12" fill="#5b6472">motivo mitigacion_activa</text>
+</g>
+
+<g id="fuentes">
+  <rect x="1040" y="690" width="220" height="96" rx="10" fill="#ffffff" stroke="#2b5f8f" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="1056" y="711" font-size="12" font-weight="700" fill="#1d2330">Cruza 3 fuentes:</text>
+  <text x="1056" y="730" font-size="11.5" fill="#1d2330">inventario: switch y puerto</text>
+  <text x="1056" y="747" font-size="11.5" fill="#1d2330">Kea: IP asignada a la MAC</text>
+  <text x="1056" y="764" font-size="11.5" fill="#1d2330">DeviceManager: puerto real</text>
+</g>
+
+<g id="flechas-fila2" fill="none" stroke="#3b4250" stroke-width="1.75">
+  <path d="M1150 320V508" marker-end="url(#fl)"/>
+  <line x1="1040" y1="580" x2="992" y2="580" marker-end="url(#fl)"/>
+  <line x1="770" y1="580" x2="732" y2="580" marker-end="url(#fl)"/>
+  <line x1="520" y1="580" x2="492" y2="580" marker-end="url(#fl)"/>
+  <line x1="280" y1="580" x2="252" y2="580" marker-end="url(#fl)"/>
+  <line x1="1260" y1="580" x2="1308" y2="580" stroke="#9aa1ab" marker-end="url(#fl-gris)"/>
+  <line x1="880" y1="650" x2="880" y2="698" stroke="#9aa1ab" marker-end="url(#fl-gris)"/>
+  <line x1="1150" y1="650" x2="1150" y2="690" stroke="#2b5f8f" stroke-width="1" stroke-dasharray="3 3"/>
+</g>
+<g id="etiquetas-fila2" font-size="12.5" font-weight="700">
+  <text x="1160" y="420" fill="#1d6b3a">No</text>
+  <text x="1016" y="570" text-anchor="middle" fill="#1d6b3a">Sí</text>
+  <text x="1284" y="570" text-anchor="middle" fill="#5b6472">No</text>
+  <text x="751" y="570" text-anchor="middle" fill="#1d6b3a">No</text>
+  <text x="892" y="682" fill="#5b6472">Sí</text>
+</g>
+
+<g id="leyenda" font-size="12.5" fill="#1d2330">
+  <line x1="40" y1="820" x2="1560" y2="820" stroke="#dfe3e8" stroke-width="1"/>
+  <rect x="40" y="840" width="22" height="16" rx="4" fill="#fdf3e3" stroke="#b07a3a" stroke-width="1.5"/>
+  <text x="70" y="853">plano de datos</text>
+  <rect x="210" y="840" width="22" height="16" rx="4" fill="#e6f4ee" stroke="#2e8b6e" stroke-width="1.5"/>
+  <text x="240" y="853">VM ids</text>
+  <rect x="330" y="840" width="22" height="16" rx="4" fill="#e9f1fa" stroke="#2b5f8f" stroke-width="1.5"/>
+  <text x="360" y="853">VM app (R3 decide)</text>
+  <rect x="520" y="840" width="22" height="16" rx="4" fill="#f1ebf8" stroke="#6b4b9a" stroke-width="1.5"/>
+  <text x="550" y="853">VM ctrl</text>
+  <rect x="640" y="840" width="22" height="16" rx="4" fill="#f2f3f5" stroke="#9aa1ab" stroke-width="1.5"/>
+  <text x="670" y="853">termina sin bloquear</text>
+  <rect x="840" y="840" width="22" height="16" rx="4" fill="#fdecea" stroke="#c8371e" stroke-width="1.5"/>
+  <text x="870" y="853">bloqueo</text>
+  <text x="1560" y="853" text-anchor="end" fill="#5b6472">En modo monitor R3 se detiene tras el paso 6 y registra modo_monitor, sin instalar regla</text>
+</g>
+</svg>
+<figcaption>Cada rombo es una condición del código de R3. Solo si la alerta es amenaza, el origen no es de confianza, la identidad cuadra y no hay ya una regla, R3 instala el DROP en el puerto exacto del atacante.</figcaption>
+</figure>
+</body>
+</html>

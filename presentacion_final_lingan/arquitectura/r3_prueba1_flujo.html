@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R3 · Prueba 1 · Escaneo</title>
+<meta name="claude:search" content="Diagrama de secuencia de una prueba de seguridad en una red SDN: carriles por componente (host, switch, portal, IDS, módulo de respuesta y controlador), fases de color y mensajes numerados desde el ataque hasta el bloqueo y la recuperación. Parecido a un diagrama de secuencia UML.">
+<style>
+/*
+VOICE: técnico y sobrio, igual que la diapositiva de R4 del grupo.
+IDEA: el diagrama de secuencia de un informe de pruebas.
+PICTURE: el diagrama completo a todo el ancho.
+COLOUR and TYPE: cabeceras azul marino, módulo en rojo, controlador en morado; Arial.
+LAYOUT: una sola figura sobre blanco.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#15171b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);overflow-x:clip}
+figure{margin:0 auto;max-width:1600px;background:#fff}
+figure svg{display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<figure>
+<svg viewBox="0 0 1600 950" role="img" aria-label="Prueba 1 (R3) — Flujo de escaneo de puertos: bloqueo y recuperación" font-family="Arial, Segoe UI, sans-serif">
+<defs><marker id="m-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a5bd7"/></marker><marker id="m-turq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1aa3a3"/></marker><marker id="m-rojo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="m-morado" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b4fc9"/></marker><marker id="m-verde" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e9e57"/></marker><marker id="m-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6472"/></marker></defs>
+<rect width="1600" height="950" fill="#ffffff"/>
+<text x="24" y="40" text-anchor="start" font-size="23" font-weight="700" fill="#1d2330">Prueba 1 (R3) — Flujo de escaneo de puertos: bloqueo y recuperación</text>
+<text x="24" y="64" text-anchor="start" font-size="12.5" font-weight="400" fill="#5b6472">Datos en azul · Copia al IDS en turquesa · Alerta y bloqueo en rojo · Control REST / OpenFlow en morado · Tráfico legítimo en verde</text>
+<line x1="110" y1="140" x2="110" y2="880" stroke="#c5cbd6" stroke-width="1.25" stroke-dasharray="3 4"/>
+<rect x="15" y="88" width="190" height="52" rx="7" fill="#1f3c88"/>
+<text x="110" y="110" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Testigo</text>
+<text x="110" y="128" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ffffff">(h1)</text>
+<line x1="340" y1="140" x2="340" y2="880" stroke="#c5cbd6" stroke-width="1.25" stroke-dasharray="3 4"/>
+<rect x="245" y="88" width="190" height="52" rx="7" fill="#1f3c88"/>
+<text x="340" y="110" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Atacante</text>
+<text x="340" y="128" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ffffff">(h3)</text>
+<line x1="570" y1="140" x2="570" y2="880" stroke="#c5cbd6" stroke-width="1.25" stroke-dasharray="3 4"/>
+<rect x="475" y="88" width="190" height="52" rx="7" fill="#1f3c88"/>
+<text x="570" y="110" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Switch acceso</text>
+<text x="570" y="128" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ffffff">(sw2)</text>
+<line x1="800" y1="140" x2="800" y2="880" stroke="#c5cbd6" stroke-width="1.25" stroke-dasharray="3 4"/>
+<rect x="705" y="88" width="190" height="52" rx="7" fill="#1f3c88"/>
+<text x="800" y="110" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Portal</text>
+<text x="800" y="128" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ffffff">(app :443)</text>
+<line x1="1030" y1="140" x2="1030" y2="880" stroke="#c5cbd6" stroke-width="1.25" stroke-dasharray="3 4"/>
+<rect x="935" y="88" width="190" height="52" rx="7" fill="#1f3c88"/>
+<text x="1030" y="110" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Suricata IDS</text>
+<text x="1030" y="128" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ffffff">(VM ids)</text>
+<line x1="1260" y1="140" x2="1260" y2="880" stroke="#c5cbd6" stroke-width="1.25" stroke-dasharray="3 4"/>
+<rect x="1165" y="88" width="190" height="52" rx="7" fill="#b3261e"/>
+<text x="1260" y="110" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Módulo R3</text>
+<text x="1260" y="128" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ffffff">(VM app)</text>
+<line x1="1490" y1="140" x2="1490" y2="880" stroke="#c5cbd6" stroke-width="1.25" stroke-dasharray="3 4"/>
+<rect x="1395" y="88" width="190" height="52" rx="7" fill="#6a3fb5"/>
+<text x="1490" y="110" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Floodlight</text>
+<text x="1490" y="128" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ffffff">(VM ctrl)</text>
+<rect x="20" y="158" width="1560" height="26" rx="5" fill="#eaf1fb" stroke="#9db8e6" stroke-width="1.25"/>
+<text x="34" y="176" text-anchor="start" font-size="13" font-weight="700" fill="#1f3c88">FASE 1 — Escaneo y alerta</text>
+<line x1="340" y1="222" x2="794" y2="222" stroke="#2a5bd7" stroke-width="2" marker-end="url(#m-azul)"/>
+<text x="570.0" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="#1f3c88" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">1. h3 prueba 40 puertos TCP del portal (9000–9039) en ~1 s</text>
+<line x1="570" y1="266" x2="1024" y2="266" stroke="#1aa3a3" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m-turq)"/>
+<text x="800.0" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#1aa3a3" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">2. sw2 copia el tráfico al IDS por GRE (t5tx31 → t5rx31)</text>
+<line x1="1030" y1="310" x2="1254" y2="310" stroke="#c62828" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m-rojo)"/>
+<text x="1145.0" y="302" text-anchor="middle" font-size="13" font-weight="700" fill="#c62828" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">3. Suricata alerta y el colector envía los EVE por mTLS :9443</text>
+<rect x="20" y="334" width="1560" height="26" rx="5" fill="#f2ecfb" stroke="#bba5e3" stroke-width="1.25"/>
+<text x="34" y="352" text-anchor="start" font-size="13" font-weight="700" fill="#4b2c8f">FASE 2 — Detección del patrón y verificación de identidad en R3</text>
+<rect x="960" y="376" width="600" height="50" rx="7" fill="#ffffff" stroke="#c62828" stroke-width="1.75"/>
+<text x="1260.0" y="397" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">4. R3 cuenta puertos distintos por origen: h3 tocó</text>
+<text x="1260.0" y="415" text-anchor="middle" font-size="13" font-weight="400" fill="#1d2330">≥20 puertos del mismo host en 10 s → escaneo_puertos</text>
+<line x1="1260" y1="462" x2="1484" y2="462" stroke="#7b4fc9" stroke-width="2" marker-end="url(#m-morado)"/>
+<text x="1375.0" y="454" text-anchor="middle" font-size="13" font-weight="700" fill="#7b4fc9" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">5. Consulta DeviceManager (+ Kea)</text>
+<line x1="1490" y1="496" x2="1266" y2="496" stroke="#7b4fc9" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m-morado)"/>
+<text x="1375.0" y="488" text-anchor="middle" font-size="13" font-weight="700" fill="#7b4fc9" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">h3 = …e0:26:a7 en sw2 p5 ✓</text>
+<rect x="20" y="518" width="1560" height="26" rx="5" fill="#fdeceb" stroke="#e7a19a" stroke-width="1.25"/>
+<text x="34" y="536" text-anchor="start" font-size="13" font-weight="700" fill="#9c1f17">FASE 3 — Mitigación en el puerto del atacante</text>
+<line x1="1260" y1="580" x2="1484" y2="580" stroke="#7b4fc9" stroke-width="2" marker-end="url(#m-morado)"/>
+<text x="1484" y="572" text-anchor="end" font-size="13" font-weight="700" fill="#7b4fc9" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">6. R3 pide un DROP prio 30000 por mTLS :9444 · 30 s</text>
+<line x1="1490" y1="624" x2="576" y2="624" stroke="#7b4fc9" stroke-width="2" marker-end="url(#m-morado)"/>
+<text x="1030.0" y="616" text-anchor="middle" font-size="13" font-weight="700" fill="#7b4fc9" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">7. Floodlight instala DROP en sw2 p5 (solo h3) · OpenFlow 1.3</text>
+<line x1="340" y1="668" x2="556" y2="668" stroke="#c62828" stroke-width="2"/>
+<path d="M561 659L579 677M579 659L561 677" stroke="#c62828" stroke-width="3" stroke-linecap="round"/>
+<text x="440" y="660" text-anchor="middle" font-size="13" font-weight="700" fill="#c62828" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">8. h3 pierde el portal</text>
+<text x="440" y="686" text-anchor="middle" font-size="12" font-weight="400" fill="#5b6472" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">alertas repetidas → mitigacion_activa</text>
+<rect x="20" y="700" width="1560" height="26" rx="5" fill="#eaf6ee" stroke="#9bd0ad" stroke-width="1.25"/>
+<text x="34" y="718" text-anchor="start" font-size="13" font-weight="700" fill="#1d6b3a">FASE 4 — Continuidad y recuperación</text>
+<line x1="110" y1="756" x2="794" y2="756" stroke="#2e9e57" stroke-width="2" marker-end="url(#m-verde)"/>
+<text x="455.0" y="748" text-anchor="middle" font-size="13" font-weight="700" fill="#2e9e57" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">9. h1 (testigo) sigue entrando al portal: HTTP 200</text>
+<rect x="520" y="784" width="1040" height="32" rx="7" fill="#ffffff" stroke="#2e9e57" stroke-width="1.75"/>
+<text x="1040.0" y="805" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">10. A los 30 s vence el hard_timeout y sw2 borra la regla solo · R3 la marca como retirada</text>
+<line x1="340" y1="862" x2="794" y2="862" stroke="#2e9e57" stroke-width="2" marker-end="url(#m-verde)"/>
+<text x="570.0" y="854" text-anchor="middle" font-size="13" font-weight="700" fill="#2e9e57" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">11. h3 vuelve a entrar al portal: HTTP 200</text>
+<line x1="20" y1="894" x2="1580" y2="894" stroke="#dfe3e8"/>
+<line x1="30" y1="916" x2="74" y2="916" stroke="#2a5bd7" stroke-width="2.5"/>
+<text x="84" y="920" text-anchor="start" font-size="13" font-weight="400" fill="#1d2330">Tráfico de datos</text>
+<line x1="342" y1="916" x2="386" y2="916" stroke="#1aa3a3" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="396" y="920" text-anchor="start" font-size="13" font-weight="400" fill="#1d2330">Copia al IDS (GRE)</text>
+<line x1="654" y1="916" x2="698" y2="916" stroke="#c62828" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="708" y="920" text-anchor="start" font-size="13" font-weight="400" fill="#1d2330">Alerta / bloqueo DROP</text>
+<line x1="966" y1="916" x2="1010" y2="916" stroke="#7b4fc9" stroke-width="2.5"/>
+<text x="1020" y="920" text-anchor="start" font-size="13" font-weight="400" fill="#1d2330">Control REST / OpenFlow</text>
+<line x1="1278" y1="916" x2="1322" y2="916" stroke="#2e9e57" stroke-width="2.5"/>
+<text x="1332" y="920" text-anchor="start" font-size="13" font-weight="400" fill="#1d2330">Tráfico legítimo (200 OK)</text>
+</svg>
+</figure>
+</body>
+</html>
