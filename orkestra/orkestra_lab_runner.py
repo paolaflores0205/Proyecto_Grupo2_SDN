@@ -127,7 +127,7 @@ def _inline_css_if_needed(html: str, mgmt_ip: str) -> str:
     return html
 
 
-def _browser_fetch(host_key: str, target_key: str) -> dict:
+def _browser_fetch(host_key: str, target_key: str, *, include_page: bool = True) -> dict:
     h = HOST_MAP[host_key]
     t = TARGET_MAP[target_key]
     cj = f"/tmp/ork_cj_{host_key}.txt"
@@ -161,7 +161,7 @@ def _browser_fetch(host_key: str, target_key: str) -> dict:
     except Exception:
         lat_ms = int((time.time() - t0) * 1000)
 
-    if code == "200" and target_key == "portal":
+    if include_page and code == "200" and target_key == "portal":
         body = _inline_css_if_needed(body, h["mgmt"])
 
     return {
@@ -173,7 +173,7 @@ def _browser_fetch(host_key: str, target_key: str) -> dict:
         "url": eff_url or url,
         "http_code": code,
         "latency_ms": lat_ms,
-        "html": body[:180000],
+        "html": body[:180000] if include_page else "",
         "error": err.strip()[:240] if code in ("000", "ERR") else "",
     }
 
@@ -490,6 +490,14 @@ INJECTED_BAR = r"""
 <style>
 #xl-bar{margin:8px 0 10px 0;padding:10px 14px;border-radius:14px;background:#0e1d33;border:1px solid #2b4c73;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:inherit;color:#e6f1ff}
 body.simulated #xl-bar{display:none}
+#xl-visit{display:flex;align-items:center;flex-wrap:wrap;gap:7px;flex:1 1 580px}
+#xl-visit select{padding:6px 8px;color:var(--txt);background:#0c1727}
+#xl-visit-result{font-size:13px;color:#d3e5f5;flex:1 1 150px;overflow-wrap:anywhere}
+#xl-visit-port{flex-basis:100%;color:#a8d9ec;font-size:12px;font-variant-numeric:tabular-nums}
+#xl-extra{flex:1 1 100%;font-size:13px;color:#b8d0eb}
+#xl-extra summary{cursor:pointer;width:fit-content}
+#xl-extra .inline{margin-top:7px}
+.presenting #xl-extra{display:none}
 #xl-bar .xl-tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#50e8cc;background:#102b3d;border:1px solid #266b73;padding:4px 9px;border-radius:999px}
 #xl-bar button{cursor:pointer;border-radius:10px;border:1px solid #355a85;background:#152c4a;color:#eef6ff;font-size:12.5px;font-weight:600;padding:6px 11px;transition:.15s}
 #xl-bar button:hover:not(:disabled){background:#1f3f69;border-color:#50e8cc}
@@ -701,11 +709,65 @@ body.simulated #xl-bar{display:none}
     var box = document.createElement('div');
     box.id = 'xl-bar';
     box.innerHTML =
-      '<span class="xl-tag">Panel del expositor</span>' +
-      '<button id="xl-open-browser" class="xl-nav" title="Abre un mini-navegador real que envia trafico desde H1, H2 o H3">Navegador H1 / H2 / H3</button>' +
-      '<button data-act="r1_check" title="Consulta HTTPS real desde h1 a Portal, LMS y Notas">R1/R2 · Probar acceso (h1)</button>' +
-      '<div id="xl-status"><span>Estado: <b id="xl-msg">Listo para comprobar el acceso desde H1</b></span></div>';
+      '<div id="xl-visit">' +
+      '<label>Desde <select id="xl-visit-host"><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option></select></label>' +
+      '<button class="xl-nav" data-visit="portal">Abrir Portal</button>' +
+      '<button class="xl-nav" data-visit="lms">Abrir LMS</button>' +
+      '<button class="xl-nav" data-visit="notas">Abrir Notas</button>' +
+      '<span id="xl-visit-result" role="status">Elige un servicio del VNRT</span>' +
+      '<span id="xl-visit-port"></span>' +
+      '</div>' +
+      '<details id="xl-extra"><summary>Más herramientas</summary><div class="inline">' +
+      '<button id="xl-open-browser" class="xl-nav">Navegador H1 / H2 / H3</button>' +
+      '<button data-act="r1_check">R1/R2 · Probar acceso (H1)</button>' +
+      '<div id="xl-status"><b id="xl-msg">Listo para comprobar el acceso desde H1</b></div></div></details>';
     bar.parentNode.insertBefore(box, bar.nextSibling);
+
+    const origin = $('xl-visit-host');
+    const visitButtons = [...box.querySelectorAll('[data-visit]')];
+    origin.addEventListener('change', () => {
+      liveVisit = null;
+      $('xl-visit-result').textContent = 'Elige un servicio del VNRT';
+      updateLiveVisit();
+      paint();
+    });
+    visitButtons.forEach(button => button.addEventListener('click', async () => {
+      if(simulation || replaying || origin.disabled) return;
+      const host = origin.value;
+      const target = button.dataset.visit;
+      const port = keyFor(host);
+      const sample = values()[port];
+      const destination = {portal:'app',lms:'h5',notas:'h4'}[target];
+      const visit = {host, port, destination, before: sample?.slice(4,6), at: net.ports?.at};
+      liveVisit = visit;
+      const title = label(host)+' → '+button.textContent.replace('Abrir ', '');
+      $('xl-visit-result').textContent = title+' · Consultando…';
+      origin.disabled = true;
+      visitButtons.forEach(control => control.disabled = true);
+      updateLiveVisit();
+      paint();
+      try {
+        const response = await fetch('/lab/visit', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({host,target}),
+          signal:AbortSignal.timeout(40000)
+        });
+        const result = await response.json();
+        if (liveVisit !== visit) return;
+        if (!response.ok) {
+          $('xl-visit-result').textContent = result.error || 'Consulta no disponible';
+        } else {
+          const code = String(result.http_code);
+          const reply = /^[1-5][0-9]{2}$/.test(code)?'HTTP '+code:'Sin respuesta HTTP';
+          const latency = Number.isFinite(result.latency_ms)?' · '+fmt(result.latency_ms)+' ms':'';
+          $('xl-visit-result').textContent = title+' · '+reply+latency;
+        }
+      } catch {
+        if (liveVisit === visit) $('xl-visit-result').textContent = title+' · Consulta interrumpida';
+      } finally {
+        origin.disabled = false;
+        visitButtons.forEach(control => control.disabled = false);
+      }
+    }));
 
     document.getElementById('xl-open-browser').addEventListener('click', function(){
       window.open('/browser', 'orkestra_client_browser', 'width=960,height=720');
@@ -878,6 +940,24 @@ class LabHandler(BaseHTTPRequestHandler):
             if not req or set(req) != {"mode"}:
                 return self._send_json(400, {"error": "Solicitud inválida."})
             return self._send_json(*EXPO.control(req["mode"]))
+
+        if self.path == "/lab/visit":
+            if (self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
+                    or self.headers.get_content_type() != "application/json"):
+                return self.send_error(403)
+            req = self._read_json()
+            if not req or set(req) != {"host", "target"}:
+                return self._send_json(400, {"error": "Solicitud inválida."})
+            host, target = req["host"], req["target"]
+            if (not isinstance(host, str) or host not in HOST_MAP
+                    or target not in ("portal", "lms", "notas")):
+                return self._send_json(400, {"error": "Equipo o servicio no permitido."})
+            try:
+                with EXPO.browsers.desktop(host):
+                    result = _browser_fetch(host, target, include_page=False)
+            except RuntimeError as exc:
+                return self._send_json(409, {"error": str(exc)})
+            return self._send_json(200, {k: result[k] for k in ("http_code", "latency_ms")})
 
         if self.path == "/browser/fetch":
             req = self._read_json()
