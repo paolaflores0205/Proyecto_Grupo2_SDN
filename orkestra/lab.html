@@ -36,6 +36,7 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
 #replay-detail h2{margin-bottom:8px}
 #replay-detail p{margin-bottom:8px}
 .event[aria-current="step"]{color:var(--a)}
+.r5-monitor{margin:0 0 14px}.r5-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}.r5-stage{background:#0b1625;border:1px solid var(--border);border-radius:12px;padding:13px}.r5-stage h3{margin:6px 0}.r5-stage p{margin-top:6px;overflow-wrap:anywhere}.r5-events{max-height:210px;overflow:auto;margin-top:12px}.r5-events table{width:100%;border-collapse:collapse;font-size:13px}.r5-events th,.r5-events td{text-align:left;padding:8px;border-bottom:1px solid var(--border);vertical-align:top}.r5-events th{color:var(--dim)}.r5-events td:last-child{overflow-wrap:anywhere}.r5-countdown{font:600 28px var(--mono);margin:8px 0}.r5-monitor .track{margin-top:10px}@media(max-width:800px){.r5-stages{grid-template-columns:1fr}.r5-events{overflow-x:auto}.r5-events table{min-width:650px}}
 </style>
 <body>
 <main>
@@ -44,6 +45,12 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
 <div class="inline"><button onclick="$('help').showModal()">Guía</button><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()" title="Pantalla completa">⛶</button></div></header>
 <div class="bar row"><div><small id="mode"></small><h1 id="title"></h1></div><div class="inline" id="modules"><button id="tabr3" onclick="moduleChange('r3')">R3 · Interior</button><button id="tabr4" onclick="moduleChange('r4')">R4 · Sobrecarga</button><button id="tabr5" onclick="moduleChange('r5')">R5 · Perímetro</button></div><div class="inline" id="summary"></div></div>
 <section id="score" aria-label="Marcador de Orkestra" hidden></section>
+<section id="r5-monitor" class="card space r5-monitor" aria-label="R5 y Suricata en vivo" hidden>
+ <div class="row"><div><small>Lecturas reales · últimos 15 minutos</small><h2>Suricata → R5 → SW5</h2></div><label>Observar <select id="r5-source" onchange="draw()"><option value="203.0.113.70">Celular · 203.0.113.70</option><option value="203.0.113.2">Exterior de ensayo · 203.0.113.2</option><option value="all">Todo el perímetro</option></select></label><span id="r5-fresh" class="pill">Esperando lecturas</span></div>
+ <div id="r5-stages" class="r5-stages"></div>
+ <div id="r5-events" class="r5-events"></div>
+ <p class="foot">La alerta se lee del EVE de Suricata; la decisión, de R5; las reglas, de Floodlight. El retiro del bloqueo se confirma con lecturas nuevas de R5 y SW5. Comprueba la navegación desde el teléfono para validar el acceso.</p>
+</section>
 <div id="replay-controls" hidden>
  <label id="replay-case-label" hidden>Caso <select id="replay-case" onchange="replayCase=this.value;showReplayStep(0)"></select></label>
  <button id="replay-prev" onclick="showReplayStep(replayStep-1)">Anterior</button>
@@ -231,7 +238,7 @@ $('choose').innerHTML=Object.entries(nodes).map(([k,v])=>'<option value="'+k+'">
 $('devices').innerHTML=Object.entries(nodes).map(([k,[x,y,t,d,icon]])=>'<g id="vm'+k+'" class="node" transform="translate('+x+' '+y+')" role="button" tabindex="0" aria-label="'+t+'" onclick="choose(\''+k+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();choose(\''+k+'\')}"><rect class="halo" x="-60" width="120" y="-37" height="79" rx="17"/><use class="base" href="#device-'+icon+'" y="-10"/><text y="23">'+t+'</text><text y="37" class="meta">'+d+'</text><g id="flag'+k+'"></g></g>').join('')
 $('wires').innerHTML=edges.map(([a,b,k,peer,t,path],i)=>{let d='M'+(path||pos(a)+'L'+pos(b));return '<g id="edge'+i+'"><path class="click" d="'+d+'" onclick="inspectLink('+i+')"/><path d="'+d+'" class="wire" stroke="'+(t===2?'#886ac8':t?'#526887':'#436587')+'" stroke-width="2" stroke-dasharray="'+(t===2?'2 6':t?'7 6':'none')+'"/><path class="wire stream" d="'+d+'"/><text class="flowlabel" x="'+((nodes[a][0]+nodes[b][0])/2)+'" y="'+((nodes[a][1]+nodes[b][1])/2-10)+'"></text></g>'}).join('')
 let simulation=false,replaying=false,replayCase='r4',replayStep=0,selected='h2',link=-1
-let net={},live={},labStatus={},samples=[],log=[],gen=0,timer,sim,tracked=new Map(),lastSample=0,cacheKey=''
+let net={},live={},labStatus={},r5Data={},r5ObservedBlocks=new Set(),samples=[],log=[],gen=0,timer,sim,tracked=new Map(),lastSample=0,cacheKey=''
 const client=()=>$('client').value,dest=()=>$('dest').value,values=()=>net.ports?.values||{},total=v=>v?.[0]==null?null:(v[0]+v[1])*8e-6
 function choose(k){selected=k;link=-1;draw()}
 function inspectLink(i){link=i;selected=isSW(edges[i][0])?edges[i][0]:edges[i][1];draw()}
@@ -398,6 +405,7 @@ function extendedSim(k){
 }
 function liveModule(k){
  const rows=live[requirement],edge=r5(),obs=net.flows?.edge
+ if(edge&&['ids','app','sw5'].includes(k))return r5Inspector(k)
  if(k==='sw5'&&edge)return pair(metric('Reglas SW5',fmt(net.flows?.counts[5])),metric('DROP temporales',fmt(obs?.total),'o'))+(obs?.rows||[]).slice(0,5).map(([dir,n,ttl,elapsed])=>line(dir==='in'?'Entrada':'Salida',fmt(n)+' paq. · '+ttl+' s iniciales')).join('')+tip('Reglas de borde compatibles observadas vía Floodlight. El contador por sí solo no identifica el módulo que las instaló.')
  if(k!=='app'&&k!=='ids')return null
  if(!rows)return tip('Sin lectura del registro '+requirement.toUpperCase()+'.')
@@ -407,6 +415,45 @@ function liveModule(k){
  line('Última decisión',dateTime(last[0]))+line('Resultado',edge?['LOG','WATCH','BLOCK'][last[2]]:verdicts[last[2]])+tip(k==='ids'?'Estas decisiones proceden del registro de la aplicación. El registro no es una captura completa de Suricata.':'El historial no equivale a medidas activas. Comprueba '+label(point())+' para ver las reglas observadas ahora.')+line('Ver el switch',jump(point(),label(point())+' ↗'))
 }
 function dateTime(t){return new Date(t*1000).toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',timeZone:'America/Lima'})+' '+tm(t)}
+const escapeR5=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+function r5View(){
+ const now=Date.now()/1000,age=now-(r5Data.at||0),fresh=age>=-5&&age<20,source=$('r5-source').value,data=r5Data.r5||{}
+ const selected=row=>source==='all'||[row.ip,row.src,row.dst].includes(source)
+ const alerts=(r5Data.alerts||[]).filter(selected),decisions=(data.decisions||[]).filter(selected)
+ const blocks=(data.blocks||[]).filter(row=>selected(row)&&row.expires_at>now)
+ const flows=(data.flows||[]).filter(row=>selected(row)&&row.remaining-Math.max(0,age)>0)
+ const verified=blocks.filter(block=>['in','out'].every(direction=>flows.some(flow=>flow.ip===block.ip&&flow.direction===direction)))
+ const blocked=fresh&&data.blocks_ok&&data.flows_ok&&verified.length>0
+ const remaining=blocked?Math.max(0,Math.ceil(Math.min(...verified.map(row=>row.expires_at))-now)):0
+ return {now,age,fresh,data,alerts,decisions,blocks,flows,blocked,remaining}
+}
+function r5Inspector(k){
+ const v=r5View(),last=k==='ids'?v.alerts[0]:v.decisions[0]
+ if(k==='sw5')return pair(metric('DROP observados',v.fresh&&v.data.flows_ok?v.flows.length:'—',v.blocked?'r':'b'),metric('Tiempo restante',v.blocked?v.remaining+' s':'—'))+tip(v.blocked?'R5 informa el bloqueo y se observan DROP de entrada y salida en SW5.':v.fresh&&v.data.blocks_ok&&v.data.flows_ok?'Sin bloqueo confirmado para la selección.':'Falta una lectura reciente de R5 o SW5.')
+ if(!v.fresh||(k==='ids'?!r5Data.suricata_ok:!v.data.incidents_ok))return tip('Sin lectura reciente de '+(k==='ids'?'Suricata':'las decisiones R5')+'.')
+ if(!last)return tip('Sin '+(k==='ids'?'alertas de Suricata':'decisiones de R5')+' recientes para la selección.')
+ return line('Hora',dateTime(last.at))+line('Firma',escapeR5(last.signature||'Sin firma'))+line('SID',last.sid||'—')+line('Severidad',last.severity||'—')+line('Par',escapeR5(last.src)+' → '+escapeR5(last.dst))+(k==='app'?line('Decisión',last.action)+tip(escapeR5(last.reason)):'')+line('Estado de red',v.blocked?'Bloqueo confirmado · '+v.remaining+' s':'Ver detalle en SW5')
+}
+function drawR5(){
+ const panel=$('r5-monitor');panel.hidden=simulation||replaying||!r5();if(panel.hidden)return
+ const v=r5View(),alert=v.alerts[0],decision=v.decisions[0],ids=v.fresh&&r5Data.suricata_ok,app=v.fresh&&v.data.incidents_ok
+ const complete=v.fresh&&ids&&v.data.ok&&v.data.blocks_ok&&v.data.flows_ok
+ $('r5-fresh').textContent=v.fresh?(complete?'Fuentes disponibles · ':'Lectura parcial · ')+tm(r5Data.at):r5Data.at?'Lectura caducada':'Consultando fuentes…'
+ const selection=$('r5-source').value
+ if(v.blocked)for(const row of v.blocks)r5ObservedBlocks.add(row.ip)
+ const retired=v.fresh&&v.data.blocks_ok&&v.data.flows_ok&&!v.blocks.length&&!v.flows.length&&[...r5ObservedBlocks].some(ip=>selection==='all'||ip===selection)
+ const card=(step,title,body)=>'<article class="r5-stage"><small>'+step+'</small><h3>'+title+'</h3>'+body+'</article>'
+ const idsBody=pill(ids?'EVE disponible':'Sin lectura EVE',ids?'a':'o')+(alert?'<p>'+escapeR5(alert.signature)+'</p>'+line('SID / severidad',alert.sid+' / '+(alert.severity||'—'))+line('Origen → destino',escapeR5(alert.src)+' → '+escapeR5(alert.dst))+line('Alerta',tm(alert.at)):'<p>'+(ids?'Sin alertas recientes para la selección.':'Esperando acceso al registro de Suricata.')+'</p>')
+ const actionLabel={LOG:'Registro · LOG',WATCH:'Observación · WATCH',BLOCK:'Bloqueo · BLOCK'}
+ const decisionBody=pill(app?(decision?actionLabel[decision.action]:'Sin decisiones'):'Sin lectura R5',app&&decision?.action==='BLOCK'?'o':app?'a':'o')+(decision?'<p>'+escapeR5(decision.reason)+'</p>'+line('Decisión',tm(decision.at))+line('Reglas nuevas',decision.rules+(decision.installed_at?' · '+tm(decision.installed_at):' en esta decisión')):'<p>R5 evalúa las alertas; no todas producen un bloqueo.</p>')
+ let network=pill(v.blocked?'Bloqueo confirmado':!v.fresh||!v.data.blocks_ok||!v.data.flows_ok?'Estado sin confirmar':v.blocks.length?'Pendiente de confirmar DROP':retired?'Bloqueo retirado':'Sin bloqueo activo',v.blocked?'r':'b')
+ network+=v.blocked?'<div class="r5-countdown r">'+v.remaining+' s</div>':line('DROP observados',v.fresh&&v.data.flows_ok?v.flows.length:'—')
+ network+=line('Paquetes en DROP',v.fresh&&v.data.flows_ok?fmt(v.flows.reduce((sum,row)=>sum+row.packets,0)):'—')
+ network+='<p>'+(v.blocked?'Entrada y salida verificadas · prioridad 32000.':'Consulta el teléfono para comprobar la navegación.')+'</p>'
+ $('r5-stages').innerHTML=card('1 · Sensor','Suricata',idsBody)+card('2 · Decisión','R5',decisionBody)+card('3 · Aplicación','SW5',network)
+ const events=[...v.alerts.map(row=>({at:row.at,source:'Suricata',kind:'Alerta · SID '+row.sid,ip:row.src,detail:row.signature+' · severidad '+(row.severity||'—')})),...v.decisions.map(row=>({at:row.at,source:'R5',kind:row.action,ip:row.ip,detail:row.reason}))].sort((a,b)=>b.at-a.at).slice(0,16)
+ $('r5-events').innerHTML=events.length?'<table><thead><tr><th>Hora · Lima</th><th>Fuente</th><th>Evento</th><th>IP</th><th>Detalle</th></tr></thead><tbody>'+events.map(row=>'<tr><td>'+tm(row.at)+'</td><td>'+row.source+'</td><td>'+escapeR5(row.kind)+'</td><td>'+escapeR5(row.ip)+'</td><td>'+escapeR5(row.detail)+'</td></tr>').join('')+'</tbody></table>':'<p>Esperando eventos reales de la selección. Abrir este panel no genera tráfico de prueba.</p>'
+}
 function journal(){
  const list=live[requirement]||[]
  return list.map(([t,i,a,c,d,e,n])=>r5()?{t,node:'app',title:'R5 · '+['LOG','WATCH','BLOCK'][a]+' · política '+i,desc:e?'Error de instalación':d?'Instalación registrada · '+n+' reglas · '+c+' s':a===2?'Sin confirmación de instalación':'Sin bloqueo',color:e?'r':a===2?'o':'a'}:{t,node:c||'app',title:'R3 · '+incidentNames[i],desc:(c?label(c)+' · ':'')+verdicts[a]+(e?' · SW'+e:'')+(n?' · ≈ '+n+' s':''),color:a===2?'r':a===1?'o':'a'})
@@ -415,7 +462,7 @@ function paint(){
  $('signal').firstChild.setAttribute('d',r5()?'M244 30H80L153 4H430L438 44':'M244 30H80L160 78V175L245 222')
  $('signal').style.display=simulation&&!replaying&&(sim.request||sim.action)?'':'none'
  $('signal').firstChild.style.animationPlayState=sim?.request&&sim.playing?'running':'paused'
- const action=replaying?recordedCases[replayCase].steps[replayStep].action:simulation?sim.action:r4()?live.defense?.[0]?.[2]:null
+ const action=replaying?recordedCases[replayCase].steps[replayStep].action:simulation?sim.action:r4()?live.defense?.[0]?.[2]:r5()&&r5View().blocked?'drop':null
  for(let k in nodes){
  $('vm'+k).classList.toggle('picked',k===selected)
  const flag=action&&k===point()?(action==='drop'?'DROP':'METER'):!simulation&&live.seats?.[k[1]]&&k.startsWith('h')?'R1 ✓':''
@@ -593,6 +640,7 @@ function plot(){
  $('caption').innerHTML='<small>Escala 0 – '+rate(max)+'</small><span class="mono">'+(active&&n?rate(data[n-1][1])+'  /  '+rate(data[n-1][2]):'Sin muestra')+'</span>'
 }
 function draw(){
+ drawR5()
  if(replaying){drawReplay();return}
  const k=selected,s=sim
  $('choose').value=k
@@ -637,8 +685,9 @@ function hasTelemetry(data){
   Array.isArray(pair)&&pair.length>=2&&pair.slice(0,2).every(value=>Number.isFinite(value)&&value>=0))
 }
 async function poll(epoch){
- const [n,l,status]=await Promise.all([get('/api/map'),get('/api/live'),get('/lab/status')])
+ const [n,l,status,perimeter]=await Promise.all([get('/api/map'),get('/api/live'),get('/lab/status'),r5()&&!replaying?get('/api/r5'):Promise.resolve({})])
  if(epoch!==gen)return
+ if(perimeter.at)r5Data=perimeter
  $('live').disabled=false
  if(!hasTelemetry(n)){
   if(!simulation)showMode(true)

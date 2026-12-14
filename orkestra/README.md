@@ -42,6 +42,12 @@ Para la primera prueba, entra sin sesión y comprueba el LMS; luego entra con un
 
 ## Qué se muestra
 
+En **R5 · Perímetro**, con el panel **En vivo**, aparece **Suricata → R5 → SW5**. Permite observar el celular (.70), el exterior de ensayo (.2) o todo el perímetro. Presenta alertas reales del EVE principal (firma, SID, severidad, par IP y hora), decisiones LOG/WATCH/BLOCK de R5 y DROP de prioridad 32000 observados en sw5, con paquetes y cuenta atrás del plazo informado por R5. Sólo marca un bloqueo confirmado cuando están vigentes el registro de R5 y ambos DROP de entrada/salida; si falta una fuente o caduca su lectura, muestra estado sin confirmar. Después de haber observado el bloqueo, muestra su retiro cuando R5 y sw5 vuelven a informar ausencia de bloqueo. La navegación se comprueba por separado desde el teléfono.
+
+El lector `r5_live.py` usa SSH por clave a app y Suricata, sin sudo, en paralelo y sólo mientras hay un espectador en esa pestaña. Lee como máximo los últimos 8 MiB del EVE, filtra el perímetro y conserva hasta cien alertas recientes durante quince minutos. Se necesita permiso de lectura del EVE para el usuario SSH del sensor. El endpoint `/api/r5` pertenece al panel local del expositor y no se añade a la sala pública. Sólo expone los campos necesarios, no payloads, cookies ni credenciales. El panel no genera tráfico de ensayo, no envía eventos a R5 y no instala ni retira reglas. En Simulador y Repetir evidencia esta vista real se oculta.
+
+Validación de esta vista: 38 pruebas de Orkestra, incluidas proyecciones de alertas, caducidad de datos, requisitos para confirmar DROP, escape de texto y acceso sólo por el host local. Se comprobaron lecturas reales de las tres fuentes y alertas SID 1000070 del ensayo del teléfono. Las pruebas de interfaz con Node son opcionales para ejecutar el programa, que usa sólo Python estándar en la laptop.
+
 | Opción | Qué comprobar |
 | --- | --- |
 | R3 · Exploración interna | Registro de bloqueo y recuperación. El tiempo corresponde a la alerta y la verificación de la regla. |

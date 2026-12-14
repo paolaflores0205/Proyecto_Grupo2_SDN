@@ -21,6 +21,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from sala_movil import Manager
+from r5_live import Monitor
 
 BASE_DIR = Path(__file__).resolve().parent
 LOCAL_LAB_HTML = BASE_DIR / "lab.html"
@@ -28,6 +29,7 @@ UPSTREAM = "http://127.0.0.1:8765"
 LISTEN_HOST = "127.0.0.1"
 LISTEN_PORT = 8766
 EXPO = Manager(UPSTREAM)
+R5_MONITOR = Monitor()
 
 JUMP_HOST = "ubuntu@10.20.12.231"
 SSH_BASE = [
@@ -766,6 +768,9 @@ class LabHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._valid_host():
             return self.send_error(403)
+
+        if self.path == "/api/r5":
+            return self._send_json(200, R5_MONITOR.read())
 
         if self.path == "/expo/status":
             return self._send_json(200, EXPO.status())
