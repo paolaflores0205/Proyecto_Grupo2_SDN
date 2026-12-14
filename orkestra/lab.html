@@ -197,6 +197,38 @@ body.presenting #workspace:has(#setup:not([hidden])){grid-template-columns:1fr}
  .foot{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.stream{animation:none}}
+
+#workspace:has(#r3-live:not([hidden])){grid-template-columns:clamp(280px,23vw,330px) minmax(0,1fr)}
+#r3-live{display:grid;align-content:start;gap:14px;padding:17px;min-width:0}
+#r3-live h2{margin:0}
+#r3-sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+#r3-sources div{padding:7px 4px;text-align:center;background:#0b1727;border-radius:8px;min-width:0}
+#r3-sources dt,#r3-case-state{font-size:12px}
+#r3-sources dd{font-size:12px;margin:2px 0 0;color:var(--a)}
+#r3-sources dd.o{color:var(--o)}
+#r3-live label{display:grid;gap:4px;color:var(--dim);font-size:13px}
+#r3-case{width:100%;max-width:100%;padding:8px}
+#r3-case-state{border-bottom:1px solid var(--border);padding-bottom:8px}
+#r3-case-detail{font-size:13px;overflow-wrap:anywhere}
+#r3-case-detail .line{font-size:13px;padding:5px 0;flex-wrap:wrap}
+#r3-case-detail .line:first-child{border-top:0;padding-top:0}
+#r3-case-detail p{margin-top:7px}
+#r3-sensor summary{font-size:13px;color:#cbd9ed;cursor:pointer}
+#r3-sensor ul{padding-left:17px;margin:7px 0 0;max-height:100px;overflow:auto;font-size:12px}
+#r3-sensor li+li{margin-top:5px}
+body.presenting #workspace:has(#r3-live:not([hidden])){grid-template-columns:1fr}
+.presenting #r3-live{order:2;grid-template-columns:1fr 1fr;gap:8px;padding:11px 14px}
+.presenting #r3-live :is(h2,#r3-case-detail,#r3-sensor){display:none}
+.presenting #r3-sources{grid-column:1}
+.presenting #r3-case-state{grid-column:2;border-bottom:0;padding:0;align-self:center;text-align:right}
+@media(max-width:960px){
+ #workspace:has(#r3-live:not([hidden])){grid-template-columns:minmax(0,1fr)}
+ #r3-live{order:2}
+}
+@media(max-width:500px){
+ .presenting #r3-live{grid-template-columns:1fr}
+ .presenting #r3-case-state{grid-column:1;text-align:left}
+}
 </style>
 <body>
 <main>
@@ -249,6 +281,23 @@ body.presenting #workspace:has(#setup:not([hidden])){grid-template-columns:1fr}
    <button class="secondary" id="skip" onclick="fast()">Ir al vencimiento</button>
   </div>
  </aside>
+<aside id="r3-live" class="card" aria-labelledby="r3-live-title" hidden>
+ <h2 id="r3-live-title">Seguridad interna</h2>
+ <dl id="r3-sources" aria-label="Fuentes de verificación">
+  <div><dt>Suricata</dt><dd id="r3-source-ids">Consultando</dd></div>
+  <div><dt>R3</dt><dd id="r3-source-ledger">Consultando</dd></div>
+  <div><dt>SW2 / SW3</dt><dd id="r3-source-switch">Consultando</dd></div>
+ </dl>
+ <label>Decisión registrada
+  <select id="r3-case" onchange="draw()"><option value="">Más reciente</option></select>
+ </label>
+ <div id="r3-case-state"></div>
+ <div id="r3-case-detail"></div>
+ <details id="r3-sensor">
+  <summary>Alertas de Suricata · 15 min</summary>
+  <ul id="r3-sensor-alerts"></ul>
+ </details>
+</aside>
 <section class="card map"><div class="row"><h2 id="map-heading">Topología del campus</h2>
  <div class="inline tools"><span id="badge"></span><button id="inspect-open" onclick="openInspector()">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg>Inspector
@@ -443,7 +492,7 @@ $('choose').innerHTML=Object.entries(nodes).map(([k,v])=>'<option value="'+k+'">
 $('devices').innerHTML=Object.entries(nodes).map(([k,[x,y,t,d,icon]])=>'<g id="vm'+k+'" class="node" transform="translate('+x+' '+y+')" role="button" tabindex="0" aria-label="'+t+'" onclick="choose(\''+k+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();choose(\''+k+'\')}"><rect class="halo" x="-60" width="120" y="-37" height="79" rx="17"/><use class="base" href="#device-'+icon+'" y="-10"/><text y="23">'+t+'</text><text y="37" class="meta">'+d+'</text><g id="flag'+k+'"></g></g>').join('')
 $('wires').innerHTML=edges.map(([a,b,k,peer,t,path],i)=>{let d='M'+(path||pos(a)+'L'+pos(b));return '<g id="edge'+i+'"><path class="click" d="'+d+'" onclick="inspectLink('+i+')"/><path d="'+d+'" class="wire" stroke="'+(t===2?'#886ac8':t?'#526887':'#436587')+'" stroke-width="2" stroke-dasharray="'+(t===2?'2 6':t?'7 6':'none')+'"/><path class="wire stream" d="'+d+'"/><text class="flowlabel" x="'+((nodes[a][0]+nodes[b][0])/2)+'" y="'+((nodes[a][1]+nodes[b][1])/2-10)+'"></text></g>'}).join('')
 let simulation=false,replaying=false,replayCase='r4',replayStep=0,selected='h2',link=-1
-let net={},live={},labStatus={},r5Data={},r5ObservedBlocks=new Set(),samples=[],log=[],gen=0,timer,sim,tracked=new Map(),lastSample=0,cacheKey=''
+let net={},live={},labStatus={},r3Data={},r5Data={},r5ObservedBlocks=new Set(),samples=[],log=[],gen=0,timer,sim,tracked=new Map(),lastSample=0,cacheKey=''
 const client=()=>$('client').value,dest=()=>$('dest').value,values=()=>net.ports?.values||{},total=v=>v?.[0]==null?null:(v[0]+v[1])*8e-6
 function openInspector(){
  if(!$('inspector').open){
@@ -760,6 +809,125 @@ function liveModule(k){
 }
 function dateTime(t){return new Date(t*1000).toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',timeZone:'America/Lima'})+' '+tm(t)}
 const escapeR5=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const r3Labels={
+ escaneo_puertos:'Escaneo de puertos', barrido_hosts:'Barrido de hosts',
+ ataque_coordinado:'Ataque coordinado', suplantacion_ip_mac:'Suplantación IP/MAC',
+ sondeo_tcp_null:'TCP NULL', sondeo_tcp_fin:'TCP FIN', sondeo_tcp_xmas:'TCP Xmas',
+ solicitud_http_delimitacion_ambigua:'HTTP ambiguo'
+}
+const r3Reasons={
+ identidad_no_verificada:'No se pudo verificar el origen',
+ origen_de_confianza:'Origen protegido por la política',
+ firma_en_observacion:'Firma en observación',
+ correlacion_en_observacion:'Correlación en observación',
+ mitigacion_activa:'Ya existía una medida para ese acceso',
+ regla_confirmada:'R3 verificó la instalación de la regla',
+ instalacion_sin_confirmar:'R3 no pudo verificar la instalación',
+ controlador_no_verificado:'No se pudo verificar la ubicación en el controlador',
+ modo_monitor:'Modo observación',
+ protocolo_no_verificado:'Protocolo sin verificar'
+}
+const r3Signatures={1103010:'TCP NULL',1103011:'TCP FIN',1103012:'TCP Xmas',1103013:'HTTP ambiguo'}
+const liveR3=()=>!simulation&&!replaying&&requirement==='r3'
+function r3View(){
+ const now=Date.now()/1000
+ const age=now-(r3Data.at||0)
+ const fresh=age>=-5&&age<25
+ const app=fresh?r3Data.app||{}:{}
+ const sensor=fresh?r3Data.sensor||{}:{}
+ const decisions=app.decisions||[]
+ const active=decisions.filter(row=>row.flow==='active'&&row.ends>now)
+ const selected=$('r3-case').value
+ const row=decisions.find(row=>row.id===selected)||active[0]||decisions[0]
+ return {now,fresh,app,sensor,decisions,active,row}
+}
+function r3DecisionState(row,now){
+ if(!row)return 'Sin decisiones disponibles'
+ if(row.flow==='active'&&row.ends>now)return 'Bloqueo activo · '+Math.ceil(row.ends-now)+' s'
+ if(row.flow==='removed')return 'Regla retirada'
+ if(row.action==='sin_bloqueo')return 'Sin bloqueo'
+ if(row.action==='error_mitigacion')return 'Instalación sin confirmar'
+ return row.expires<=now?'Bloqueo histórico · plazo vencido':'Vigencia sin confirmar'
+}
+function r3Node(row){
+ const ports={sw2:{3:'h1',4:'h2',5:'h3'},sw3:{3:'h4',4:'h5'}}
+ return row?ports[row.switch]?.[row.port]:null
+}
+function r3Network(row){
+ return row?.switch?label(row.switch)+(row.port?' · puerto '+row.port:''):'Ubicación sin verificar'
+}
+function r3Title(row){return r3Labels[row.kind]||row.kind}
+function drawR3(){
+ const panel=$('r3-live')
+ panel.hidden=!liveR3()
+ if(panel.hidden)return
+ const {fresh,app,sensor,decisions,active,row,now}=r3View()
+ const count=app.switches?.length||0
+ const show=(id,value,ok)=>{
+  $(id).textContent=value
+  $(id).classList.toggle('o',!ok)
+ }
+ const sensorReady=sensor.log_ok&&sensor.sensor_up&&sensor.collector_up
+ const sourceText=!fresh?'Consultando':!sensor.log_ok?'Sin lectura':!sensor.sensor_up?'Sensor inactivo':!sensor.collector_up?'Colector inactivo':'Disponible'
+ show('r3-source-ids',sourceText,sensorReady)
+ show('r3-source-ledger',!fresh?'Consultando':!app.ledger_ok?'Sin lectura':app.receiver_up?'Disponible':'Receptor inactivo',app.ledger_ok&&app.receiver_up)
+ show('r3-source-switch',fresh?count+'/2 consultados':'Consultando',count===2)
+ const control=$('r3-case')
+ if(!fresh||!app.ledger_ok){
+  control.disabled=true
+ }else{
+  const key=JSON.stringify(decisions.map(row=>[row.id,row.at,row.kind,row.src]))
+  if(control.dataset.rows!==key){
+   const last=control.value
+   control.replaceChildren(new Option('Automática · activa o más reciente',''),
+    ...decisions.map(row=>new Option(dateTime(row.at)+' · '+r3Title(row)+' · '+(r3Node(row)?label(r3Node(row)):row.src||'Origen sin verificar'),row.id)))
+   control.value=decisions.some(row=>row.id===last)?last:''
+   control.dataset.rows=key
+  }
+  control.disabled=!decisions.length
+ }
+ const state=$('r3-case-state')
+ const recent=row&&now-row.at<=900
+ state.textContent=active.length?(active.length===1?'1 bloqueo activo':active.length+' bloqueos activos'):
+  !app.ledger_ok||count<2?'Estado de bloqueos sin confirmar':'Sin bloqueos R3 activos confirmados'
+ const detail=$('r3-case-detail')
+ if(!row){
+  detail.textContent=fresh&&app.ledger_ok?'El registro disponible está vacío.':'Esperando la bitácora de R3…'
+ }else{
+  const observed=[row.src,row.dst].filter(Boolean).map(escapeR5).join(' → ')
+  const reason=r3Reasons[row.reason]||'Consultar bitácora de R3'
+  const decision=r3DecisionState(row,now)
+  const latency=Number.isFinite(row.verified)&&Number.isFinite(row.first)&&row.verified>=row.first?
+    line('Primera señal a verificación',fmt((row.verified-row.first)*1000)+' ms'):''
+  detail.innerHTML='<b>'+escapeR5(r3Title(row))+'</b>'+line(recent?'Decisión reciente':'Decisión histórica',decision)+
+    line('Origen → destino observado',observed||'Sin dato')+
+    (row.mac?line('MAC observada',escapeR5(row.mac)):'')+line('Acceso',r3Network(row))+latency+
+    '<p>'+escapeR5(reason)+'</p>'
+ }
+ const alerts=$('r3-sensor-alerts')
+ const signals=sensor.alerts||[]
+ alerts.replaceChildren(...(signals.length?signals.slice(0,4).map(alert=>{
+  const item=document.createElement('li')
+  item.textContent=tm(alert.at)+' · '+r3Signatures[alert.sid]+' · '+alert.src+' → '+alert.dst
+  return item
+ }):[Object.assign(document.createElement('li'),{textContent:sensor.log_ok?'Sin alertas de firma en la ventana leída.':'Sin lectura del sensor.'})]))
+}
+function r3Timeline(){
+ const {row,now}=r3View()
+ if(!row)return []
+ const node=r3Node(row)||'app'
+ const entries=[
+  {t:row.first,node:'ids',title:'Primera señal del incidente',desc:escapeR5([row.src,row.dst].filter(Boolean).join(' → ')),color:'b'},
+  {t:row.alert,node:'ids',title:'Alerta registrada por R3',desc:escapeR5(r3Title(row)),color:'b'},
+  {t:row.at,node:'app',title:'Decisión de R3',desc:escapeR5(r3Reasons[row.reason]||r3DecisionState(row,now)),color:'a'},
+  {t:row.verified,node:row.switch||node,title:'Instalación verificada por R3',desc:r3Network(row),color:'r'}
+ ]
+ if(row.expires&&row.expires<=now)entries.push({
+  t:row.expires,node:row.switch||node,title:'Vencimiento previsto',
+  desc:row.flow==='removed'?'El switch consultado ya no muestra la regla.':'Retirada sin confirmar.',color:'a'
+ })
+ return entries.filter(entry=>Number.isFinite(entry.t)).sort((a,b)=>b.t-a.t)
+}
 function r5View(){
  const now=Date.now()/1000,age=now-(r5Data.at||0),fresh=age>=-5&&age<20,source=$('r5-source').value,data=r5Data.r5||{}
  const selected=row=>source==='all'||[row.ip,row.src,row.dst].includes(source)
@@ -836,13 +1004,16 @@ function paint(){
  $('signal').firstChild.setAttribute('d',r5()?'M244 30H80L153 4H430L438 44':'M244 30H80L160 78V175L245 222')
  $('signal').style.display=(path?.blocked||simulation&&!replaying&&(sim.request||sim.action))?'':'none'
  $('signal').firstChild.style.animationPlayState=(path?.blocked||sim?.request&&sim.playing)?'running':'paused'
+ const view=liveR3()?r3View():null
+ const liveDecision=view?.row
+ const liveBlocked=liveDecision&&liveDecision.flow==='active'&&liveDecision.ends>view.now?liveDecision.switch:null
  const action=replaying?recordedCases[replayCase].steps[replayStep].action:simulation?sim.action:r4()?live.defense?.[0]?.[2]:r5()&&r5View().blocked?'drop':null
  for(let k in nodes){
  const vm=$('vm'+k)
  vm.classList.toggle('picked',k===selected&&(!internalDemo()||$('inspector').open))
- vm.classList.toggle('source',internalDemo()&&sim.scope.sources.includes(k))
+ vm.classList.toggle('source',internalDemo()?sim.scope.sources.includes(k):r3Node(liveDecision)===k)
  vm.classList.toggle('target',internalDemo()&&sim.scope.targets.includes(k))
- const flag=action&&k===point()?(action==='drop'?'DROP':'METER'):!simulation&&live.seats?.[k[1]]&&k.startsWith('h')?'R1 ✓':''
+ const flag=liveBlocked===k?'DROP':action&&k===point()?(action==='drop'?'DROP':'METER'):!simulation&&live.seats?.[k[1]]&&k.startsWith('h')?'R1 ✓':''
  $('flag'+k).innerHTML=flag?'<rect x="13" y="-35" width="56" height="20" rx="7" fill="'+(flag==='DROP'?'#9c303e':flag==='METER'?'#91601b':'#146155')+'"/><text x="41" y="-20" style="stroke:none;font-size:12px">'+flag+'</text>':''
  }
  edges.forEach(([a,b,k,peer,type],i)=>{
@@ -1109,6 +1280,7 @@ function draw(){
  $('map-heading').textContent=presenting()&&internalDemo()?r3Scenario().name:'Topología del campus'
  drawPulse()
  drawR5()
+ drawR3()
  if(replaying){drawReplay();return}
  const k=selected,s=sim
  $('choose').value=k
@@ -1139,7 +1311,7 @@ function draw(){
  $('badge').textContent=net.ports?'● Puertos · '+tm(net.ports.at):'Sin lectura de puertos'
  }
  $('clock').textContent=simulation?'Tiempo simulado':'Lima · 15 min'
- const shown=simulation||r4()?log:journal()
+ const shown=liveR3()?r3Timeline():simulation||r4()?log:journal()
  if(!simulation&&!r4())$('clock').textContent='Historial · Lima'
  const key=JSON.stringify(shown)
  const observation=internalDemo()&&!r3Scenario().action
@@ -1151,6 +1323,12 @@ function draw(){
  $('latest-title').textContent=observation?'Solo registro':latest?.title||''
  $('latest-text').textContent=observation?'Suricata informa del evento y R3 conserva la alerta.':latest?.desc||
   (incomplete?'Faltan participantes.':simulation?'Selecciona un equipo del mapa para inspeccionarlo.':'Sin eventos en las lecturas disponibles.')
+ if(liveR3()){
+  const {row,now}=r3View()
+  $('latest-label').textContent=row?(now-row.at<=900?'Registro reciente':'Registro histórico'):'Estado'
+  $('latest-title').textContent=row?dateTime(row.at)+' · '+r3Title(row):''
+  $('latest-text').textContent=row?r3DecisionState(row,now)+(row.switch?' · '+r3Network(row):''):'Sin decisiones disponibles'
+ }
  if(key!==cacheKey){
  cacheKey=key
  $('feed').innerHTML=shown.map(e=>'<div class="event"><time>'+(simulation?'+'+e.t+' s':r4()?tm(e.t):dateTime(e.t))+'</time><i class="'+e.color+'"></i><div>'+jump(e.node,e.title+' ↗')+'<p>'+e.desc+'</p></div></div>').join('')||tip(simulation?'Inicia la prueba. Cada evento te llevará al equipo que lo registra.':'Sin eventos recientes en las fuentes disponibles. Abre el portal desde un cliente para seguir su actividad.')
@@ -1175,8 +1353,13 @@ function hasTelemetry(data){
   Array.isArray(pair)&&pair.length>=2&&pair.slice(0,2).every(value=>Number.isFinite(value)&&value>=0))
 }
 async function poll(epoch){
- const [n,l,status,perimeter,phones]=await Promise.all([get('/api/map'),get('/api/live'),get('/lab/status'),r5()&&!replaying?get('/api/r5'):Promise.resolve({}),get('/api/mobile-traffic')])
+ const [n,l,status,perimeter,phones,interior]=await Promise.all([
+  get('/api/map'),get('/api/live'),get('/lab/status'),
+  r5()&&!replaying?get('/api/r5'):{},get('/api/mobile-traffic'),
+  requirement==='r3'&&!replaying?get('/api/r3'):{}
+ ])
  if(epoch!==gen)return
+ if(interior.at)r3Data=interior
  if(perimeter.at)r5Data=perimeter
  $('live').disabled=false
  if(!hasTelemetry(n)){

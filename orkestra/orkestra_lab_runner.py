@@ -23,6 +23,7 @@ import math
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from sala_movil import Manager, VERSION
+from r3_live import Monitor as R3Monitor
 from r5_live import Monitor
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -31,6 +32,7 @@ UPSTREAM = "http://127.0.0.1:8765"
 LISTEN_HOST = "127.0.0.1"
 LISTEN_PORT = 8766
 EXPO = Manager(UPSTREAM)
+R3_MONITOR = R3Monitor()
 R5_MONITOR = Monitor()
 
 
@@ -792,6 +794,9 @@ class LabHandler(BaseHTTPRequestHandler):
 
         if self.path == "/api/mobile-traffic":
             return self._send_json(200, mobile_traffic())
+
+        if self.path == "/api/r3":
+            return self._send_json(200, R3_MONITOR.read())
 
         if self.path == "/api/r5":
             return self._send_json(200, R5_MONITOR.read())
