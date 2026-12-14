@@ -1,0 +1,17 @@
+# Cada persona copia SOLO el bloque de su cuenta a ~/.ssh/config.
+# Mantener sus bloques existentes. Ajustar IdentityFile a su propia clave privada.
+Host sdn-h3-luis
+    HostName 192.168.0.23
+    User sdn-luis
+    ProxyJump ubuntu@10.20.12.231
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+
+Host sdn-h3-companero
+    HostName 192.168.0.23
+    User sdn-companero
+    ProxyJump ubuntu@10.20.12.231
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
