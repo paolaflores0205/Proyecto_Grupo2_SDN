@@ -150,7 +150,7 @@
    data.preview?'Abre dos celulares de prueba para ensayar «En equipo».':data.url
   by('count').textContent=data.online+' en sala  ·  '+data.queued+' en cola  ·  '+(data.played===1?'1 reto completado':data.played+' retos completados')+'  ·  '+
    (data.switches?data.switches+'/5 switches con datos del VNRT':'Sin lectura reciente del VNRT')+
-   ' · Navegador: '+(data.browser?.available??0)+'/3 equipos libres'
+   ' · Navegador: tres equipos compartidos entre las laptops'
  }
  async function refresh(mode){
   if(busy)return

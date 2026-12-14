@@ -27,6 +27,7 @@ DEFAULT_HOTSPOT = "192.168.137.1"
 CASES = ("r3", "r3group", "r4meter", "r4", "r5")
 CODE_TTL, PAIR_TTL, ROUND_TTL = 120, 25, 12
 IDLE_TTL, SESSION_TTL = 180, 900
+VERSION = "orkestra-sala-5"
 
 
 def load_cases():
@@ -443,7 +444,7 @@ class Manager:
 
     def _status(self):
         status = self.server.room.presenter() if self.server else {"mode": "off"}
-        return {**status, "qr": self.qr is not None, "version": "orkestra-sala-4",
+        return {**status, "qr": self.qr is not None, "version": VERSION,
                 "browser": self.browsers.status()}
 
     def status(self):

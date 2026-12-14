@@ -22,7 +22,7 @@ import tempfile
 import math
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from sala_movil import Manager
+from sala_movil import Manager, VERSION
 from r5_live import Monitor
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -945,7 +945,7 @@ def launch(open_browser=False, port=None):
             url = f"http://{LISTEN_HOST}:{port}/"
             try:
                 with local_http.open(url + "expo/status", timeout=1) as response:
-                    if json.loads(response.read(4096)).get("version") == "orkestra-sala-4":
+                    if json.loads(response.read(4096)).get("version") == VERSION:
                         webbrowser.open(url)
                         return
             except (OSError, ValueError, AttributeError):

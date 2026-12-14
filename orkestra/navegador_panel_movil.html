@@ -59,7 +59,7 @@
   el('controls').hidden=!assigned||closing
   el('seat').textContent=closing?'Cerrando la sesión antes de liberar el equipo…':assigned?
    s.host+' reservado para ti · '+Math.floor(s.left/60)+':'+String(s.left%60).padStart(2,'0'):
-   s.available+' de 3 equipos disponibles. Tu tráfico saldrá desde el equipo que recibas.'
+   'Solicita uno de los tres equipos compartidos del laboratorio. Se comprobará cuál está libre.'
   if(!assigned||closing)clear()
   for(const button of document.querySelectorAll('#mobile-browser button'))
    button.disabled=busy||s.phase==='busy'||closing||(!assigned&&!s.available)
@@ -70,7 +70,7 @@
   if(current)renderMobileBrowser(current)
   el('status').textContent='Conectando con tu equipo del laboratorio…'
   let success=false
-  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),45000)
+  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),action==='claim'?125000:45000)
   try{
    const response=await fetch('/movil/navegador/'+action,{method:'POST',
     headers:{'Content-Type':'application/json','X-Sala':token},body:JSON.stringify(body),signal:abort.signal})

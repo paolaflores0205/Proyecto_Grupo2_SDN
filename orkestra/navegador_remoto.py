@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import inspect
 import json
 import secrets
 import shlex
@@ -9,6 +10,7 @@ import subprocess
 from urllib.parse import urljoin, urlsplit
 from html.parser import HTMLParser
 from pathlib import Path
+from reservas_host import HostReservation, HostBusy, LeaseLost
 
 HOSTS = {"h1": "192.168.0.21", "h2": "192.168.0.22", "h3": "192.168.0.23"}
 TARGETS = {"portal": "https://192.168.10.10/", "lms": "https://192.168.10.101/",
@@ -131,11 +133,13 @@ def static_page(body, css="", target="portal", bridge_key=None):
 # Executed by python3 on the selected host. All input arrives through stdin.
 # HTTPS is bound to the host's data IP; redirects stay within the fixed service.
 WORKER = r'''
-import functools, http.client, http.cookiejar, json, os, re, ssl, stat, sys, time
+import functools, http.client, http.cookiejar, json, math, os, re, ssl, stat, sys, time
 import urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from html.parser import HTMLParser
 import fcntl
+
+__HOST_RESERVATION__
 
 os.umask(0o077)
 r = json.load(sys.stdin)
@@ -151,6 +155,7 @@ lock = open(directory / "lock", "a")
 fcntl.flock(lock, fcntl.LOCK_EX)
 cookie_path = directory / "cookies.txt"
 owner_path = directory / "owner"
+reservation = HostReservation(directory)
 
 class BoundHTTPS(urllib.request.HTTPSHandler):
     def https_open(self, req):
@@ -212,11 +217,22 @@ def logout():
     if code != 200 or not Fields(body).login: raise ValueError("logout unconfirmed")
 
 operation = r["op"]
-if operation not in ("prepare", "fetch", "login", "logout", "release"): raise ValueError("operation")
+if operation not in ("prepare", "fetch", "login", "logout", "release", "touch", "desktop_claim"): raise ValueError("operation")
 if not re.fullmatch("[0-9a-f]{32}", r["lease"]): raise ValueError("lease")
-if operation == "prepare":
-    owner_path.write_text(r["lease"])
-    os.chmod(owner_path, 0o600)
+if operation == "release":
+    if not reservation.owned_by(r["lease"]):
+        # A delayed cleanup from another laptop must not log out a new owner.
+        print(json.dumps({"clean":True, "stale":True})); sys.exit()
+    if reservation.read()["kind"] == "desktop":
+        reservation.release(r["lease"])
+        print(json.dumps({"clean":True})); sys.exit()
+if operation in ("prepare", "desktop_claim"):
+    claimed = reservation.claim(r["lease"], "desktop" if operation == "desktop_claim" else "mobile")
+    if claimed == "busy":
+        print(json.dumps({"error":"host_busy"})); sys.exit()
+    if claimed == "ready" or (operation == "desktop_claim" and not cookie_path.exists()):
+        reservation.ready(r["lease"])
+        print(json.dumps({"clean":True})); sys.exit()
     # Recover our own cookie after a previous runner stopped unexpectedly.
     for old in (cookie_path, Path("/tmp/ork_cj_" + r["host"] + ".txt")):
         if old.exists():
@@ -226,10 +242,12 @@ if operation == "prepare":
     if code != 200 or not Fields(body).login: raise ValueError("portal unavailable")
     baseline()
     save()
+    reservation.ready(r["lease"])
     print(json.dumps({"clean":True})); sys.exit()
-if operation == "release" and not owner_path.exists() and not cookie_path.exists():
-    print(json.dumps({"clean":True})); sys.exit()
-if not owner_path.exists() or owner_path.read_text() != r["lease"]: raise ValueError("owner")
+if operation != "release" and not reservation.renew(r["lease"]):
+    print(json.dumps({"error":"lease_lost"})); sys.exit()
+if operation == "touch":
+    print(json.dumps({"touched":True})); sys.exit()
 if operation == "release":
     legacy = Path("/tmp/ork_cj_" + r["host"] + ".txt")
     if legacy.exists():
@@ -240,7 +258,7 @@ if operation in ("logout", "release"):
     logout()
     baseline()
     if operation == "release":
-        cookie_path.unlink(missing_ok=True); owner_path.unlink(missing_ok=True)
+        cookie_path.unlink(missing_ok=True); reservation.release(r["lease"])
         print(json.dumps({"clean":True})); sys.exit()
     save()
 if operation == "login":
@@ -266,7 +284,7 @@ if target == "portal":
     except Exception: pass
 print(json.dumps({"http_code":code, "body":body, "css":css, "target":target,
                   "latency_ms":round((time.monotonic()-started)*1000)}))
-'''.replace("__TARGETS__", repr(TARGETS))
+'''.replace("__TARGETS__", repr(TARGETS)).replace("__HOST_RESERVATION__", inspect.getsource(HostReservation))
 
 
 class SSHBrowser:
@@ -282,7 +300,15 @@ class SSHBrowser:
         if result.returncode:
             raise OSError("No se pudo completar la conexión al laboratorio.")
         data = json.loads(result.stdout)
-        if operation in ("prepare", "release"):
+        if data.get("error") == "host_busy":
+            raise HostBusy("Este equipo está reservado en otra laptop.")
+        if data.get("error") == "lease_lost":
+            raise LeaseLost("La reserva venció o ya no pertenece a este turno.")
+        if operation == "touch":
+            if data.get("touched") is not True:
+                raise OSError("No se confirmó la actividad del turno.")
+            return data
+        if operation in ("prepare", "release", "desktop_claim"):
             if data.get("clean") is not True:
                 raise OSError("No se confirmó el cierre de sesión.")
             return data

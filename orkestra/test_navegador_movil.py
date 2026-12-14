@@ -268,6 +268,15 @@ class TransportTests(unittest.TestCase):
 
             self.assertTrue(execute("prepare")["clean"])
             execute("login", username="demo", password="demo-password")
+            cookie_before = (root / "orkestra-mobile-123" / "cookies.txt").read_bytes()
+            count = len(calls)
+            self.assertEqual(execute("prepare", lease="b"*32), {"error":"host_busy"})
+            self.assertEqual(execute("release", lease="b"*32), {"clean":True,"stale":True})
+            self.assertTrue(execute("touch")["touched"])
+            self.assertTrue(execute("prepare")["clean"])
+            self.assertEqual(len(calls), count)
+            self.assertEqual((root / "orkestra-mobile-123" / "cookies.txt").read_bytes(), cookie_before)
+            self.assertEqual(active_sessions, {"demo-session"})
             handler = namespace["BoundHTTPS"]()
             with patch.object(handler, "do_open") as open_connection:
                 handler.https_open(urllib.request.Request("https://192.168.10.10/"))
