@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orkestra Net · Red en vivo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08121f;color:#f3f7ff;font:15px/1.4 'Segoe UI',sans-serif;--line:#243750;--muted:#a7bbcf;--mint:#5bf1cc;--sun:#ffcb77;--blue:#80bcff}
+main{margin:auto;max-width:1620px;padding:16px 2.3vw}header,.row,nav,.chips{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:23px;letter-spacing:-1px}.logo span,b,.good{color:var(--mint)}.warn{color:var(--sun)}small,.label{font:600 12px/1.3 Consolas,monospace;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+button,a{font:600 14px 'Segoe UI',sans-serif;cursor:pointer;color:#e2edff;background:#17293e;border:1px solid #314860;border-radius:9px;padding:8px 13px;text-decoration:none}button:hover,a:hover,button:focus-visible{border-color:var(--mint)}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2vw,34px);letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}h3{font-size:16px}p,.sub{color:var(--muted);font-size:14px}.chip{font-size:13px;border-radius:8px;background:#142738;padding:6px 11px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26%,410px);gap:14px;margin-top:14px}
+.box{background:#101f31;border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.map{background:radial-gradient(#1c3046 1px,transparent 1px) 0 0 /17px 17px,#0c1b2d;display:flex;flex-direction:column}
+.map>.row{padding:14px 18px 0}#net{display:block;width:100%;flex:1;min-height:0;max-height:60vh}
+#net text{font:600 15px 'Segoe UI',sans-serif;fill:#e6f1ff;text-anchor:middle;pointer-events:none}
+#net text.desc{font-size:13px;fill:#adc3dc;font-weight:500}#net text.rate{fill:var(--mint);font:600 13px Consolas,monospace;paint-order:stroke;stroke:#0c1b2d;stroke-width:6}
+.node,.edge{cursor:pointer;outline:none}.node rect.bg{fill:#132a41;stroke:#355372;stroke-width:1.4}.node:hover rect.bg,.node:focus rect.bg,.node.sel rect.bg{stroke:var(--mint);stroke-width:2.5;fill:#143947}.node.missing rect.bg{stroke:var(--sun)}
+.edge:hover .line,.edge:focus .line,.edge.sel .line{stroke:#fff;stroke-width:3}.trav{stroke-dasharray:5 23;animation:travel 1.25s linear infinite;stroke-linecap:round;pointer-events:none}@keyframes travel{to{stroke-dashoffset:-56}}
+.foot{padding:10px 16px;display:flex;gap:6px 16px;flex-wrap:wrap;color:#c7d6e6;font-size:13px;background:#112338;border-top:1px solid var(--line)}.foot i{font-weight:800;letter-spacing:-1px;font-style:normal}aside{padding:16px;display:flex;flex-direction:column;gap:13px}hr{border:0;border-top:1px solid var(--line);margin:0}#detail{flex:1}#detail h2{margin:4px 0;font-size:21px}#detail p{margin:6px 0}.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.nums div{border-radius:10px;background:#0b1929;padding:7px 10px}.nums strong{display:block;font-size:18px;font-weight:600}.nums small{font-size:11px}
+#plot{width:100%;height:54px;display:block;margin:10px 0 3px}.mono{font:14px Consolas,monospace;color:#c8dcf0}.list{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.list section{padding:14px 18px}.event{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:8px 0;font-size:14px}.event time{font:13px Consolas;color:var(--muted)}.event span:last-child{margin-left:auto;text-align:right}.list h2{margin-bottom:9px}.tip{font-size:13px;line-height:1.5;color:var(--muted)}dialog{background:#102337;color:white;max-width:min(580px,95vw);border:1px solid #466482;border-radius:18px;padding:25px}dialog::backdrop{background:#030a17ce}dialog p{margin:14px 0;font-size:16px}#defense{padding-top:4px}#defense div{margin-top:5px}.meter{height:5px;background:#304156;border-radius:4px;overflow:hidden}.meter i{display:block;background:var(--sun);height:100%}#titleRow{margin-top:14px}
+@media(max-width:1000px){.layout,.list{grid-template-columns:1fr}#net{max-height:none}aside{display:grid;grid-template-columns:1fr 1fr;gap:20px}aside hr{display:none}}@media(max-width:640px){aside{display:flex}.scroll{overflow-x:auto}#net{width:730px}header nav{gap:5px}button,a{font-size:13px;padding:7px}.event{flex-wrap:wrap;gap:6px}.chips{gap:4px}}@media(prefers-reduced-motion:reduce){.trav{animation:none}}
+</style>
+<main>
+<header><div class="logo"><span>◈</span> Orkestra <span>Net</span> &nbsp; <small>PUCP / XpoSTEM</small></div>
+<nav><button onclick="el('help').showModal()">Cómo leer la red</button><a href="/retos" target="_blank" rel="noopener" id="quiz">Retos simulados ↗</a><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">⛶ Ampliar</button></nav></header>
+<div class="row" id="titleRow"><h1>La red del campus</h1><div class="chips" id="chips"></div></div>
+<div class="layout">
+<div class="box map"><div class="row"><small>Topología SDN · plano de datos</small><span id="source" class="sub"></span></div>
+<div class="scroll" style="display:flex;flex:1"><svg id="net" viewBox="0 0 900 476" aria-label="Red del campus. Selecciona un equipo o un enlace para inspeccionarlo">
+<defs>
+<symbol id="pc" viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="19" rx="3"/><path d="M16 23v5M9 28h14"/></symbol>
+<symbol id="sw" viewBox="0 0 32 32"><rect x="1" y="6" width="30" height="20" rx="4"/><path d="M6 13h18l-4-4m6 10H8l4 4"/></symbol>
+<symbol id="srv" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="11" rx="3"/><rect x="3" y="18" width="26" height="11" rx="3"/><path d="M8 9h2m-2 15h2m7-15h6m-6 15h6"/></symbol>
+<symbol id="gate" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6" ry="14"/><path d="M2 16h28"/></symbol>
+<symbol id="ids" viewBox="0 0 32 32"><path d="M16 2l12 5v9q-1 9-12 14Q5 25 4 16V7Z M10 16h3l2-6 3 11 2-5h3"/></symbol>
+</defs><g id="edges"></g><g id="nodes"></g></svg></div>
+<div class="foot" id="highlight"></div>
+<div class="foot"><span><i class="good">━━</i> Tráfico medido</span><span><i style="color:#80bcff">━━</i> Principal</span><span>┄┄ Respaldo</span><span style="color:#ceb3ff">···· Copia al IDS</span><span class="warn">○ Sin lectura</span></div></div>
+<aside class="box"><div id="detail"></div><hr><div><div class="row"><small>R4 · Protección</small><span id="riskTime" class="tip"></span></div><div id="defense"></div></div></aside>
+</div>
+<div class="list">
+<section class="box"><h2>R1 y R2 · Identidad y permisos</h2><div id="seats"></div><div id="auth"></div></section>
+<section class="box"><h2>Tráfico hacia los servicios</h2><div id="flows"></div></section>
+</div>
+<p class="tip">El mapa muestra enlaces configurados. El movimiento representa variaciones en contadores de puertos, incluido tráfico de control. Los caudales suman ambos sentidos en un extremo. Selecciona una línea o un equipo para ver su detalle.</p>
+</main>
+<dialog id="help"><div class="row"><h2>Una prueba, dos pantallas</h2><button onclick="el('help').close()">Cerrar ×</button></div>
+<p>1. Deja el mapa abierto en el proyector. En otra ventana usa el portal real desde H1, H2 o H3. Selecciona el equipo en el mapa para ver cómo entra el tráfico a SW2.</p>
+<p>2. Inicia sesión y abre un servicio. El portal está en SW5. El aula virtual y los demás servicios están en SW3. Compara los permisos del rol con los paquetes que llegaron a las reglas de salida.</p>
+<p>3. Cierra sesión. Comprueba el evento y la desaparición de los permisos. Durante una prueba de R4 mira el riesgo por servidor y las medidas que reporta el detector.</p>
+<p>La actividad de un puerto puede incluir varios usuarios. Las reglas compartidas se identifican como tráfico del campus. Los retos son simulaciones locales y no producen tráfico de prueba.</p>
+<p>Las IP y MAC del inventario se muestran parcialmente ocultas. La auditoría completa se mantiene en DTI.</p></dialog>
+<script>
+const el=id=>document.getElementById(id),offline=location.protocol==='file:',time=t=>new Date(t*1000).toLocaleTimeString('es-PE',{hour12:false,timeZone:'America/Lima'}),fmt=n=>n==null?'—':n.toLocaleString('es-PE',{maximumFractionDigits:1}),rate=n=>n==null?'—':n>=125000?fmt(n/125000)+' Mb/s':n>=125?fmt(n/125)+' kb/s':fmt(n*8)+' b/s'
+if(offline)el('quiz').href='index.html'
+const nodes={
+ ctrl:[77,48,'Control','Floodlight','srv'],
+ h1:[80,143,'H1','Cliente','pc'],h2:[80,242,'H2','Cliente','pc'],h3:[80,341,'H3','Cliente','pc'],
+ sw2:[246,242,'SW2','Acceso','sw'],sw1:[450,160,'SW1','Principal','sw'],sw4:[450,332,'SW4','Respaldo','sw'],sw3:[654,242,'SW3','Servicios','sw'],sw5:[450,48,'SW5','Perímetro','sw'],
+ h4:[816,159,'H4','Notas / Adm.','srv'],h5:[816,325,'H5','Aula virtual','srv'],app:[221,48,'Portal','Identidad','srv'],gw:[679,48,'Gateway','Salida','gate'],ids:[450,438,'Suricata','Sensor IDS','ids']}
+// Source counters at one switch endpoint per link. Reverse if the switch is at the end.
+const links=[
+ ['h1','sw2','2.3',0,'',190,148],['h2','sw2','2.4',0,'',164,207],['h3','sw2','2.5',0,'',190,328],
+ ['sw2','sw1','2.1',0,'1.1',339,185],['sw1','sw3','1.2',0,'3.1',561,185],
+ ['sw1','sw5','1.3',0,'5.1',504,108],['sw5','app','5.4',0,'',337,35],['sw5','gw','5.3',0,'',563,35],
+ ['sw3','h4','3.3',0,'',705,159],['sw3','h5','3.4',0,'',705,335],
+ ['sw2','sw4','2.2',1,'4.1',342,317],['sw4','sw3','4.2',1,'3.2',564,317],
+ ['sw4','sw5','4.3',1,'5.2',549,255,'450 332 L450 270 540 270 540 94 450 94 450 48'],
+ ['sw2','ids','2.6',2,'',271,408,'246 242 L246 438 450 438'],['sw3','ids','3.5',2,'',633,408,'654 242 L654 438 450 438'],
+ ['sw5','ids','5.6',2,'',402,250,'450 48 L375 105 375 393 450 438']]
+let net={},live=null,selected='h1',history={},last=0,seen=false
+const ports=()=>net.ports?.values||{},isSwitch=s=>s.startsWith('sw'),label=n=>nodes[n][2],speaker=k=>links.find(l=>l[2]===k),title=l=>label(l[0])+' ↔ '+label(l[1]),port=k=>'SW'+k[0]+' · P'+k[2]
+function select(k){selected=k;render()}
+function bind(k){return 'role="button" tabindex="0" onclick="select(\''+k+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();select(\''+k+'\')}"'}
+el('edges').innerHTML=links.map(([a,b,k,type,peer,x,y,route])=>{
+ const path='M'+(route||nodes[a].slice(0,2).join(' ')+' L'+nodes[b].slice(0,2).join(' '))
+ return '<g id="e'+k+'" class="edge" '+bind(k)+' aria-label="'+title(speaker(k))+'"><path d="'+path+'" stroke="transparent" stroke-width="18" fill="none"/><path class="line" d="'+path+'" stroke="'+['#4d87bd','#8296b0','#b295ec'][type]+'" stroke-dasharray="'+['none','6 6','2 7'][type]+'" stroke-width="2" fill="none"/><path d="'+path+'" class="trav" stroke="#5bf1cc" stroke-width="3" fill="none"/><text x="'+x+'" y="'+y+'" class="rate"></text></g>'
+}).join('')
+el('nodes').innerHTML=Object.entries(nodes).map(([k,[x,y,t,d,ico]])=>'<g id="n'+k+'" class="node" '+bind(k)+' aria-label="'+t+' '+d+'" transform="translate('+x+' '+y+')"><rect class="bg" x="-64" y="-30" width="128" height="60" rx="13"/><use href="#'+ico+'" width="27" height="27" x="-54" y="-14" stroke="'+(ico==='sw'?'#80bcff':k==='ids'?'#ceb3ff':'#5bf1ca')+'" fill="none" stroke-width="2" stroke-linejoin="round"/><text x="15" y="-3">'+t+'</text><text class="desc" x="15" y="16">'+d+'</text></g>').join('')
+function chart(k){
+ const series=history[k]||[],max=Math.max(1,...series.filter(Number.isFinite))
+ return '<svg viewBox="0 0 300 66" id="plot" preserveAspectRatio="none"><path d="M0 1H300M0 32H300M0 65H300" stroke="#2c435d"/>'+series.map((v,i)=>v==null?'':'<rect x="'+((30-series.length+i)*10)+'" y="'+(64-v/max*62)+'" width="8" height="'+(1+v/max*62)+'" rx="2" fill="#5bf1cc"/>').join('')+'</svg><p class="tip">Últimas '+series.length+' muestras · pico '+rate(Math.max(0,...series.filter(Number.isFinite)))+'</p>'
+}
+const metric=(t,x)=>'<div><small>'+t+'</small><strong>'+x+'</strong></div>'
+const names={lms:'Aula virtual',notas:'Notas',administracion:'Administración'}
+function access(h){
+ if(!live?.seats)return 'Sin lectura de sesiones'
+ let r=live.seats[h[1]]
+ if(!r)return 'Sin sesión verificada'
+ return '<b>'+r+'</b> · '+(Object.keys(names).filter(k=>live.policy[r][k]).map(k=>names[k]).join(', ')||'sin servicios autorizados')
+}
+function inspect(){
+ if(selected==='ctrl')return '<small>Plano de control · SDN</small><h2>Floodlight</h2><p>El controlador programa los switches mediante OpenFlow. Los paquetes de los usuarios circulan por los enlaces del mapa.</p><p>Reglas observadas por switch</p>'+[1,2,3,4,5].map(i=>'<div class="event"><button onclick="select(\'sw'+i+'\')">SW'+i+'</button><span>'+fmt(net.flows?.counts[i])+' reglas</span></div>').join('')+'<p>Las conexiones de gestión están separadas del plano de datos.</p>'
+ let k=selected,info=net.inventory?.[k],l=speaker(k)||links.find(x=>x.includes(k)),summary=''
+ if(isSwitch(k)||k==='ids'){
+ let i=k[2],sw=isSwitch(k),edges=links.filter(x=>x.slice(0,2).includes(k))
+ summary='<small>'+ (sw?'OpenFlow 1.3 · DPID …0'+i:'Tráfico replicado')+'</small><h2>'+label(k)+' · '+nodes[k][3]+'</h2><p>'+(sw?fmt(net.flows?.counts[i])+' reglas instaladas':'Copias transmitidas por los switches. La recepción en el sensor se verifica por separado.')+'</p>'
+ for(let e of edges){
+ const key=sw&&e[4]?.startsWith(i)?e[4]:e[2],v=ports()[key]
+ summary+='<div class="event"><button onclick="select(\''+e[2]+'\')">'+(sw?'P'+key[2]+' ↔ '+label(e[0]===k?e[1]:e[0]):port(key)+' → IDS')+'</button><span>'+rate(v?.[0]!=null?v[0]+v[1]:null)+'</span></div>'
+ }
+ return summary
+ }
+ const [a,b,id,kind,peer]=l,v=ports()[id]||[]
+ summary='<small>'+port(id)+(peer?' ↔ '+port(peer):'')+'</small><h2>'+title(l)+'</h2>'
+ if(info)summary+='<p class="mono">IP ···.'+info[0]+' &nbsp; MAC ··:'+info[1]+'</p>'
+ if(/^h[123]$/.test(k))summary+='<p>'+access(k)+'</p>'
+ if(k==='h4'||k==='h5')summary+='<p>'+(k==='h4'?'Notas · TCP 443 / Administración · TCP 8443':'Aula virtual · HTTPS 443')+'</p>'
+ summary+='<div class="nums">'+metric('Entrada RX',rate(v[0]))+metric('Salida TX',rate(v[1]))+metric('Paquetes/s RX',fmt(v[2]))+metric('Paquetes/s TX',fmt(v[3]))+'</div>'+chart(id)
+ return summary+'<p class="tip">Desde '+port(id)+' · '+fmt(v[4])+' recibidos y '+fmt(v[5])+' enviados (acumulado).</p>'
+}
+const row=(t,who,what)=>'<div class="event"><time>'+time(t)+'</time><span>'+who+'</span><span>'+what+'</span></div>'
+function render(){
+ const p=ports(),switches=new Set(Object.keys(p).map(x=>x[0])),at=net.ports?.at
+ if(at&&at!==last){
+ if(at-last>13)history={}
+ for(const [,,k] of links){const v=p[k];(history[k]??=[]).push(v?.[0]!=null?v[0]+v[1]:null);history[k]=history[k].slice(-30)}
+ last=at
+ }
+ for(let [a,b,k,type,peer] of links){
+ let g=el('e'+k),v=p[k],total=v?.[0]==null?null:v[0]+v[1],moving=total>0,anim=g.querySelector('.trav')
+ g.classList.toggle('sel',selected===k)
+ anim.style.display=moving?'':'none'
+ if(moving){
+ const forward=(v[1]>=v[0])===isSwitch(a)
+ anim.style.animationDirection=forward?'normal':'reverse'
+ anim.style.animationDuration=total>125000?'.45s':total>1200?'1s':'2.6s'
+ anim.setAttribute('stroke-width',total>125000?5:3)
+ }
+ anim.style.opacity=total>=500?'1':'.29'
+ g.querySelector('.rate').textContent=total>=500?rate(total):''
+ g.querySelector('.line').style.opacity=v?'1':'.4'
+ }
+ for(const k in nodes){
+ const n=el('n'+k);n.classList.toggle('sel',selected===k)
+ n.classList.toggle('missing',isSwitch(k)&&!switches.has(k[2]))
+ }
+ el('chips').innerHTML='<span class="chip">'+(at?'<b>'+switches.size+'/5</b> switches con datos':'Esperando puertos')+'</span><span class="chip">'+(live?.auth?'<b>'+live.auth[0]+'</b> sesiones verificadas':'Sin lectura R1')+'</span><span class="chip">'+(net.flows?'<b>'+Object.values(net.flows.counts).reduce((a,b)=>a+b,0)+'</b> reglas · '+Object.keys(net.flows.counts).length+' switches':'Sin lectura de reglas')+'</span>'
+ el('source').innerHTML=at?'<b>● Puertos en vivo</b> · '+time(at):'<span class="warn">'+(offline?'Sin conexión · mapa estático':'Sin muestra de puertos')+'</span>'
+ const lastFlow=net.flows?.recent[0]
+ el('highlight').innerHTML=lastFlow&&net.now-lastFlow[0]<120?'<b>'+time(lastFlow[0])+' · '+(lastFlow[1]?label(lastFlow[1]):'Campus')+' → '+lastFlow[2]+'</b> TCP '+lastFlow[4]+' · +'+fmt(lastFlow[5])+' paquetes en la regla de salida':'Selecciona un equipo o una línea para consultar sus contadores. Las etiquetas aparecen desde 4 kb/s.'
+ el('detail').innerHTML=inspect()
+ el('riskTime').textContent=live?.risk?'Muestra '+time(live.at):''
+ el('defense').innerHTML=live?.risk?['h4','h5'].map(h=>{
+ let s=live.services?.[h];return !s?'':'<div class="row"><strong>'+label(h)+' · '+s[0]+'/100</strong><span class="sub">'+fmt(s[1])+' Mb/s · '+fmt(s[2])+' p/s</span></div><div class="meter"><i style="width:'+s[0]+'%"></i></div>'
+ }).join('')+'<div class="tip">Riesgo · recomendación máxima: '+['ninguna','limitar','bloquear'][live.risk[1]]+'</div>'+(live.defense.map(([c,s,m,r])=>'<div class="warn">'+label(c)+' → '+label(s)+' · '+(m==='meter'?'Limitación':'Bloqueo')+' · '+r+' s</div>').join('')||'<div class="sub">Sin medidas activas</div>'):'Sin muestra reciente de R4'
+ el('seats').innerHTML=['h1','h2','h3'].map(h=>'<div class="row sub"><strong>'+label(h)+'</strong><span>'+access(h)+'</span></div>').join('')+'<p class="tip" style="margin:8px 0">Eventos del portal · hora de Lima · últimos 10 min</p>'
+ el('auth').innerHTML=live?.events?.filter(e=>live.at-e[0]<600).slice(0,4).map(([t,h,m])=>row(t,'H'+h,['Ingreso válido','Cierre de sesión','Ingreso rechazado','Error de validación'][m])).join('')||'<p>'+(live?.events?'Sin eventos recientes':'Sin datos de auditoría')+'</p>'
+ el('flows').innerHTML=(net.flows?.recent.filter(e=>net.now-e[0]<120).slice(0,5).map(([t,h,s,d,port,n])=>row(t,(h?label(h):'Campus')+' → '+label(d)+(d==='app'?'':' · '+s)+' · TCP '+port,'+'+fmt(n)+' paq.')).join('')||'<p>'+(net.flows?'Sin incrementos recientes en las reglas observadas.':'Esperando estadísticas de flujos.')+'</p>')+'<p class="tip" style="margin-top:9px">Últimos 2 min · incrementos entre lecturas de reglas HTTPS hacia los servidores. «Campus» indica una regla compartida. Un paquete contabilizado no confirma una respuesta web.</p>'
+}
+async function read(path){try{const r=await fetch('/api/'+path,{signal:AbortSignal.timeout(2800)});if(r.ok)return await r.json()}catch{}return null}
+async function poll(){
+ const [n,l]=await Promise.all([read('map'),read('live')])
+ net=n||{};live=l;render();setTimeout(poll,1700)
+}
+render();if(!offline)poll()
+</script></html>

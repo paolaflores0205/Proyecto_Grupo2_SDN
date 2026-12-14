@@ -1,0 +1,18 @@
+[Unit]
+Description=Orkestra campus aggregates
+[Service]
+Type=oneshot
+RuntimeDirectory=orkestra-live
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 -IB /opt/orkestra-live/snapshot.py
+TimeoutStartSec=6
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+BindReadOnlyPaths=-/var/lib/sdn-p03/receiver/r3/incidentes.jsonl:/tmp/expo-r3.jsonl
+BindReadOnlyPaths=-/var/lib/sdn-r5/incidents.jsonl:/tmp/expo-r5.jsonl
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+InaccessiblePaths=-/etc/sdn-portal-paso4 -/etc/sdn-admin-paso7 -/var/lib/mysql

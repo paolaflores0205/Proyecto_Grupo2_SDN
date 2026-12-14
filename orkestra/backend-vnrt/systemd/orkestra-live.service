@@ -1,0 +1,18 @@
+[Unit]
+Description=Orkestra Net XpoSTEM
+After=network.target
+[Service]
+DynamicUser=yes
+ExecStart=/usr/bin/python3 -IB /opt/orkestra-live/web.py
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

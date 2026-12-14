@@ -1,0 +1,183 @@
+"""Pruebas locales con reloj controlado, sin VPN ni cambios en el laboratorio."""
+import http.client
+import ipaddress
+import json
+import threading
+import unittest
+from unittest.mock import patch
+
+import sala_movil as mobile
+
+
+class RoomTests(unittest.TestCase):
+    def setUp(self):
+        self.now = 0
+        self.room = mobile.Room(mobile.DEFAULT_HOTSPOT, mobile.load_cases(), lambda: self.now)
+        self.ip = "192.168.137.2"
+
+    def join(self, ip=None):
+        pin = self.room.presenter()["code"]
+        code, data = self.room.request(ip or self.ip, "", "/movil/entrar", {"code": pin})
+        self.assertEqual(code, 200)
+        return data["token"]
+
+    def choose(self, token, case, ip=None):
+        return self.room.request(ip or self.ip, token, "/movil/elegir", {"case": case})
+
+    def state(self, token, ip=None):
+        status, result = self.room.request(ip or self.ip, token, "/movil/estado", {})
+        self.assertEqual(status, 200)
+        self.assertNotIn("code", result)
+        self.assertNotIn("192.168.", json.dumps(result))
+        return result
+
+    def test_pin_rotation_and_old_token(self):
+        token = self.join()
+        old = self.room.presenter()["code"]
+        self.now += 120
+        self.assertNotEqual(old, self.room.presenter()["code"])
+        self.assertEqual(self.room.request(self.ip, "", "/movil/entrar", {"code": old})[0], 403)
+        self.assertEqual(self.state(token)["state"], "ready")
+        self.assertEqual(self.room.request("192.168.137.3", token, "/movil/estado", {})[0], 401)
+
+    def test_attempt_limit(self):
+        for expected in [403]*6 + [429]:
+            status, _ = self.room.request(self.ip, "", "/movil/entrar", {"code": "invalido"})
+            self.assertEqual(status, expected)
+        self.now = 61
+        self.assertTrue(self.join())
+
+    def test_group_two_distinct_devices_and_result(self):
+        first = self.join()
+        self.assertEqual(self.choose(first, "r3group")[1]["state"], "pair")
+        self.assertEqual(first, self.join())
+        self.assertEqual(self.choose(first, "r3group")[0], 409)
+        other = "192.168.137.3"
+        second = self.join(other)
+        self.assertEqual(self.choose(second, "r3group", other)[1]["state"], "play")
+        self.assertEqual(self.state(first)["round"], self.room.presenter()["round"])
+        self.now += 12
+        a, b = self.state(first), self.state(second, other)
+        self.assertEqual(a["result"], b["result"])
+        self.assertIn("mediana", b["result"]["reaction"])
+        self.assertEqual(a["played"], 1)
+        self.assertEqual(self.choose(first, "r5")[0], 409)
+
+    def test_expired_pair_and_cancel(self):
+        token = self.join()
+        self.choose(token, "r3group")
+        self.now += 25
+        self.assertEqual(self.state(token)["state"], "ready")
+        self.choose(token, "r3group")
+        self.assertEqual(self.room.request(self.ip, token, "/movil/cancelar", {})[1]["pair"], 0)
+
+    def test_queue_cooldowns_and_simulation(self):
+        self.room = mobile.Room(mobile.LOCAL, mobile.load_cases(), lambda: self.now)
+        first, second, third = self.join(), self.join(), self.join()
+        self.assertEqual(self.choose(first, "r4meter")[1]["state"], "play")
+        self.assertTrue(self.room.presenter()["round"]["simulated"])
+        self.assertEqual(self.choose(second, "r5")[1]["position"], 1)
+        self.assertEqual(self.choose(third, "r5")[0], 409)
+        self.assertEqual(self.choose(third, "r3")[1]["position"], 2)
+        self.now += 12
+        self.assertIsNone(self.state(first)["result"]["date"])
+        self.assertEqual(self.state(second)["cooldowns"]["r5"], 300)
+        self.assertEqual(self.state(third)["position"], 1)
+        self.now += 12
+        self.assertEqual(self.state(third)["round"]["case"], "r3")
+        self.now += 12
+        self.assertEqual(self.state(first)["played"], 3)
+        self.assertEqual(self.choose(first, "r5")[0], 409)
+        self.now += 110
+        self.room.presenter()
+        self.assertEqual(self.choose(first, "r4")[1]["round"]["case"], "r4")
+        self.now = 312
+        self.room.presenter()
+        self.assertEqual(self.choose(second, "r5")[0], 200)
+
+    def test_telemetry_requires_fresh_pairs(self):
+        sample = {"ports": {"at": 300, "values": {"1.1": [0, 1], "1.2": [2, 3], "2.1": [-1, 4],
+                   "3.4": [None, None], "4.1": [1, 2], "5.6": [0, 0], "6.7": [1, 1]}}}
+        self.assertEqual(mobile.switch_sample(sample, 315), (3, 15))
+        self.assertEqual(mobile.switch_sample(sample, 321), (None, 0))
+        self.assertEqual(mobile.switch_sample({}, 321), (None, 0))
+
+    def test_hotspot_off_never_defaults_to_lan(self):
+        mgr = mobile.Manager("http://127.0.0.1:8765")
+        with patch.object(mobile, "hotspot_interface", return_value=None):
+            self.assertEqual(mgr.control("hotspot")[0], 409)
+        self.assertEqual(mgr.status()["mode"], "off")
+        self.assertIsNone(mgr.server)
+
+    def test_history_contains_only_counts_and_expires(self):
+        net = {"detector": {"at": 300, "history": [[0, "mitigate", "h1", "h2", True],
+                                                   [0, "expire", "h1", "h2", True]]}}
+        live = {"at": 298, "r3": [[1, 0, 1], [1, 0, 0]], "r5": [[2, 1, 2, 300, True, False],
+                                                                [2, 1, 2, 300, True, True]]}
+        counts, age = mobile.history_sample(net, live, 303)
+        self.assertEqual(counts, {"r3": 1, "r4": 1, "r5": 1})
+        self.assertEqual(age, 5)
+        self.assertEqual(mobile.history_sample(net, live, 321), (None, 0))
+        self.room.history, self.room.history_at = counts, 0
+        self.room.switches, self.room.sampled = 5, 0
+        token = self.join()
+        self.assertEqual(self.state(token)["history"], counts)
+        self.now = 21
+        self.assertIsNone(self.state(token)["history"])
+        self.assertIsNone(self.state(token)["switches"])
+
+    def test_closed_room_ignores_old_session(self):
+        token = self.join()
+        self.now += mobile.IDLE_TTL + 1
+        self.assertEqual(self.room.request(self.ip, token, "/movil/estado", {})[0], 410)
+
+
+class GuestHTTPTests(unittest.TestCase):
+    def setUp(self):
+        room = mobile.Room(mobile.LOCAL, mobile.load_cases())
+        self.server = mobile.GuestServer(ipaddress.IPv4Interface("127.0.0.1/32"), room,
+                                         (mobile.ROOT / "movil.html").read_bytes(), port=0)
+        threading.Thread(target=self.server.serve_forever, args=(0.02,), daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def call(self, path, payload=None, token="", origin=None):
+        host, port = self.server.server_address
+        conn = http.client.HTTPConnection(host, port, timeout=3)
+        headers = {"Origin": origin or f"http://{host}:{port}", "Content-Type": "application/json", "X-Sala": token}
+        conn.request("GET" if payload is None else "POST", path, json.dumps(payload) if payload is not None else None, headers)
+        response = conn.getresponse()
+        result = response.status, response.read()
+        conn.close()
+        return result
+
+    def test_guest_isolation(self):
+        status, html = self.call("/movil")
+        self.assertEqual(status, 200)
+        self.assertNotIn(b"/browser", html)
+        self.assertNotIn(b"192.168.", html)
+        for path in ["/", "/browser", "/api/map", "/api/live", "/lab/status", "/expo/status", "/expo/qr.svg"]:
+            self.assertEqual(self.call(path)[0], 404)
+        for path in ["/lab/run", "/browser/auth", "/expo/control"]:
+            self.assertEqual(self.call(path, {})[0], 404)
+        self.assertEqual(self.call("/movil/estado")[0], 401)
+        self.assertEqual(self.call("/movil/elegir", {"case": "r3"})[0], 401)
+        self.assertEqual(self.call("/movil/entrar", {}, origin="http://otro.invalid")[0], 403)
+        self.assertEqual(self.call("/movil/entrar", [0])[0], 400)
+        self.assertEqual(self.call("/movil/entrar", {"code": "0"*140})[0], 400)
+
+    def test_guest_choice(self):
+        code = self.server.room.presenter()["code"]
+        result, data = self.call("/movil/entrar", {"code": code})
+        self.assertEqual(result, 200)
+        token = json.loads(data)["token"]
+        for bad in ({"case": "invalid"}, {"case": "r4", "more": 1}, {"case": []}):
+            self.assertEqual(self.call("/movil/elegir", bad, token)[0], 400)
+        result, data = self.call("/movil/elegir", {"case": "r4"}, token)
+        self.assertEqual(result, 200)
+        self.assertEqual(json.loads(data)["round"]["case"], "r4")
+        self.assertNotIn("code", json.loads(data))
+
+
+if __name__ == "__main__":
+    unittest.main()

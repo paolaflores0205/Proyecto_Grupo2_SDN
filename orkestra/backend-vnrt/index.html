@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orkestra Net · XpoSTEM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081422;color:#f3f8ff;font:17px/1.46 "Segoe UI",Arial,sans-serif;--mint:#5df1ca;--edge:#2b415a;--muted:#aebfd3;--sun:#ffd078}
+main{max-width:1220px;margin:auto;padding:26px 4%}header,nav,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}
+strong{font-size:23px;letter-spacing:-.8px}strong i,small,b{color:var(--mint)}small{font:bold 12px/1.4 Consolas,monospace;letter-spacing:1.5px;text-transform:uppercase}
+header strong:before{content:"◈";color:var(--mint);margin-right:10px}i{font-style:normal}button{font:inherit;font-weight:600;background:#14273c;border:1px solid #39516b;border-radius:13px;color:inherit;padding:13px 18px;cursor:pointer;transition:.2s}button:hover,button:focus-visible{border-color:var(--mint);transform:translateY(-2px)}button.on,.go{background:var(--mint);color:#072026;border-color:transparent}button:disabled{opacity:.45;cursor:default}nav{margin:26px 0;gap:8px}nav button{flex:1;white-space:nowrap}nav span{font:14px Consolas;margin-right:12px}
+section{display:grid;grid-template-columns:1fr 1.15fr;gap:5%;align-items:center;min-height:408px}h1{font-size:clamp(32px,3.5vw,52px);letter-spacing:-1.8px;line-height:1.07;margin:15px 0}p,footer,#status{color:var(--muted)}#status,footer{font-size:14px}.buttons{display:flex;gap:9px;flex-wrap:wrap}.buttons button{flex:1 1 40%}
+figure{margin:0;padding:28px;border:1px solid var(--edge);border-radius:24px;background:radial-gradient(ellipse at top,#1b3d57,transparent 80%),#0d2032;min-height:360px;display:flex;flex-direction:column;justify-content:center;gap:16px}figure p{margin:0}.ticket{border:1px solid #53748b;border-radius:18px;padding:20px;background:#0c1e30;display:flex;align-items:center;gap:18px}.avatar{font-size:34px;background:#224058;border-radius:50%;width:74px;height:74px;display:grid;place-items:center;color:var(--mint)}.title{font-size:26px;font-weight:700}.amber{color:var(--sun)}.track{height:14px;background:#20374b;border-radius:10px;overflow:hidden;margin:8px 0}.track i{display:block;width:var(--w);height:100%;background:var(--mint);animation:bar .7s ease-out}.track .amber{background:var(--sun)}@keyframes bar{from{width:0}}
+#meters{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--edge);margin:24px 0 14px}article{padding:18px 10px}article div{font-weight:bold;font-size:21px}article span{font-size:14px;color:var(--muted)}footer button,header button{font-size:14px;padding:7px 14px}svg{width:100%;max-height:200px}path.wire{stroke-dasharray:6 8;animation:move 1.2s infinite linear}@keyframes move{to{stroke-dashoffset:-28}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:800px){section,#meters{grid-template-columns:1fr;gap:14px}figure{min-height:0;padding:18px}article{padding:8px}nav button{padding:10px;font-size:15px}nav span{margin-right:5px}}
+</style>
+<main>
+<header><strong>Orkestra <i>Net</i></strong><small>PUCP &nbsp; / &nbsp; XpoSTEM</small><button onclick="resetDemo()">↺ Nuevo visitante</button></header>
+<nav><button onclick="stage(0)"><span>R1</span>Identidad</button><button onclick="stage(1)"><span>R2</span>Accesos</button><button onclick="stage(2)"><span>R4</span>Protección</button></nav>
+<section><div id="left"></div><figure id="right" aria-live="polite"></figure></section>
+<div class="row" style="margin-top:20px"><small id="source">Telemetría del campus</small><span id="status"></span></div>
+<div id="meters"></div>
+<footer>La interacción es educativa. No crea cuentas ni modifica la red.<button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">⛶ Pantalla completa</button></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),names=['Estudiante','Docente','Administrativo','Visitante'],sites=['Aula virtual','Notas','Administración'],codes=['lms','notas','administracion'],base=[[1,0,0],[1,1,0],[0,0,1],[0,0,0]]
+let role=0,logged=false,step=0,live=null,pick=-1,mode=-1,answer=-1,version=''
+const btn=(txt,fn,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+txt+'</button>'
+function resetDemo(){role=0;logged=false;stage(0)}
+function stage(n){step=n;pick=mode=answer=-1;draw()}
+function choose(i){role=i;logged=false;pick=-1;draw()}
+function draw(){
+ document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==step))
+ const policy=live?.policy,rights=policy?codes.map(c=>policy[names[role].toLowerCase()][c]):base[role]
+ let a='',b=''
+ if(step===0){
+ a='<small>01 / Simulación de ingreso</small><h1>¿Quién eres hoy en el campus?</h1><p>Elige una identidad de prueba y presenta tu pase digital. La red verifica quién eres antes de abrirte las puertas.</p><div class="buttons">'+names.map((x,i)=>btn(x,'choose('+i+')',role===i)).join('')+'</div>'
+ b='<small>Credencial de demostración</small><div class="ticket"><div class="avatar">'+names[role][0]+'</div><div><div class="title">'+names[role]+'</div>'+(logged?'<b>✓ Identidad validada</b>':pick===0?'<span class="amber">✕ Pase rechazado</span>':'Sin verificar')+'</div></div>'+(logged?'<p>Ya sabemos quién eres. ¿Eso te da acceso a todo?</p>'+btn('Explorar el campus →','stage(1)',true):'<p>'+(pick===0?'Sin una identidad válida, los servicios siguen cerrados. Prueba con el pase válido.':'¿Qué pasa si tu pase es incorrecto?')+'</p><div class="buttons">'+btn('Pase incorrecto','pick=0;draw()')+btn('Pase válido','logged=true;draw()',true)+'</div>')
+ }else if(step===1){
+ a='<small>02 / Simulación · '+(policy?'permisos actuales':'matriz de referencia')+'</small><h1>¿Qué puertas puedes abrir?</h1><p>'+names[role]+' · '+(logged?'Sesión simulada activa. Elige un servicio para probar tu acceso.':'Sin sesión. Prueba una puerta o vuelve a identificarte.')+'</p><div class="buttons">'+sites.map((x,i)=>btn(x,'pick='+i+';draw()',pick===i)).join('')+'</div><p>'+btn(logged?'Cerrar sesión':'Elegir identidad',logged?'logged=false;draw()':'stage(0)')+'</p>'
+ const yes=logged&&rights[pick],color=pick<0?'#adc1d6':yes?'#5df1ca':'#ffd078'
+ b='<small>Mapa del campus · '+names[role]+'</small><svg viewBox="0 0 460 170" aria-hidden="true">'+sites.map((x,i)=>{const c=i===pick?color:'#668398',x0=80+i*150;return '<path class="'+(pick===i?'wire':'')+'" d="M230 145 L230 110 L'+x0+' 110 V83" stroke="'+c+'" stroke-width="3" fill="none"/><g transform="translate('+x0+' 0)" fill="'+c+'"><path d="M-32 32 L0 12 L32 32 Z M-32 62h64v5h-64Z M-24 36h7v22h-7Z M-4 36h8v22h-8Z M17 36h7v22h-7Z"/><text text-anchor="middle" y="83" font-size="15">'+x+'</text></g>'}).join('')+'<circle cx="230" cy="145" r="18" fill="'+color+'"/><text x="230" y="151" font-weight="bold" text-anchor="middle">'+names[role][0]+'</text></svg><div style="color:'+color+'" class="title">'+(pick<0?'Elige una puerta':yes?'✓ Acceso permitido':'✕ Acceso denegado')+'</div><p>'+(pick<0?'Cada rol tiene sus propios permisos.':!logged?'Sin sesión válida, el acceso se cierra.':yes?'Tu rol tiene permiso para usar este servicio.':'Tu identidad es válida, pero este recurso está restringido para tu rol.')+'</p>'+btn('Siguiente reto →','stage(2)')
+ }else{
+ a='<small>03 / Casos documentados · R4</small><h1>¿Limitar o bloquear?</h1><p>Elige un caso real del laboratorio y decide cómo protegerías el campus. El volumen por sí solo no cuenta toda la historia.</p><div class="buttons">'+btn('Descarga intensa','mode=0;answer=-1;draw()',mode===0)+btn('Muchos paquetes pequeños','mode=1;answer=-1;draw()',mode===1)+'</div>'
+ b='<small>Resultados históricos · sin generar tráfico</small>'
+ if(mode<0)b+='<div class="title">¿Siempre gana el que envía más datos?</div><p>Una transferencia grande puede ocupar el enlace. Miles de mensajes pequeños también pueden sobrecargar un servicio.</p>'
+ else{
+ const bar=(label,w,c='')=>'<div>'+label+'<div class="track"><i class="'+c+'" style="--w:'+w+'%"></i></div></div>'
+ b+=bar(mode?'2 Mb/s · paquetes pequeños':'18 Mb/s · transferencia de gran volumen',mode?11:100,'amber')
+ if(answer<0)b+='<p>¿Qué harías con este tráfico?</p><div class="buttons">'+btn('Limitar','answer=0;draw()')+btn('Bloquear','answer=1;draw()')+'</div>'
+ else b+='<b>'+(answer===mode?'¡Coincidiste con la red!':'La red tomó otra decisión.')+'</b>'+(mode?'<div class="title">Bloqueo · 25 476 paquetes descartados</div><p>La frecuencia de paquetes fue clave, aunque el volumen era menor.</p>':bar('≈ 5 Mb/s tras limitar la transferencia',28)+'<p>El usuario de control recibió respuestas correctas en el 100 % de sus consultas web.</p>')+btn('Comparar el otro caso','mode=1-mode;answer=-1;draw()')
+ }}
+ el('left').innerHTML=a;el('right').innerHTML=b
+}
+function refresh(d){
+ live=d
+ const v=JSON.stringify(d?.policy??null)
+ if(v!==version){version=v;draw()}
+ const a=d?.auth,r=d?.risk
+ el('source').textContent=d?'● VNRT · lecturas reales':'○ Sin telemetría · modo educativo'
+ el('status').textContent=d?'Muestra '+new Date(d.at*1000).toLocaleTimeString('es-PE')+' · actualización periódica':'Las cifras en vivo no están disponibles'
+ el('meters').innerHTML=[
+ ['R1 · Identidad',a?a[0]+' sesiones verificadas':'Sin lectura',a?a[1]+' ingresos válidos · '+a[2]+' inválidos acumulados':''],
+ ['R2 · Accesos',d?.policy?Object.values(d.policy).flatMap(Object.values).filter(Boolean).length+' de 12 permitidos':'Sin lectura','Combinaciones de rol y servicio'],
+ ['R4 · Protección',r?'Riesgo máximo '+r[0]+'/100':'Sin lectura',r?'Recomendación: '+['sin intervención','limitar','bloquear'][r[1]]+' · '+r[2]+' bloqueos activos':'']
+ ].map(x=>'<article><small>'+x[0]+'</small><div>'+x[1]+'</div><span>'+x[2]+'</span></article>').join('')
+}
+async function poll(){try{let res=await fetch('/api/live',{signal:AbortSignal.timeout(3500)});if(!res.ok)throw Error();refresh(await res.json())}catch{refresh(null)}finally{setTimeout(poll,6000)}}
+refresh(null);if(location.protocol!=='file:')poll()
+</script></html>

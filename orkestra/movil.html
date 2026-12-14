@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071421">
+<title>Reto del campus · Orkestra Net</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f7ff;--muted:#acbfd3;--sea:#55ebcd;--line:#294258;--violet:#c6b1ff;--amber:#ffca83}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(90% 470px at 50% 0,#103449,transparent),#07111f;color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(100%,480px);margin:auto;padding:max(18px,env(safe-area-inset-top)) 18px max(26px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+header,.row,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{font-weight:750;letter-spacing:-.55px;font-size:19px}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand svg,.brand em,.green{color:var(--sea);font-style:normal}
+small,.tag{font-weight:700;font-size:11px;letter-spacing:1.3px;text-transform:uppercase}
+.tag{color:var(--sea);border:1px solid #326065;background:#0d3038;padding:5px 10px;border-radius:50px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,7.7vw,34px);letter-spacing:-1.1px;line-height:1.15;margin:9px 0}
+h2{font-size:21px;letter-spacing:-.5px;line-height:1.24;margin:8px 0}
+p,footer{color:var(--muted);font-size:14px}button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:15px;width:100%;min-height:50px}
+button{background:#15273c;padding:13px;font-weight:650;cursor:pointer;touch-action:manipulation;transition:background .18s,transform .18s}
+button:active:not(:disabled){transform:scale(.98)}button:disabled{cursor:default;opacity:.64}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+.primary{background:var(--sea);color:#062932;font-size:17px;border-color:transparent}
+#join{text-align:center}
+#art{width:100%;height:clamp(105px,23vh,180px);margin:13px 0;color:var(--sea);background:radial-gradient(#28506b 1px,transparent 1.5px) center/19px 19px;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#join p{max-width:320px;margin:auto}
+form,.box{background:#101f32;border:1px solid var(--line);border-radius:20px;padding:19px;margin:20px 0 14px}
+label{display:block;text-align:left;font-size:14px;font-weight:650}
+input{text-align:center;padding:11px 0 11px .5em;background:#081526;color:var(--sea);font:700 31px/1.32 ui-monospace,monospace;letter-spacing:.5em;margin:9px 0 15px}
+input::placeholder{color:#7e99b7}
+#error,#lost{background:#382932;border:1px solid #7f444f;color:#ffd0c7;padding:12px 14px;border-radius:14px;margin:14px 0;font-size:14px}
+#game{margin-top:20px}
+#telemetry{font-size:12px;color:var(--muted);font-weight:600}
+#telemetry.green{color:var(--sea)}
+#current{margin-top:13px;padding:11px 13px;background:#152c42;color:#d1e1fa;border-radius:11px;font-size:13px}
+#options{display:grid;gap:10px;margin-top:17px}
+.choice{display:flex;align-items:center;gap:13px;text-align:left;background:linear-gradient(104deg,#13283d,#101e31);border-radius:18px;padding:14px}
+.choice .ico{display:grid;place-items:center;height:47px;width:47px;border-radius:14px;background:#11383f;color:var(--sea);flex:none}
+.ico.duo{color:var(--violet);background:#2e2c50}.ico.traffic{color:var(--amber);background:#3d3026}.ico.gate{color:#86caff;background:#133555}
+.choice strong{display:block;line-height:1.28;font-size:16px}
+.choice span span{display:block;color:var(--muted);font-size:13px;margin-top:4px;font-weight:450}
+.choice::after{content:'›';margin-left:auto;font-size:24px;font-weight:400;color:#a5bad1}
+.choice:disabled::after{content:''}
+.choice:disabled span span{color:var(--amber)}
+.choice[data-ready=true]{border-color:var(--violet)}
+.choice[data-ready=true] span span{color:var(--violet)}
+#traffic{display:grid;gap:7px;border-left:2px solid #91663b;padding-left:10px;margin:0 0 3px 14px}
+#traffic button{padding:11px 14px}
+.box{border-color:#32636c;background:linear-gradient(140deg,#10383f,#101e34 83%)}
+.box p{color:#c7d8e7;margin-top:9px}
+.box button{margin-top:19px}
+#progress{display:flex;gap:6px;margin:22px 0 14px}
+#progress i{flex:1;height:5px;border-radius:5px;background:#395062}
+#progress .lit{background:var(--sea)}
+#metric{font-size:20px;line-height:1.28;font-weight:680;color:var(--sea);margin:13px 0}
+#source{font-size:13px}
+#help{margin:18px 0 12px;text-align:center;font-size:13px}
+#history{border-radius:13px;background:#102336;padding:13px 15px;font-size:14px}
+#history summary{cursor:pointer;color:var(--sea);font-weight:600}
+#history .row{margin:10px 0;gap:6px}
+#history strong{font-size:18px;color:var(--sea)}
+#history p{font-size:13px}
+footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
+@media(max-width:359px){main{padding-inline:13px}.choice{padding:12px 10px;gap:10px}.choice .ico{width:39px;height:42px}.choice strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 11L20 4L34 11V29L20 36L6 29Z M6 11L20 20L34 11M20 20V36"/><g fill="#0f2336"><circle cx="6" cy="11" r="3"/><circle cx="34" cy="11" r="3"/><circle cx="20" cy="36" r="3"/></g><circle cx="20" cy="20" r="4" fill="currentColor"/></svg><span>Orkestra <em>Net</em></span></div>
+  <span class="tag" id="badge">Expo SDN</span>
+ </header>
+ <p id="lost" role="alert" hidden>Sin conexión con la sala. Comprueba el Wi-Fi del stand. Volveremos a intentar en unos segundos.</p>
+ <p id="error" role="alert" hidden></p>
+ <section id="join">
+  <svg id="art" viewBox="0 0 340 160" aria-hidden="true">
+   <g stroke="#458399" stroke-dasharray="4 6"><path d="M32 81H308M64 37H94L134 77M64 125H94L134 85M276 37H246L206 77M276 125H246L206 85"/></g>
+   <g fill="#103349" stroke="#77c7e4"><circle cx="32" cy="81" r="5"/><circle cx="64" cy="37" r="5"/><circle cx="64" cy="125" r="5"/><circle cx="276" cy="125" r="5"/><circle cx="308" cy="81" r="5"/><circle cx="276" cy="37" r="5"/></g>
+   <circle cx="170" cy="80" r="75" stroke="#285365" stroke-dasharray="2 6"/>
+   <circle cx="170" cy="80" r="64" stroke="#206270" fill="#0a2438"/>
+   <path fill="#103f48" stroke-width="2.5" d="M170 29Q192 43 210 45V77Q209 110 170 132Q131 110 130 77V45Q148 43 170 29Z"/>
+   <path stroke-width="2.5" d="M149 68L170 81L191 68M170 81V104"/>
+   <g fill="#0a2234" stroke-width="2.5"><circle cx="149" cy="68" r="6"/><circle cx="191" cy="68" r="6"/><circle cx="170" cy="104" r="6"/><circle cx="170" cy="81" r="7" fill="currentColor"/></g>
+  </svg>
+  <div><small class="green">El reto del campus</small><h1>¿Cómo se defiende<br>nuestra red?</h1>
+  <p>Usa los servicios del campus desde un equipo real del laboratorio, o elige un reto para la pantalla del stand.</p></div>
+  <form id="pin">
+   <label for="code">Código de la pantalla</label>
+   <input id="code" required inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" minlength="4" maxlength="4" placeholder="••••" aria-describedby="hint">
+   <button class="primary" type="submit">Entrar a la sala</button>
+  </form>
+  <p id="hint">Son cuatro dígitos. Cambian cada dos minutos.</p>
+ </section>
+ <section id="game" hidden>
+  <div class="row"><small class="green">Tu turno</small><span id="telemetry"></span></div>
+  <!--NAVEGADOR_MOVIL-->
+  <div id="turn" class="box" aria-live="polite" hidden>
+   <small class="green" id="kind"></small><h2 id="turn-title"></h2>
+   <div id="progress" hidden></div><p id="turn-body"></p>
+   <button id="cancel" hidden>Dejar de esperar</button>
+  </div>
+  <div id="result" class="box" aria-live="polite" hidden>
+   <small id="result-kind" class="green"></small><h2 id="result-name"></h2>
+   <div id="metric"></div><p id="outcome"></p><p id="source"></p>
+  </div>
+  <div id="chooser">
+   <h1 id="question">Elige un reto</h1>
+   <p id="lead">Mira la pantalla grande cuando empiece tu turno.</p>
+   <div id="current" hidden></div>
+   <div id="options">
+    <button class="choice" data-case="r3">
+     <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></svg></span>
+     <span><strong>Exploración interna</strong><span>R3 · Un equipo busca accesos</span></span>
+    </button>
+    <button class="choice" data-case="r3group">
+     <span class="ico duo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 5 0 0 1 12 0v2m0-15a3 3 0 0 1 0 6m3 3q4 1 4 6"/></svg></span>
+     <span><strong>En equipo</strong><span>R3 · Juega con otra persona</span></span>
+    </button>
+    <button class="choice" id="more" aria-expanded="false" aria-controls="traffic">
+     <span class="ico traffic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-9 2 2h3"/></svg></span>
+     <span><strong>Sobrecarga de la red</strong><span>R4 · Carga pesada o ráfaga</span></span>
+    </button>
+    <div id="traffic" hidden>
+     <button class="choice" data-case="r4meter"><span><strong>Carga pesada</strong><span>Simulación · Limitar la velocidad</span></span></button>
+     <button class="choice" data-case="r4"><span><strong>Ráfaga de tráfico</strong><span>Registro del VNRT · Bloquear</span></span></button>
+    </div>
+    <button class="choice" data-case="r5">
+     <span class="ico gate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>
+     <span><strong>Desde Internet</strong><span>R5 · El guardia de la entrada</span></span>
+    </button>
+   </div>
+  </div>
+  <p id="help">Los retos reproducen registros del laboratorio o una simulación señalada. No generan tráfico de prueba.</p>
+  <details id="history" hidden>
+   <summary>Ver el historial del VNRT</summary>
+   <div class="row">R3 · Bloqueos internos verificados <strong id="h-r3"></strong></div>
+   <div class="row">R4 · Descartes confirmados <strong id="h-r4"></strong></div>
+   <div class="row">R5 · Instalaciones registradas <strong id="h-r5"></strong></div>
+   <p>El recuento corresponde a los últimos registros recibidos. Puede incluir medidas que ya vencieron. Los retos no cambian estas cifras.</p>
+  </details>
+ </section>
+ <footer><span>PUCP · Grupo 2</span><span id="total">TEL354</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value}
+const time=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+let token='',pending=false,timer,version=0
+try{token=sessionStorage.getItem('sala')||''}catch{}
+function remember(value){
+ token=value
+ try{sessionStorage.setItem('sala',value)}catch{}
+}
+function message(value){
+ $('error').hidden=!value
+ text('error',value||'')
+}
+function expand(show){
+ $('traffic').hidden=!show
+ $('more').setAttribute('aria-expanded',String(show))
+}
+const choices=[...document.querySelectorAll('[data-case]')]
+for(const button of choices){
+ button.dataset.label=button.querySelector('span span').textContent
+ button.onclick=()=>request('elegir',{case:button.dataset.case})
+}
+$('more').onclick=()=>expand($('traffic').hidden)
+$('cancel').onclick=()=>request('cancelar',{})
+$('pin').onsubmit=event=>{event.preventDefault();request('entrar',{code:$('code').value})}
+$('code').oninput=()=>{$('code').value=$('code').value.replace(/[^0-9]/g,'').slice(0,4);message('')}
+function render(s){
+ $('join').hidden=true;$('game').hidden=false
+ if(window.renderMobileBrowser)window.renderMobileBrowser(s.browser)
+ text('badge',s.preview?'Ensayo local':'Sala del stand')
+ text('telemetry',s.switches?'VNRT · '+s.switches+'/5 switches':'VNRT · Sin datos recientes')
+ $('telemetry').classList.toggle('green',!!s.switches)
+ $('history').hidden=!s.history
+ if(s.history)for(const k of ['r3','r4','r5'])text('h-'+k,String(s.history[k]??'—'))
+ text('total',s.played===1?'1 reto completado':s.played+' retos completados')
+ const ready=s.state==='ready', round=s.round
+ $('turn').hidden=ready;$('chooser').hidden=!ready;$('result').hidden=!s.result||!ready
+ if(!ready){
+  expand(false)
+  $('progress').hidden=s.state!=='play'
+  $('cancel').hidden=s.state!=='pair'
+  if(s.state==='pair'){
+   text('kind','En equipo · 1 de 2');text('turn-title','¡Busca un compañero!')
+   text('turn-body','Otra persona debe elegir «En equipo» en los próximos '+s.pair+' s.')
+  }else if(s.state==='queue'){
+   text('kind','En cola · Puesto '+s.position);text('turn-title',s.choice)
+   text('turn-body','Tu reto empezará en la pantalla grande cuando llegue tu turno.')
+  }else{
+   text('kind',round.simulated?'Simulación local':'Repetición del VNRT');text('turn-title',round.title)
+   text('turn-body',round.name+' · Paso '+(round.step+1)+' de '+round.steps+' · '+round.left+' s')
+   $('progress').replaceChildren(...Array.from({length:round.steps},(_,i)=>{
+    const part=document.createElement('i');if(i<=round.step)part.className='lit';return part
+   }))
+  }
+  return
+ }
+ if(s.result){
+  text('result-kind',s.result.date?'Resultado registrado':'Resultado simulado')
+  text('result-name',s.result.name);text('outcome',s.result.outcome);text('metric',s.result.reaction)
+  text('source',s.result.date?'Evidencia del '+s.result.date:'Ejemplo didáctico sin medición real')
+ }
+ $('question').hidden=!!s.result
+ text('lead',s.wait?'Tu siguiente turno en '+time(s.wait):s.notice||'Mira la pantalla grande cuando empiece tu turno.')
+ $('current').hidden=!round
+ if(round)text('current','En pantalla · '+round.name+' · '+round.left+' s · '+s.queued+' en cola')
+ for(const button of choices){
+  const id=button.dataset.case
+  const delay=Math.max(s.cooldowns[id]||0,s.wait)
+  const match=id==='r3group'&&s.pair
+  const queued=s.pending.includes(id)
+  button.disabled=!!(queued||delay)
+  button.dataset.ready=String(!!match&&!button.disabled)
+  button.querySelector('span span').textContent=queued?'En cola':delay?'Disponible en '+time(delay):
+   match?'¡Únete! Falta uno · '+s.pair+' s':button.dataset.label
+ }
+}
+async function request(path,body){
+ if(pending)return
+ clearTimeout(timer)
+ const id=++version
+ if(body){pending=true;$('pin').querySelector('button').disabled=true;message('')}
+ const abort=new AbortController(),stop=setTimeout(()=>abort.abort(),4500)
+ try{
+  const headers={}
+  if(token)headers['X-Sala']=token
+  if(body)headers['Content-Type']='application/json'
+  const res=await fetch('/movil/'+path,{method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+   headers,cache:'no-store',signal:abort.signal})
+  const data=await res.json()
+  if(id!==version)return
+  $('lost').hidden=true
+  if(!res.ok){
+   if(res.status===401||res.status===410){
+    if(window.renderMobileBrowser)window.renderMobileBrowser(null)
+    remember('');$('join').hidden=false;$('game').hidden=true;text('total','TEL354');text('badge','Expo SDN')
+   }
+   message(data.error||'No se pudo completar. Vuelve a intentarlo.')
+   if(path==='entrar'){$('code').value='';$('code').focus()}
+   return
+  }
+  if(path==='entrar'){remember(data.token);$('code').value='';message('')}
+  else{render(data);if(body)window.scrollTo(0,0)}
+ }catch{
+  if(id===version){$('lost').hidden=false;$('game').hidden=true;$('join').hidden=!!token}
+ }finally{
+  clearTimeout(stop)
+  if(id===version){
+   pending=false;$('pin').querySelector('button').disabled=false
+   if(token)timer=setTimeout(()=>request('estado'),path==='entrar'?0:950)
+  }
+ }
+}
+if(token){$('join').hidden=true;request('estado')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)request('estado')})
+</script>
+</body>
+</html>

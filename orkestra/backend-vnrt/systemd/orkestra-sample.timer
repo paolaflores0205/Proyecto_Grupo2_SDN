@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh campus exhibit
+[Timer]
+OnActiveSec=1
+OnUnitInactiveSec=6
+AccuracySec=1
+[Install]
+WantedBy=timers.target

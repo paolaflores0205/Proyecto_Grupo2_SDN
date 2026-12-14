@@ -1,0 +1,1 @@
+alert http 203.0.113.70 any -> 192.168.10.101 8080 (msg:"G2 R5 celular: marcador controlado"; flow:established,to_server; http.uri; content:"/g2-r5-phone"; startswith; endswith; priority:1; sid:1000070; rev:1;)

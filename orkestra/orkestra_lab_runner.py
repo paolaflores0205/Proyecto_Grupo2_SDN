@@ -1,0 +1,952 @@
+#!/usr/bin/env python3
+"""Orkestra Net - Runner local de laboratorio VNRT + Mini-Navegador H1/H2/H3.
+
+Corre en 127.0.0.1:8766 (o 8768 si está ocupado) en la PC del expositor:
+- Hace proxy de solo lectura hacia el tunel de orkestra-live (127.0.0.1:8765).
+- Inyecta el panel de comprobación de acceso y la gráfica sobre lab.html.
+- Expone /browser: un mini-navegador real que envia peticiones HTTPS desde la
+  interfaz de datos (ens4) de H1, H2 o H3 hacia Portal, LMS, Notas y Admin.
+- Controla una sala opcional para reproducir evidencia en un servidor separado.
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from sala_movil import Manager
+
+BASE_DIR = Path(__file__).resolve().parent
+LOCAL_LAB_HTML = BASE_DIR / "lab.html"
+UPSTREAM = "http://127.0.0.1:8765"
+LISTEN_HOST = "127.0.0.1"
+LISTEN_PORT = 8766
+EXPO = Manager(UPSTREAM)
+
+JUMP_HOST = "ubuntu@10.20.12.231"
+SSH_BASE = [
+    "ssh.exe",
+    "-o", "BatchMode=yes",
+    "-o", "ConnectTimeout=6",
+    "-o", "StrictHostKeyChecking=accept-new",
+    "-J", JUMP_HOST,
+]
+
+HOST_MAP = {
+    "h1": {"mgmt": "192.168.0.21", "data": "192.168.10.1", "label": "H1 (Cliente 1)"},
+    "h2": {"mgmt": "192.168.0.22", "data": "192.168.10.2", "label": "H2 (Cliente 2)"},
+    "h3": {"mgmt": "192.168.0.23", "data": "192.168.10.3", "label": "H3 (Cliente 3)"},
+}
+
+TARGET_MAP = {
+    "portal": {"url": "https://192.168.10.10/", "label": "Portal Cautivo"},
+    "lms": {"url": "https://192.168.10.101/", "label": "Paideia / LMS (h5)"},
+    "notas": {"url": "https://192.168.10.102/", "label": "Sistema de Notas (h4)"},
+    "admin": {"url": "https://192.168.10.102:8443/", "label": "Administracion (h4:8443)"},
+}
+
+_portal_css_cache: str | None = None
+
+_lock = threading.Lock()
+_state = {
+    "running": False,
+    "action": None,
+    "started_at": 0.0,
+    "last_result": None,
+}
+
+
+def _ssh_run(ip: str, remote_cmd: str, *, timeout: int = 22, stdin_text: str | None = None) -> tuple[int, str, str]:
+    cmd = SSH_BASE + [f"ubuntu@{ip}", remote_cmd]
+    proc = subprocess.run(
+        cmd,
+        input=stdin_text.encode("utf-8") if stdin_text is not None else None,
+        capture_output=True,
+        timeout=timeout,
+    )
+    return proc.returncode, proc.stdout.decode("utf-8", errors="ignore"), proc.stderr.decode("utf-8", errors="ignore")
+
+
+def _get_portal_css(mgmt_ip: str) -> str:
+    global _portal_css_cache
+    if _portal_css_cache is not None:
+        return _portal_css_cache
+    try:
+        rc, out, _ = _ssh_run(
+            mgmt_ip,
+            "curl --noproxy '*' --interface ens4 -sk --max-time 4 https://192.168.10.10/static/portal.css",
+            timeout=8,
+        )
+        if rc == 0 and len(out) > 100:
+            _portal_css_cache = out
+            return out
+    except Exception:
+        pass
+    return ""
+
+
+def _inline_css_if_needed(html: str, mgmt_ip: str) -> str:
+    if "/static/portal.css" in html:
+        css = _get_portal_css(mgmt_ip)
+        if css:
+            html = html.replace(
+                '<link rel="stylesheet" href="/static/portal.css">',
+                f"<style>{css}</style>",
+            )
+    return html
+
+
+def _browser_fetch(host_key: str, target_key: str) -> dict:
+    h = HOST_MAP[host_key]
+    t = TARGET_MAP[target_key]
+    cj = f"/tmp/ork_cj_{host_key}.txt"
+    url = t["url"]
+    marker = "__ORK_META__"
+    cmd = (
+        f"curl --noproxy '*' --interface ens4 -skL --max-time 4 "
+        f"-b {cj} -c {cj} "
+        f"-w '\\n{marker}%{{http_code}}|%{{time_total}}|%{{url_effective}}' "
+        f"'{url}'"
+    )
+    t0 = time.time()
+    try:
+        rc, out, err = _ssh_run(h["mgmt"], cmd, timeout=10)
+    except Exception as exc:
+        return {
+            "ok": False, "host": host_key, "host_ip": h["data"], "target": target_key,
+            "url": url, "http_code": "ERR", "latency_ms": int((time.time() - t0) * 1000),
+            "html": "", "error": str(exc),
+        }
+
+    code, secs, eff_url = "000", "0", url
+    body = out
+    if marker in out:
+        body, meta = out.rsplit(marker, 1)
+        parts = meta.strip().split("|")
+        if len(parts) >= 3:
+            code, secs, eff_url = parts[0], parts[1], parts[2]
+    try:
+        lat_ms = int(float(secs) * 1000)
+    except Exception:
+        lat_ms = int((time.time() - t0) * 1000)
+
+    if code == "200" and target_key == "portal":
+        body = _inline_css_if_needed(body, h["mgmt"])
+
+    return {
+        "ok": (code == "200"),
+        "host": host_key,
+        "host_ip": h["data"],
+        "target": target_key,
+        "target_label": t["label"],
+        "url": eff_url or url,
+        "http_code": code,
+        "latency_ms": lat_ms,
+        "html": body[:180000],
+        "error": err.strip()[:240] if code in ("000", "ERR") else "",
+    }
+
+
+def _browser_auth(host_key: str, mode: str, username: str = "", password: str = "") -> dict:
+    """Real login/logout against https://192.168.10.10/ from h1/h2/h3 via ens4."""
+    h = HOST_MAP[host_key]
+    cj = f"/tmp/ork_cj_{host_key}.txt"
+    marker = "__ORK_META__"
+
+    # Step 1: fetch portal page to extract real CSRF token + cookie
+    rc1, page1, err1 = _ssh_run(
+        h["mgmt"],
+        f"curl --noproxy '*' --interface ens4 -skL --max-time 4 -b {cj} -c {cj} https://192.168.10.10/",
+        timeout=10,
+    )
+    if rc1 != 0:
+        return {"ok": False, "host": host_key, "http_code": "000", "error": f"No se pudo conectar al portal desde {host_key}: {err1[:140]}"}
+
+    m = re.search(r'name=["\']csrf["\']\s+value=["\']([^"\']+)["\']', page1)
+    csrf = m.group(1) if m else ""
+
+    if mode == "login":
+        form_data = urllib.parse.urlencode({"csrf": csrf, "username": username, "password": password})
+        remote = (
+            f"curl --noproxy '*' --interface ens4 -skL --max-time 5 "
+            f"-b {cj} -c {cj} --data-binary @- "
+            f"-w '\\n{marker}%{{http_code}}|%{{time_total}}|%{{url_effective}}' "
+            f"https://192.168.10.10/login"
+        )
+        rc2, out2, err2 = _ssh_run(h["mgmt"], remote, timeout=12, stdin_text=form_data)
+    else:
+        form_data = urllib.parse.urlencode({"csrf": csrf})
+        remote = (
+            f"curl --noproxy '*' --interface ens4 -skL --max-time 5 "
+            f"-b {cj} -c {cj} --data-binary @- "
+            f"-w '\\n{marker}%{{http_code}}|%{{time_total}}|%{{url_effective}}' "
+            f"https://192.168.10.10/logout && rm -f {cj}"
+        )
+        rc2, out2, err2 = _ssh_run(h["mgmt"], remote, timeout=12, stdin_text=form_data)
+
+    code, secs, eff_url = "000", "0", "https://192.168.10.10/"
+    body = out2
+    if marker in out2:
+        body, meta = out2.rsplit(marker, 1)
+        parts = meta.strip().split("|")
+        if len(parts) >= 3:
+            code, secs, eff_url = parts[0], parts[1], parts[2]
+    try:
+        lat_ms = int(float(secs) * 1000)
+    except Exception:
+        lat_ms = 0
+
+    body = _inline_css_if_needed(body, h["mgmt"])
+    return {
+        "ok": (code == "200"),
+        "host": host_key,
+        "host_ip": h["data"],
+        "target": "portal",
+        "target_label": "Portal Cautivo",
+        "url": eff_url,
+        "http_code": code,
+        "latency_ms": lat_ms,
+        "html": body[:180000],
+        "error": err2.strip()[:200] if rc2 != 0 else "",
+    }
+
+
+def _execute_access_check():
+    started = time.monotonic()
+    summary = ""
+    ok = False
+    details = {}
+    try:
+        cmd = (
+            "for u in https://192.168.10.10/ https://192.168.10.101/ https://192.168.10.102/; do "
+            "c=$(curl -sk --max-time 3 -o /dev/null -w '%{http_code}' \"$u\"); echo \"$u=$c\"; done"
+        )
+        rc, out, err = _ssh_run("192.168.0.21", cmd, timeout=15)
+        lines = [ln for ln in out.splitlines() if "=" in ln]
+        kv = dict(ln.split("=", 1) for ln in lines)
+        ok = (rc == 0 and len(kv) == 3)
+        portal = kv.get("https://192.168.10.10/", "?")
+        lms = kv.get("https://192.168.10.101/", "?")
+        notas = kv.get("https://192.168.10.102/", "?")
+        summary = f"h1 real -> Portal:{portal} | LMS:{lms} | Notas:{notas}"
+        details = {"portal": portal, "lms": lms, "notas": notas}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        summary = f"Error al comprobar el acceso: {exc}"
+    finally:
+        result = {
+            "ts": time.strftime("%H:%M:%S"), "action": "r1_check", "ok": ok,
+            "elapsed_s": round(time.monotonic() - started, 1),
+            "summary": summary, "details": details,
+        }
+        with _lock:
+            _state["running"] = False
+            _state["action"] = None
+            _state["last_result"] = result
+
+
+MINI_BROWSER_HTML = r"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orkestra Net · Mini-Navegador de Clientes (H1 / H2 / H3)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Segoe UI,system-ui,sans-serif;background:#08111f;color:#e6f1ff;height:100vh;display:flex;flex-direction:column}
+.top{background:#0d1c32;border-bottom:1px solid #223b5e;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{font-weight:700;font-size:14px;color:#50e8cc;margin-right:8px}
+.hosts button{cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid #2c4a70;background:#10233d;color:#cfe2f7;font-size:12.5px;font-weight:600}
+.hosts button.active{background:#50e8cc;color:#061321;border-color:#50e8cc}
+.bmarks button{cursor:pointer;padding:6px 11px;border-radius:9px;border:1px solid #2d4c73;background:#152c4a;color:#eef6ff;font-size:12.5px;font-weight:600}
+.bmarks button:hover{border-color:#50e8cc;background:#1d3b62}
+.addr{flex:1;min-width:220px;background:#07101d;border:1px solid #274468;border-radius:9px;padding:6px 11px;font-family:Consolas,monospace;font-size:12.5px;color:#b9d4f2}
+.badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;font-family:Consolas,monospace;border:1px solid #35587f;background:#102238;color:#cfe2f7}
+.badge.ok{background:#0f2e1e;border-color:#16a34a;color:#86efac}
+.badge.bad{background:#3b1219;border-color:#dc2626;color:#fca5a5}
+.badge.warn{background:#3b2610;border-color:#d97706;color:#fcd34d}
+.auth{padding-top:6px;border-top:1px solid #1b3352;display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12px;color:#9eb8d6}
+.auth input{background:#07101d;border:1px solid #2b496e;border-radius:8px;padding:5px 9px;color:#fff;font-size:12.5px;width:135px}
+.auth button{cursor:pointer;padding:5px 11px;border-radius:8px;border:1px solid #2d5a8a;background:#163960;color:#fff;font-size:12px;font-weight:600}
+.auth button.out{border-color:#b91c1c;background:#3f151d}
+.stage{flex:1;display:flex;background:#fff;position:relative}
+iframe{width:100%;height:100%;border:0;background:#ffffff}
+.loading{position:absolute;inset:0;background:rgba(8,17,31,.72);display:none;align-items:center;justify-content:center;color:#50e8cc;font-size:15px;font-weight:600}
+.loading.on{display:flex}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row">
+    <span class="brand">Mini-Navegador VNRT</span>
+    <div class="hosts row" id="hosts">
+      <button data-h="h1" class="active">H1 · 192.168.10.1</button>
+      <button data-h="h2">H2 · 192.168.10.2</button>
+      <button data-h="h3">H3 · 192.168.10.3</button>
+    </div>
+    <div class="addr" id="addr">https://192.168.10.10/</div>
+    <span class="badge" id="status">Listo</span>
+  </div>
+  <div class="row bmarks">
+    <button data-t="portal">Portal Cautivo</button>
+    <button data-t="lms">Paideia / LMS (h5)</button>
+    <button data-t="notas">Notas (h4)</button>
+    <button data-t="admin">Administracion (h4:8443)</button>
+    <button id="reload">Recargar</button>
+  </div>
+  <div class="auth">
+    <span>Sesion real en <b id="hlabel" style="color:#50e8cc">H1</b>:</span>
+    <input id="u" placeholder="Usuario (ej. est01)" autocomplete="off">
+    <input id="p" type="password" placeholder="Contraseña" autocomplete="off">
+    <button id="btnLogin">Iniciar sesion en Portal</button>
+    <button id="btnLogout" class="out">Cerrar sesion</button>
+    <span id="hint">Cada clic envia trafico real por ens4 y se refleja en Orkestra Net.</span>
+  </div>
+</div>
+<div class="stage">
+  <iframe id="vp" sandbox="allow-same-origin allow-forms"></iframe>
+  <div class="loading" id="ld">Enviando solicitud HTTPS real desde la VM...</div>
+</div>
+<script>
+(function(){
+  var curHost = 'h1', curTarget = 'portal';
+  var hostBtns = document.querySelectorAll('#hosts button');
+  var bmBtns = document.querySelectorAll('.bmarks button[data-t]');
+  var vp = document.getElementById('vp');
+  var ld = document.getElementById('ld');
+  var addr = document.getElementById('addr');
+  var st = document.getElementById('status');
+  var hlabel = document.getElementById('hlabel');
+
+  function blockPage(d){
+    var reason = d.target === 'portal'
+      ? 'No se pudo conectar al Portal Cautivo desde ' + d.host.toUpperCase() + '. Verifica la VPN o si el servicio sdn-portal esta activo.'
+      : 'El switch OpenFlow <b>sw2</b> descarto los paquetes antes de llegar a <b>' + (d.target_label || d.url) + '</b> (politica <b>default-deny</b>, restriccion por rol <b>R2</b> o bloqueo activo <b>R3/R4</b>).';
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><style>'
+      + 'body{font-family:Segoe UI,sans-serif;background:#0b1526;color:#e6f1ff;display:flex;align-items:center;justify-content:center;min-height:92vh;margin:0;padding:24px}'
+      + '.card{max-width:560px;background:#12223a;border:2px solid #dc2626;border-radius:16px;padding:28px;text-align:center}'
+      + '.ico{font-size:42px;color:#f87171;margin-bottom:10px}'
+      + 'h1{font-size:21px;color:#fecaca;margin:0 0 10px}'
+      + 'p{font-size:14.5px;line-height:1.5;color:#cbd5e1;margin:8px 0}'
+      + '.meta{margin-top:16px;padding:10px;border-radius:10px;background:#091220;font-family:Consolas,monospace;font-size:12.5px;color:#93c5fd}'
+      + '</style></head><body><div class="card">'
+      + '<div class="ico">&#9940;</div>'
+      + '<h1>ACCESO BLOQUEADO POR LA RED SDN (SW2)</h1>'
+      + '<p>' + reason + '</p>'
+      + '<div class="meta">Origen: ' + d.host.toUpperCase() + ' (' + (d.host_ip||'') + ') &rarr; Destino: ' + d.url + '<br>Respuesta HTTP: ' + d.http_code + ' (timeout ' + d.latency_ms + ' ms)</div>'
+      + '</div></body></html>';
+  }
+
+  function renderResult(d){
+    if(d.error && !d.host){
+      st.className = 'badge warn';st.textContent = d.error;return;
+    }
+    addr.textContent = d.url || '';
+    if(d.http_code === '200'){
+      st.className = 'badge ok';
+      st.textContent = '200 OK · ' + d.latency_ms + ' ms';
+      vp.srcdoc = d.html || '<p style="padding:20px;font-family:sans-serif">HTTP 200 OK (sin cuerpo HTML)</p>';
+    } else if(d.http_code === '400' || d.http_code === '429' || d.http_code === '401' || d.http_code === '403'){
+      st.className = 'badge warn';
+      st.textContent = 'HTTP ' + d.http_code + ' · ' + d.latency_ms + ' ms';
+      vp.srcdoc = d.html || blockPage(d);
+    } else {
+      st.className = 'badge bad';
+      st.textContent = 'BLOQUEADO (' + d.http_code + ') · ' + d.latency_ms + ' ms';
+      vp.srcdoc = blockPage(d);
+    }
+  }
+
+  async function go(target){
+    curTarget = target || curTarget;
+    ld.classList.add('on');
+    try{
+      var r = await fetch('/browser/fetch', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({host:curHost, target:curTarget})
+      });
+      renderResult(await r.json());
+    }catch(e){
+      st.className = 'badge bad'; st.textContent = 'Error local';
+    }finally{
+      ld.classList.remove('on');
+    }
+  }
+
+  async function doAuth(mode, uOverride, pOverride){
+    ld.classList.add('on');
+    try{
+      var payload = {host:curHost, mode:mode};
+      if(mode === 'login'){
+        payload.username = (uOverride !== undefined ? uOverride : document.getElementById('u').value).trim();
+        payload.password = (pOverride !== undefined ? pOverride : document.getElementById('p').value);
+        if(!payload.username || !payload.password){
+          alert('Ingresa usuario y contraseña.');
+          ld.classList.remove('on');
+          return;
+        }
+      }
+      var r = await fetch('/browser/auth', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload)
+      });
+      renderResult(await r.json());
+      if(mode === 'login') document.getElementById('p').value = '';
+    }catch(e){
+      st.className = 'badge bad'; st.textContent = 'Error auth';
+    }finally{
+      ld.classList.remove('on');
+    }
+  }
+
+  // Interceptar clics en enlaces y formularios DENTRO del iframe (Portal, LMS, Notas, Login, Logout)
+  vp.addEventListener('load', function(){
+    try{
+      var doc = vp.contentDocument;
+      if(!doc) return;
+      doc.querySelectorAll('a[href]').forEach(function(a){
+        a.addEventListener('click', function(ev){
+          var href = (a.getAttribute('href') || '').trim();
+          ev.preventDefault();
+          if(href.indexOf('192.168.10.101') !== -1) go('lms');
+          else if(href.indexOf('192.168.10.102:8443') !== -1) go('admin');
+          else if(href.indexOf('192.168.10.102') !== -1) go('notas');
+          else if(href.indexOf('192.168.10.10') !== -1 || href === '/' || href === '/panel') go('portal');
+        });
+      });
+      doc.querySelectorAll('form').forEach(function(f){
+        var act = (f.getAttribute('action') || '').trim();
+        f.addEventListener('submit', function(ev){
+          ev.preventDefault();
+          if(act.indexOf('logout') !== -1){
+            doAuth('logout');
+          } else if(act.indexOf('login') !== -1){
+            var iu = f.querySelector('input[name="username"]');
+            var ip = f.querySelector('input[name="password"]');
+            doAuth('login', iu ? iu.value : '', ip ? ip.value : '');
+          }
+        });
+      });
+    }catch(e){}
+  });
+
+  hostBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      hostBtns.forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      curHost = b.getAttribute('data-h');
+      hlabel.textContent = curHost.toUpperCase();
+      go(curTarget);
+    });
+  });
+  bmBtns.forEach(function(b){
+    b.addEventListener('click', function(){ go(b.getAttribute('data-t')); });
+  });
+  document.getElementById('reload').addEventListener('click', function(){ go(curTarget); });
+  document.getElementById('btnLogin').addEventListener('click', function(){ doAuth('login'); });
+  document.getElementById('btnLogout').addEventListener('click', function(){ doAuth('logout'); });
+
+  go('portal');
+})();
+</script>
+</body>
+</html>
+"""
+
+
+INJECTED_BAR = r"""
+<!-- ORKESTRA LIVE LAB BAR (INYECTADO POR RUNNER LOCAL) -->
+<style>
+#xl-bar{margin:8px 0 10px 0;padding:10px 14px;border-radius:14px;background:#0e1d33;border:1px solid #2b4c73;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:inherit;color:#e6f1ff}
+body.simulated #xl-bar{display:none}
+#xl-bar .xl-tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#50e8cc;background:#102b3d;border:1px solid #266b73;padding:4px 9px;border-radius:999px}
+#xl-bar button{cursor:pointer;border-radius:10px;border:1px solid #355a85;background:#152c4a;color:#eef6ff;font-size:12.5px;font-weight:600;padding:6px 11px;transition:.15s}
+#xl-bar button:hover:not(:disabled){background:#1f3f69;border-color:#50e8cc}
+#xl-bar button:disabled{opacity:.45;cursor:not-allowed}
+#xl-bar button.xl-nav{border-color:#38bdf8;background:#0c314d;color:#bae6fd}
+#xl-status{width:100%;font-size:12px;color:#b8d0eb;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:4px;border-top:1px solid #1d3554}
+#xl-status b{color:#50e8cc}
+#tele .chart{height:215px!important;margin-top:8px!important;background:linear-gradient(180deg,#091426 0%,#0b1a30 100%);border:1px solid #1e3654;border-radius:12px}
+#xl-kpis{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:center}
+.xl-kpi{font-size:12px;padding:4px 10px;border-radius:8px;background:#102238;border:1px solid #244266;color:#cfe2f7;font-family:var(--mono,Consolas,monospace)}
+.xl-kpi b{color:#fff}
+.xl-kpi.ok{border-color:#15803d;color:#86efac}
+.xl-kpi.warn{border-color:#d97706;color:#fcd34d}
+.xl-kpi.bad{border-color:#dc2626;color:#fca5a5}
+</style>
+<script>
+(function(){
+  function fmtMbps(v){
+    if(v==null || !Number.isFinite(v)) return '—';
+    if(v>=1) return v.toFixed(1)+' Mb/s';
+    if(v>=0.001) return (v*1000).toFixed(0)+' kb/s';
+    return '0 Mb/s';
+  }
+  function smoothPath(pts){
+    var segs = [], cur = [];
+    for(var i=0;i<pts.length;i++){
+      if(pts[i]){ cur.push(pts[i]); }
+      else if(cur.length){ segs.push(cur); cur=[]; }
+    }
+    if(cur.length) segs.push(cur);
+    var out = '';
+    segs.forEach(function(s){
+      if(s.length===1){ out += 'M'+s[0][0].toFixed(1)+' '+s[0][1].toFixed(1); return; }
+      out += 'M'+s[0][0].toFixed(1)+' '+s[0][1].toFixed(1);
+      for(var i=0;i<s.length-1;i++){
+        var p0 = s[Math.max(0,i-1)], p1 = s[i], p2 = s[i+1], p3 = s[Math.min(s.length-1,i+2)];
+        var cp1x = p1[0] + (p2[0]-p0[0])/6, cp1y = p1[1] + (p2[1]-p0[1])/6;
+        var cp2x = p2[0] - (p3[0]-p1[0])/6, cp2y = p2[1] - (p3[1]-p1[1])/6;
+        out += ' C'+cp1x.toFixed(1)+' '+cp1y.toFixed(1)+','+cp2x.toFixed(1)+' '+cp2y.toFixed(1)+','+p2[0].toFixed(1)+' '+p2[1].toFixed(1);
+      }
+    });
+    return out;
+  }
+
+  function upgradeChart(){
+    if(typeof window.plot !== 'function' || window.__xlChartUpgraded) return;
+    window.__xlChartUpgraded = true;
+    var svgEl = document.getElementById('chart');
+    if(svgEl){
+      svgEl.setAttribute('viewBox', '0 0 820 220');
+      svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    }
+    var tele = document.getElementById('tele');
+    if(tele && !document.getElementById('xl-kpis')){
+      var kpiRow = document.createElement('div');
+      kpiRow.id = 'xl-kpis';
+      tele.insertBefore(kpiRow, svgEl);
+    }
+
+    var hoverIdx = -1, lastData = [], lastPoints = [];
+    if(svgEl){
+      svgEl.addEventListener('mousemove', function(ev){
+        if(!lastPoints.length) return;
+        var rect = svgEl.getBoundingClientRect();
+        var mx = (ev.clientX - rect.left) * (820 / Math.max(1, rect.width));
+        var best = -1, bd = 1e9;
+        for(var i=0;i<lastPoints.length;i++){
+          var d = Math.abs(lastPoints[i][0] - mx);
+          if(d < bd){ bd = d; best = i; }
+        }
+        if(best !== hoverIdx){ hoverIdx = best; window.plot(); }
+      });
+      svgEl.addEventListener('mouseleave', function(){
+        if(hoverIdx !== -1){ hoverIdx = -1; window.plot(); }
+      });
+    }
+
+    window.plot = function(){
+      var k = selected, id = link >= 0 ? edges[link][2] : keyFor(k);
+      var group = link < 0 && (isSW(k) || k === 'ids' || k === 'ctrl');
+      var keys = group ? Object.keys(values()).filter(function(key){
+        return k === 'ctrl' ? ['2.3','2.4','2.5'].includes(key)
+             : k === 'ids' ? ['2.6','3.5','5.6'].includes(key)
+             : key[0] === k[2];
+      }) : [id];
+
+      var data = simulation ? samples : samples.map(function(row){
+        var t = row[0], v = row[1];
+        return [t].concat([0,1].map(function(j){
+          return keys.length && keys.every(function(x){ return v[x] && v[x][j] != null; })
+            ? keys.reduce(function(a,x){ return a + v[x][j]*8e-6; }, 0) : null;
+        }));
+      });
+      lastData = data;
+
+      $('graphTitle').textContent = simulation ? 'Caudal en tiempo real (Simulador)' : (link >= 0 ? port(id) : k === 'ctrl' ? 'Puertos de clientes' : label(k)) + ' · caudal en vivo';
+      $('graphKey').innerHTML = pill(simulation ? '━ Origen' : '━ Entrada RX', simulation ? 'o' : 'b') + pill(simulation ? '━ Entrega' : '━ Salida TX', 'a');
+
+      var vals = data.flatMap(function(v){ return v.slice(1); }).filter(Number.isFinite);
+      var peak = vals.length ? Math.max.apply(null, vals) : 0;
+      var rawMax = Math.max(0.05, peak * 1.18);
+      if(peak >= 3 && rawMax < 20) rawMax = 20;
+      var max = rawMax;
+
+      var W = 820, H = 220, padL = 68, padR = 20, padT = 18, padB = 34;
+      var plotW = W - padL - padR, plotH = H - padT - padB, baseY = padT + plotH;
+      var n = data.length;
+      var points = data.map(function(v, i){
+        var x = padL + (i * plotW / Math.max(1, n - 1));
+        return [x, v[1] == null ? null : baseY - plotH * (v[1] / max), v[2] == null ? null : baseY - plotH * (v[2] / max)];
+      });
+      lastPoints = points;
+
+      var svg = '<defs>'
+        + '<linearGradient id="xg1" x2="0" y2="1"><stop offset="0%" stop-color="'+(simulation?'#ffb965':'#a78bfa')+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+(simulation?'#ffb965':'#a78bfa')+'" stop-opacity=".02"/></linearGradient>'
+        + '<linearGradient id="xg2" x2="0" y2="1"><stop offset="0%" stop-color="#50e8cc" stop-opacity=".30"/><stop offset="100%" stop-color="#50e8cc" stop-opacity=".02"/></linearGradient>'
+        + '<filter id="xglow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+        + '</defs>';
+
+      for(var g=0; g<=4; g++){
+        var val = (max / 4) * g;
+        var gy = baseY - (plotH / 4) * g;
+        svg += '<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+gy.toFixed(1)+'" stroke="'+(g===0?'#3b5575':'#1e344d')+'" stroke-dasharray="'+(g===0?'':'4 4')+'" stroke-width="1"/>';
+        svg += '<text x="'+(padL-8)+'" y="'+(gy+4).toFixed(1)+'" fill="#8da7c7" font-size="11" font-family="Consolas,monospace" text-anchor="end">'+fmtMbps(val)+'</text>';
+      }
+
+      if(max >= 16){
+        var y16 = baseY - plotH * (16 / max);
+        svg += '<line x1="'+padL+'" y1="'+y16.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y16.toFixed(1)+'" stroke="#f87171" stroke-dasharray="6 4" stroke-width="1.3" opacity=".85"/>';
+        svg += '<text x="'+(W-padR-4)+'" y="'+(y16-5).toFixed(1)+'" fill="#fca5a5" font-size="10.5" font-family="Consolas,monospace" text-anchor="end">Tope R4 · 16 Mb/s</text>';
+      }
+      if(max >= 6){
+        var y5 = baseY - plotH * (5 / max);
+        svg += '<line x1="'+padL+'" y1="'+y5.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y5.toFixed(1)+'" stroke="#34d399" stroke-dasharray="5 4" stroke-width="1.2" opacity=".75"/>';
+        svg += '<text x="'+(W-padR-4)+'" y="'+(y5-5).toFixed(1)+'" fill="#6ee7b7" font-size="10.5" font-family="Consolas,monospace" text-anchor="end">Limite METER · 5 Mb/s</text>';
+      }
+
+      for(var j=1; j<=2; j++){
+        var color = j===1 ? (simulation ? '#ffb965' : '#a78bfa') : '#50e8cc';
+        var serie = points.map(function(pt){ return pt[j]==null ? null : [pt[0], pt[j]]; });
+        var valid = serie.filter(Boolean);
+        if(!valid.length) continue;
+        var d = smoothPath(serie);
+        var firstX = valid[0][0], lastPt = valid[valid.length-1];
+        if(valid.length > 1){
+          svg += '<path d="'+d+' L'+lastPt[0].toFixed(1)+' '+baseY+' L'+firstX.toFixed(1)+' '+baseY+' Z" fill="url(#xg'+j+')"/>';
+        }
+        svg += '<path d="'+d+'" stroke="'+color+'" stroke-width="'+(j===1?3.0:2.4)+'" stroke-linecap="round" stroke-linejoin="round" fill="none" '+(j===2?'stroke-dasharray="7 3"':'')+' filter="url(#xglow)"/>';
+        svg += '<circle cx="'+lastPt[0].toFixed(1)+'" cy="'+lastPt[1].toFixed(1)+'" r="6" fill="'+color+'" opacity=".25"/>';
+        svg += '<circle cx="'+lastPt[0].toFixed(1)+'" cy="'+lastPt[1].toFixed(1)+'" r="3.6" fill="'+color+'" stroke="#08111f" stroke-width="1.2"/>';
+      }
+
+      if(n < 2){
+        svg += '<text x="'+(padL+plotW/2)+'" y="'+(padT+plotH/2)+'" fill="#94a3b8" font-size="14" text-anchor="middle">'+(simulation?'Inicia el escenario para ver el caudal':'Esperando muestras en vivo del VNRT...')+'</text>';
+      } else {
+        var ticks = [0, Math.floor((n-1)/4), Math.floor((n-1)/2), Math.floor(3*(n-1)/4), n-1];
+        var used = {};
+        ticks.forEach(function(ti){
+          if(used[ti] || ti<0 || ti>=n) return;
+          used[ti] = true;
+          var tx = points[ti][0];
+          var anchor = ti===0 ? 'start' : (ti===n-1 ? 'end' : 'middle');
+          svg += '<text x="'+tx.toFixed(1)+'" y="'+(H-10)+'" fill="#94a3b8" font-size="11" font-family="Consolas,monospace" text-anchor="'+anchor+'">'+(simulation ? '+'+data[ti][0]+' s' : tm(data[ti][0]))+'</text>';
+        });
+      }
+
+      if(hoverIdx >= 0 && hoverIdx < n){
+        var hx = points[hoverIdx][0], hd = data[hoverIdx];
+        svg += '<line x1="'+hx.toFixed(1)+'" y1="'+padT+'" x2="'+hx.toFixed(1)+'" y2="'+baseY+'" stroke="#64748b" stroke-dasharray="3 3" stroke-width="1"/>';
+        var bx = hx > W - 210 ? hx - 186 : hx + 10;
+        svg += '<rect x="'+bx.toFixed(1)+'" y="'+(padT+4)+'" width="176" height="52" rx="8" fill="#0d1e36" stroke="#3b5e87" stroke-width="1"/>';
+        svg += '<text x="'+(bx+10).toFixed(1)+'" y="'+(padT+20)+'" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">'+(simulation?'t = +'+hd[0]+' s':'Hora: '+tm(hd[0]))+'</text>';
+        svg += '<text x="'+(bx+10).toFixed(1)+'" y="'+(padT+35)+'" fill="'+(simulation?'#ffb965':'#c4b5fd')+'" font-size="11" font-family="Consolas,monospace">'+(simulation?'Origen: ':'RX: ')+fmtMbps(hd[1])+'</text>';
+        svg += '<text x="'+(bx+10).toFixed(1)+'" y="'+(padT+49)+'" fill="#50e8cc" font-size="11" font-family="Consolas,monospace">'+(simulation?'Entrega: ':'TX: ')+fmtMbps(hd[2])+'</text>';
+      }
+
+      $('chart').innerHTML = svg;
+
+      var last = n ? data[n-1] : [0, null, null];
+      var v1 = last[1], v2 = last[2];
+      var stCls = 'ok', stTxt = 'NORMAL';
+      if(simulation && typeof sim !== 'undefined'){
+        if(sim.action === 'drop'){ stCls = 'bad'; stTxt = 'BLOQUEO DROP (0 Mb/s)'; }
+        else if(sim.action === 'meter'){ stCls = 'warn'; stTxt = 'LIMITADO METER (5 Mb/s)'; }
+      } else if(v1 != null && v2 != null && v1 > 1.5 && v2 < 0.2){
+        stCls = 'bad'; stTxt = 'BLOQUEO ACTIVO';
+      } else if(v2 != null && v2 >= 4.2 && v2 <= 5.8 && peak > 10){
+        stCls = 'warn'; stTxt = 'REGULADO ~5 Mb/s';
+      }
+      var kpiEl = document.getElementById('xl-kpis');
+      if(kpiEl){
+        kpiEl.innerHTML =
+          '<span class="xl-kpi">'+(simulation?'Origen: ':'RX: ')+'<b>'+fmtMbps(v1)+'</b></span>' +
+          '<span class="xl-kpi">'+(simulation?'Entrega: ':'TX: ')+'<b>'+fmtMbps(v2)+'</b></span>' +
+          '<span class="xl-kpi">Pico: <b>'+fmtMbps(peak)+'</b></span>' +
+          '<span class="xl-kpi '+stCls+'">Estado: <b>'+stTxt+'</b></span>';
+      }
+
+      var active = simulation || net.ports;
+      $('caption').innerHTML = '<small>Escala 0 – '+fmtMbps(max)+' · Pasa el cursor sobre la grafica para inspeccionar</small><span class="mono">'+(active && n ? fmtMbps(v1)+'  /  '+fmtMbps(v2) : 'Sin muestra')+'</span>';
+    };
+    try{ window.plot(); }catch(e){}
+  }
+
+  function mountBar(){
+    upgradeChart();
+    var bar = document.querySelector('.bar');
+    if(!bar || document.getElementById('xl-bar')) return;
+    var box = document.createElement('div');
+    box.id = 'xl-bar';
+    box.innerHTML =
+      '<span class="xl-tag">Panel del expositor</span>' +
+      '<button id="xl-open-browser" class="xl-nav" title="Abre un mini-navegador real que envia trafico desde H1, H2 o H3">Navegador H1 / H2 / H3</button>' +
+      '<button data-act="r1_check" title="Consulta HTTPS real desde h1 a Portal, LMS y Notas">R1/R2 · Probar acceso (h1)</button>' +
+      '<div id="xl-status"><span>Estado: <b id="xl-msg">Listo para comprobar el acceso desde H1</b></span></div>';
+    bar.parentNode.insertBefore(box, bar.nextSibling);
+
+    document.getElementById('xl-open-browser').addEventListener('click', function(){
+      window.open('/browser', 'orkestra_client_browser', 'width=960,height=720');
+    });
+
+    var btns = box.querySelectorAll('button[data-act]');
+    btns.forEach(function(b){
+      b.addEventListener('click', async function(){
+        var act = b.getAttribute('data-act');
+        try{
+          var r = await fetch('/lab/run', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:act})});
+          var j = await r.json();
+          if(!r.ok) document.getElementById('xl-msg').textContent = j.error || 'Ocupado';
+          pollLab();
+        }catch(e){
+          document.getElementById('xl-msg').textContent = 'Sin conexion con runner local';
+        }
+      });
+    });
+
+    async function pollLab(){
+      try{
+        var r = await fetch('/lab/status');
+        if(!r.ok) return;
+        var s = await r.json();
+        btns.forEach(function(b){ b.disabled = !!s.running; });
+        var msg = document.getElementById('xl-msg');
+        if(s.running){
+          var sec = Math.max(0, Math.round(s.elapsed_s || 0));
+          msg.textContent = 'Ejecutando ' + s.action + ' en el VNRT real (' + sec + ' s)...';
+        } else if(s.last_result){
+          msg.textContent = '[' + s.last_result.ts + '] ' + s.last_result.summary + ' (' + s.last_result.elapsed_s + ' s)';
+        }
+      }catch(e){}
+    }
+    setInterval(pollLab, 1200);
+    pollLab();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountBar);
+  else mountBar();
+})();
+</script>
+"""
+
+
+def _inject_html(raw_bytes: bytes) -> bytes:
+    html = raw_bytes.decode("utf-8", errors="replace")
+    panel = (BASE_DIR / "sala_panel.html").read_text(encoding="utf-8")
+    if "</body>" in html:
+        html = html.replace("</body>", INJECTED_BAR + panel + "\n</body>", 1)
+    else:
+        html += INJECTED_BAR + panel
+    return html.encode("utf-8")
+
+
+class LabHandler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def _valid_host(self) -> bool:
+        host = self.headers.get("Host", "").split(":")[0]
+        return host in ("127.0.0.1", "localhost")
+
+    def _send_json(self, code: int, obj: dict):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json(self) -> dict | None:
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+            if not 0 < n <= 8192:
+                return None
+            data = json.loads(self.rfile.read(n).decode("utf-8"))
+            return data if isinstance(data, dict) else None
+        except Exception:
+            return None
+
+    def do_GET(self):
+        if not self._valid_host():
+            return self.send_error(403)
+
+        if self.path == "/expo/status":
+            return self._send_json(200, EXPO.status())
+        if self.path == "/expo/qr.svg":
+            body = EXPO.qr
+            if not body:
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path.startswith(("/expo", "/movil")):
+            return self.send_error(404)
+
+        if self.path == "/browser":
+            body = MINI_BROWSER_HTML.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if self.path == "/lab/status":
+            with _lock:
+                payload = {
+                    "running": _state["running"],
+                    "action": _state["action"],
+                    "elapsed_s": (time.monotonic() - _state["started_at"]) if _state["running"] else 0.0,
+                    "last_result": _state["last_result"],
+                }
+            return self._send_json(200, payload)
+
+        if self.path in ("/", "/index.html"):
+            try:
+                body = _inject_html(LOCAL_LAB_HTML.read_bytes())
+            except OSError:
+                return self.send_error(503, "No se encontro lab.html")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        try:
+            req = urllib.request.Request(UPSTREAM + self.path, headers={"Host": "127.0.0.1:8765"})
+            with urllib.request.urlopen(req, timeout=4) as resp:
+                body = resp.read()
+                ctype = resp.headers.get("Content-Type", "application/octet-stream")
+                self.send_response(resp.status)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+        except Exception:
+            return self.send_error(503)
+
+    def do_POST(self):
+        if not self._valid_host():
+            return self.send_error(403)
+
+        if self.path == "/expo/control":
+            if (self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
+                    or self.headers.get_content_type() != "application/json"):
+                return self.send_error(403)
+            req = self._read_json()
+            if not req or set(req) != {"mode"}:
+                return self._send_json(400, {"error": "Solicitud inválida."})
+            return self._send_json(*EXPO.control(req["mode"]))
+
+        if self.path == "/browser/fetch":
+            req = self._read_json()
+            if not req:
+                return self._send_json(400, {"error": "JSON invalido"})
+            host = str(req.get("host", "")).lower()
+            target = str(req.get("target", "")).lower()
+            if host not in HOST_MAP or target not in TARGET_MAP:
+                return self._send_json(400, {"error": "Host o destino no permitido"})
+            try:
+                with EXPO.browsers.desktop(host):
+                    result = _browser_fetch(host, target)
+            except RuntimeError as exc:
+                return self._send_json(409, {"error": str(exc)})
+            return self._send_json(200, result)
+
+        if self.path == "/browser/auth":
+            req = self._read_json()
+            if not req:
+                return self._send_json(400, {"error": "JSON invalido"})
+            host = str(req.get("host", "")).lower()
+            mode = str(req.get("mode", "")).lower()
+            if host not in HOST_MAP or mode not in ("login", "logout"):
+                return self._send_json(400, {"error": "Parametros invalidos"})
+            try:
+                with EXPO.browsers.desktop(host):
+                    res = _browser_auth(
+                        host, mode,
+                        username=str(req.get("username", ""))[:64],
+                        password=str(req.get("password", ""))[:256],
+                    )
+            except RuntimeError as exc:
+                return self._send_json(409, {"error": str(exc)})
+            return self._send_json(200, res)
+
+        if self.path != "/lab/run":
+            return self.send_error(404)
+
+        req = self._read_json()
+        if not req:
+            return self._send_json(400, {"error": "JSON invalido"})
+        action = str(req.get("action", "")).strip()
+
+        if action != "r1_check":
+            return self._send_json(400, {"error": "Accion no autorizada"})
+
+        with _lock:
+            if _state["running"]:
+                return self._send_json(409, {"error": f"Ya hay una prueba en curso ({_state['action']})"})
+            _state["running"] = True
+            _state["action"] = action
+            _state["started_at"] = time.monotonic()
+
+        threading.Thread(target=_execute_access_check, daemon=True).start()
+        return self._send_json(202, {"status": "started", "action": action})
+
+
+class PresenterServer(ThreadingHTTPServer):
+    allow_reuse_address = False
+
+
+def launch(open_browser=False, port=None):
+    import webbrowser
+
+    # Evita abrir por error el runner antiguo de otra carpeta.
+    ports = (port,) if port is not None else (LISTEN_PORT, 8768)
+    local_http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    if open_browser:
+        for port in ports:
+            url = f"http://{LISTEN_HOST}:{port}/"
+            try:
+                with local_http.open(url + "expo/status", timeout=1) as response:
+                    if json.loads(response.read(4096)).get("version") == "orkestra-sala-4":
+                        webbrowser.open(url)
+                        return
+            except (OSError, ValueError, AttributeError):
+                pass
+    for port in ports:
+        try:
+            server = PresenterServer((LISTEN_HOST, port), LabHandler)
+        except OSError:
+            continue
+        url = f"http://{LISTEN_HOST}:{port}/"
+        print(f"Orkestra Net Lab en {url} (browser: /browser)", flush=True)
+        if open_browser:
+            webbrowser.open(url)
+        with server:
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+            finally:
+                EXPO.control("off")
+        return
+    raise SystemExit("Los puertos del panel están ocupados: "+", ".join(map(str,ports)))
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--abrir', action='store_true')
+    parser.add_argument('--port', type=int)
+    options = parser.parse_args()
+    if options.port is not None and not 1024 <= options.port <= 65535:
+        parser.error('El puerto debe estar entre 1024 y 65535.')
+    launch(options.abrir, options.port)

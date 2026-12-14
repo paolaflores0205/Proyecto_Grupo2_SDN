@@ -1,0 +1,188 @@
+<style>
+#sala-open{display:flex;align-items:center;gap:7px;color:var(--a);border-color:#2a6b70;background:#0c2d38}
+#sala-open svg{height:18px;width:15px}
+#sala{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:9px 0;padding:10px 15px;border:1px solid #265466;border-radius:16px;background:linear-gradient(102deg,#0e303c,#101e34 60%)}
+#sala p{font-size:13px;margin-top:3px}
+#sala .sala-info{flex:1;min-width:210px}
+#sala-code{font:700 33px var(--mono);letter-spacing:4px;color:var(--a)}
+#sala .sala-pair{display:flex;align-items:center;gap:12px}
+#sala-qr{padding:0;border:0;line-height:0;overflow:hidden}
+#sala img{width:84px;height:84px}
+#sala a,#sala button{font-size:13px}
+#sala-setup{display:flex;gap:9px;align-items:center;flex-wrap:wrap;flex:1}
+#sala-error{color:#ffba85;flex-basis:100%}
+#sala-stop{border-color:#a7505f;color:#ffb6bc;background:#392534}
+#sala-join{text-align:center;max-width:min(92vw,530px)}
+#sala-join img{display:block;width:min(69vw,360px);margin:15px auto;border-radius:14px}
+#sala-big{font:700 54px var(--mono);letter-spacing:7px;color:var(--a)}
+.sala-turno header nav,.sala-turno #replay-controls,.sala-turno #modules{display:none}
+.sala-turno #feed button{pointer-events:none}
+.sala-turno #sala{border-color:var(--a)}
+.sala-turno #inspect .guide{font-size:17px;line-height:1.5}
+.sala-turno #drawing .picked .halo{stroke-width:3px}
+@media(min-width:1031px) and (max-height:790px){.sala-turno .grid{grid-template-rows:330px 180px}#sala{margin:5px 0;padding:7px 12px}}
+@media(max-width:1030px){
+ #sala{padding:10px;gap:9px}
+ #sala .sala-info{flex-basis:60%}
+ #sala #sala-stop{margin-left:auto}
+ #sala:not([hidden])~.grid #drawing{min-width:0;min-height:0;height:auto;max-height:none}
+ #sala:not([hidden])~.grid .scroll{overflow:visible}
+}
+</style>
+<button id="sala-open" aria-controls="sala" aria-expanded="false">
+ <svg viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1.5" y="1" width="13" height="20" rx="3"/><path d="M6 17.4h4"/></svg>
+ <span>Celulares</span>
+</button>
+<section id="sala" aria-label="Sala de celulares" hidden>
+ <div id="sala-setup">
+  <div class="sala-info"><h3>Participa desde tu celular</h3>
+   <p>Activa la zona móvil de Windows y conecta los celulares a esa red. Cada visitante puede reservar H1, H2 o H3 para usar Portal, LMS, Notas y Sistema administrativo según su rol. Los retos de R3, R4 y R5 reproducen evidencia.</p>
+   <p>Para probar en esta laptop, elige «Ensayar aquí».</p>
+  </div>
+  <button id="sala-test">Ensayar aquí</button><button id="sala-host" class="primary">Usar mi hotspot</button>
+  <span id="sala-error" hidden role="alert"></span>
+ </div>
+ <div class="sala-pair" id="sala-entry" hidden>
+  <button id="sala-qr" title="Ampliar el QR" hidden><img alt="Ampliar QR de la sala"></button>
+  <div><small id="sala-label">Código</small><div id="sala-code"></div><p id="sala-time"></p></div>
+ </div>
+ <div class="sala-info" id="sala-status" hidden>
+  <h2 id="sala-title" aria-live="polite"></h2>
+  <p id="sala-info"></p><p id="sala-count"></p>
+ </div>
+ <a id="sala-link" target="_blank" rel="noopener noreferrer" hidden>Abrir celular de prueba ↗</a>
+ <button id="sala-stop" hidden>Apagar sala</button>
+ <div id="sala-lost" class="o" role="alert" hidden>Se perdió la conexión con el panel. Comprueba que el programa siga abierto.</div>
+</section>
+<dialog id="sala-join">
+ <div class="row"><h2>Únete al reto</h2><button id="sala-close">Cerrar ×</button></div>
+ <p>Conéctate al Wi-Fi del stand y escanea este QR.</p>
+ <img alt="Escanea para entrar a Orkestra Net">
+ <small>Código de la sala</small><div id="sala-big"></div>
+ <p id="sala-address"></p>
+</dialog>
+<script>
+(()=>{
+ const by=id=>document.getElementById('sala-'+id), panel=$('sala')
+ document.querySelector('header .inline').prepend(by('open'))
+ document.querySelector('header').after(panel)
+ let active=false,busy=false,expanded=false,previous=null,lastStep='',timerId=0,epoch=0
+ function toggle(open){
+  expanded=open
+  panel.hidden=!open&&!active
+  by('open').setAttribute('aria-expanded',String(!panel.hidden))
+ }
+ by('open').onclick=()=>{
+  if(active && !by('qr').hidden)by('join').showModal()
+  else if(active)panel.scrollIntoView({block:'nearest'})
+  else toggle(!expanded)
+ }
+ by('qr').onclick=()=>by('join').showModal()
+ by('close').onclick=()=>by('join').close()
+
+ // Una ronda usa el mismo mapa y las mismas mediciones que «Repetir evidencia».
+ function follow(round){
+  if(!round){
+   if(!previous)return
+   document.body.classList.remove('sala-turno')
+   $('feed').inert=false
+   const old=previous
+   previous=null;lastStep=''
+   requirement=old.module
+   if(old.replay){
+    startReplay();replayCase=old.name;$('replay-case').value=old.name;showReplayStep(old.step)
+   }else{
+    setMode(true)
+    if(!old.sim)setMode(false)
+   }
+   return
+  }
+  const key=round.id+'-'+round.step
+  if(lastStep===key)return
+  if(!previous){
+   previous={module:requirement,sim:simulation&&!$('live').disabled,replay:replaying,name:replayCase,step:replayStep}
+   document.body.classList.add('sala-turno')
+   $('feed').inert=true
+  }
+  if(by('join').open)by('join').close()
+  lastStep=key
+  if(!replaying||replayCase!==round.case||round.step===0){
+   requirement=round.case.slice(0,2)
+   startReplay()
+   replayCase=round.case
+  }
+  $('mode').textContent=round.simulated?'Reto · Simulación local':'Reto · Repetición del VNRT'
+  showReplayStep(round.step)
+ }
+ function render(data){
+  const wasActive=active
+  active=data.mode!=='off'
+  by('setup').hidden=active
+  for(const id of ['entry','status','stop'])by(id).hidden=!active
+  by('link').hidden=!active||!data.preview
+  by('qr').hidden=!data.qr
+  by('open').querySelector('span').textContent=active?'Sala · '+data.online:'Celulares'
+  toggle(wasActive&&!active?false:expanded)
+  follow(data.round)
+  if(!active){
+   if(by('join').open)by('join').close()
+   if(wasActive){
+    by('code').textContent=by('big').textContent=''
+    by('link').removeAttribute('href')
+   }
+   return
+  }
+  if(data.qr&&(!wasActive||by('address').textContent!==data.url)){
+   for(const box of ['qr','join'])by(box).querySelector('img').src='/expo/qr.svg'
+  }
+  by('address').textContent=data.url
+  by('label').textContent=data.preview?'Ensayo local':'Código de sala'
+  by('time').textContent='Cambia en '+data.rotate+' s'
+  by('big').textContent=by('code').textContent=data.code
+  if(data.preview)by('link').href=data.url
+  const round=data.round
+  by('title').textContent=round?round.case.slice(0,2).toUpperCase()+' · '+round.name+' · '+round.left+' s':
+   data.pair?'¡Falta un compañero! Elige «En equipo» en '+data.pair+' s':
+   data.preview?'Abre una pestaña por participante':'Conéctate al Wi-Fi del stand '+(data.qr?'y escanea el QR':'y abre el enlace')
+  by('info').textContent=round?round.title+' · Paso '+(round.step+1)+' de '+round.steps:
+   data.preview?'Abre dos celulares de prueba para ensayar «En equipo».':data.url
+  by('count').textContent=data.online+' en sala  ·  '+data.queued+' en cola  ·  '+(data.played===1?'1 reto completado':data.played+' retos completados')+'  ·  '+
+   (data.switches?data.switches+'/5 switches con datos del VNRT':'Sin lectura reciente del VNRT')+
+   ' · Navegador: '+(data.browser?.available??0)+'/3 equipos libres'
+ }
+ async function refresh(mode){
+  if(busy)return
+  const id=++epoch
+  clearTimeout(timerId)
+  if(mode){
+   busy=true
+   by('test').disabled=by('host').disabled=by('stop').disabled=true
+   by('host').textContent=mode==='hotspot'?'Buscando hotspot…':'Usar mi hotspot'
+   by('error').hidden=true
+  }
+  try{
+   const res=await fetch(mode?'/expo/control':'/expo/status',mode?
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode})}:
+    {cache:'no-store',signal:AbortSignal.timeout(4500)})
+   const data=await res.json()
+   if(id!==epoch)return
+   by('lost').hidden=true
+   if(!res.ok){by('error').textContent=data.error;by('error').hidden=false;return}
+   render(data)
+  }catch{
+   if(id===epoch){by('lost').hidden=false;toggle(true);follow(null)}
+  }finally{
+   if(id===epoch){
+    busy=false
+    by('test').disabled=by('host').disabled=by('stop').disabled=false
+    by('host').textContent='Usar mi hotspot'
+    timerId=setTimeout(()=>refresh(),active?850:4000)
+   }
+  }
+ }
+ by('test').onclick=()=>refresh('preview')
+ by('host').onclick=()=>refresh('hotspot')
+ by('stop').onclick=()=>refresh('off')
+ refresh()
+})()
+</script>

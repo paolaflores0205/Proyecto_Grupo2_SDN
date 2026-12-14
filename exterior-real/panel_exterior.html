@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis servicios · Campus Virtual</title><link rel="stylesheet" href="/static/portal.css"></head>
+<body><header class="topbar"><div class="topbar-inner"><div class="brand-crest">CV</div>
+<div class="brand-title"><strong>Campus Virtual Universitario</strong><small>Acceso exterior de la exposición</small></div></div></header>
+<main class="wrap"><section class="hero-bar"><div><p class="eyebrow">Sesión activa</p>
+<h1>Hola, {{ user.display_name }}</h1><p>{{ user.username }} · {{ user.role_label }}</p></div>
+<form action="/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary" type="submit">Cerrar sesión</button></form></section>
+<p>Selecciona un servicio disponible para tu perfil.</p><div class="resource-cards">
+{% for resource in resources %}<article class="res-card {{ 'is-active' if resource.allowed else 'is-denied' }}"><div><h2>{{ resource.name }}</h2>
+<p>{{ 'Disponible para tu cuenta.' if resource.allowed else 'Tu perfil no tiene acceso a este servicio.' }}</p></div>
+<div class="res-foot">{% if resource.allowed %}<a class="btn" href="{{ resource.url }}">Ingresar</a>{% else %}<span class="res-locked">Restringido por perfil</span>{% endif %}</div></article>{% endfor %}</div>
+</main><footer>Plataforma de demostración académica · Grupo 2</footer></body></html>

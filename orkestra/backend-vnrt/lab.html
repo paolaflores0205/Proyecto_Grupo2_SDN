@@ -1,0 +1,429 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orkestra Net · Laboratorio de ciberseguridad</title>
+<style>
+:root{--bg:#070e19;--card:#101c2d;--border:#23364c;--a:#50e8cc;--b:#af99ff;--o:#ffb965;--r:#ff7c84;--txt:#eef5ff;--dim:#a2b5cb;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(100% 100% at 40% 10%,#0f2136,transparent 75%),var(--bg);color:var(--txt);font:15px/1.38 'Segoe UI',Arial,sans-serif;min-height:100vh}
+button,select,a,input{accent-color:var(--a);font:inherit;color:inherit;cursor:pointer}button,select,a{background:#19293e;border:1px solid #34455e;border-radius:10px;padding:8px 13px;text-decoration:none;font-size:14px;font-weight:600}button:hover,select:hover,a:hover{border-color:var(--a);color:white}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--a)}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--a);color:#092a2c;border-color:transparent}button.stop{color:var(--o)}option{color:white;background:var(--card)}
+header,.row,nav,.inline{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.inline{justify-content:start}
+main{max-width:1710px;margin:auto;padding:0 2.3vw 22px}header{padding:17px 0;border-bottom:1px solid var(--border)}.logo{font-size:23px;font-weight:720;letter-spacing:-1px;display:flex;align-items:center;gap:9px}.logo svg{width:33px}.logo span{color:var(--a)}
+nav{padding:4px;border:1px solid var(--border);border-radius:13px;background:#08111e;gap:4px}nav button{background:none;border:1px solid transparent;color:var(--dim);padding:7px 20px}nav .on{color:var(--a);border-color:#28605b;background:#103738}nav #sim.on{color:#d1c4ff;border-color:#584791;background:#30254d}
+small,.eyebrow{color:var(--dim);font:600 12px/1.4 var(--mono);letter-spacing:1.2px;text-transform:uppercase}.a{color:var(--a)}.b{color:var(--b)}.o{color:var(--o)}.r{color:var(--r)}p,h1,h2,h3{margin:0}h1{font-size:clamp(22px,2vw,32px);letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.35px}h3{font-size:15px}.muted,p{color:var(--dim);font-size:14px}.bar{margin:14px 0}.pill{font-size:13px;font-weight:600;background:#1b3043;padding:5px 10px;border-radius:20px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(365px,1fr);gap:14px}.card{border:1px solid var(--border);border-radius:18px;background:var(--card);min-width:0;overflow:hidden}.space{padding:17px 19px}.map{background:radial-gradient(circle at 49% 47%,#15395475,transparent 65%),radial-gradient(#23395199 1px,transparent 1px) 0 0/19px 19px,#0b1929;display:flex;flex-direction:column}.map>.row{padding:14px 18px 0}
+#drawing{width:100%;display:block;max-height:49vh;min-height:310px}.scroll{display:flex;flex:1;align-items:center}.legend{font-size:13px;color:#b4c5d8;display:flex;gap:8px 19px;flex-wrap:wrap;padding:10px 18px;background:#0e1c2d;border-top:1px solid var(--border)}.legend span:before{content:'━';margin-right:5px}.legend span:nth-child(2):before{content:'┄'}#drawing text{fill:#e0ecff;text-anchor:middle;font:600 14px 'Segoe UI',sans-serif;pointer-events:none;paint-order:stroke;stroke:#0b1929;stroke-width:4;stroke-linejoin:round}#drawing .meta{fill:#abc1dc;font:12px var(--mono)}.node{cursor:pointer;outline:none}.node .halo{fill:#183e53;opacity:0}.node:hover .halo,.node:focus .halo,.node.picked .halo{opacity:1;stroke:var(--a);stroke-width:1.5}.node.picked .base{filter:drop-shadow(0 0 9px #4decd365)}.node .flag{fill:#192b43;stroke:#416789;stroke-width:1.2}.node.picked .flag{stroke:var(--a)}.stream{stroke-dasharray:4 19;animation:travel 1s linear infinite;stroke-linecap:round}.wire{fill:none;stroke-linejoin:round;pointer-events:none}.click{cursor:pointer;stroke:transparent;stroke-width:17;fill:none}.click:hover{stroke:#83d6f62b}#drawing .flowlabel{font:600 12px var(--mono);fill:#65f9d4}
+@keyframes travel{to{stroke-dashoffset:-46}}.metricgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.metric{background:#0b1625;border:1px solid #203449;border-radius:11px;padding:10px 12px;min-width:0}.metric strong{display:block;font:600 21px 'Segoe UI';letter-spacing:-.6px;overflow-wrap:anywhere}
+.line{padding:8px 0;border-top:1px solid var(--border);font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:6px}.line button{padding:4px 9px}.line b{font-weight:600}.mono{font:13px var(--mono);color:#c7dbf0}#inspect{margin-top:12px}#inspect h2{font-size:22px}#inspect p{margin:6px 0}#inspect table{width:100%;border-collapse:collapse;text-align:left;font:13px var(--mono)}th,td{padding:7px 3px;border-bottom:1px solid var(--border)}th{color:var(--dim)}
+#controls{padding:13px 17px;background:linear-gradient(96deg,#251e42,#141e30);border:1px solid #504571;border-radius:15px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}#controls label{display:grid;gap:4px;font-size:13px;color:#d1c7ef}#controls select{color:white;background:#251e42;border-color:#554976}#controls .slider{flex:1;min-width:135px}input[type=range]{width:100%;margin:5px 0;accent-color:var(--b)}#controls .primary{background:#bca8ff;color:#241a40}
+[hidden]{display:none!important}.chart{display:block;width:100%;height:155px;margin-top:10px;overflow:visible}#feed{max-height:252px;overflow-y:auto;margin-top:8px}.event{display:grid;grid-template-columns:auto 11px 1fr;column-gap:12px;align-items:baseline;padding:8px 0}.event p{font-size:13px;margin-top:2px}.event time{font:12px var(--mono);color:var(--dim)}.event i{height:9px;width:9px;border-radius:10px;background:currentColor;box-shadow:0 0 12px currentColor}.event button{background:transparent;border:none;padding:0;font-size:inherit;color:inherit;text-align:left}.foot{margin-top:12px;font-size:13px}.track{background:#2b3d56;border-radius:10px;height:6px;margin:6px 0 12px;overflow:hidden}.track i{height:100%;display:block;border-radius:10px;transition:width .5s}.guide{background:#14293b;border-left:3px solid var(--a);padding:11px 14px;margin-top:11px;border-radius:6px;color:#dae8fa;font-size:14px}
+dialog{background:var(--card);color:var(--txt);border:1px solid #4c637f;border-radius:20px;max-width:min(94vw,680px);padding:25px}dialog::backdrop{background:#030813bc}dialog p{margin:14px 0;font-size:16px}body.simulated .map{border-color:#574a7c}body.simulated #mode{color:#c9b6ff}body.simulated .guide{border-color:var(--b)}
+@media(min-width:1350px){.card.space{padding:18px 22px}}@media(max-width:1030px){.grid{grid-template-columns:1fr}.scroll{overflow:auto}#drawing{max-height:unset}#tele{grid-row:3}}@media(max-width:670px){main{padding:0 12px 15px}header{gap:10px}#drawing{min-width:725px}nav{order:3;width:100%}nav button{flex:1;padding:8px 2px}.logo{font-size:19px}header button{padding:7px}.space{padding:13px}.inline{gap:6px}#controls{gap:10px}.bar{gap:5px}h1{font-size:23px}.metric strong{font-size:19px}}@media(prefers-reduced-motion:reduce){.stream{animation:none}}
+#caption small{text-transform:none;letter-spacing:.3px}
+@media(min-width:1031px) and (max-height:950px){
+main{padding-inline:1.6vw}.grid{gap:10px;grid-template-rows:minmax(330px,calc(100vh - 404px)) 210px}
+header{padding:7px 0}.bar{margin:7px 0}.bar h1{font-size:21px}#mode{display:none}.space{padding:11px 15px}
+#controls{padding:6px 13px;margin-bottom:9px;gap:10px}#controls select{padding:5px 7px;font-size:13px}
+.map>.row{padding:7px 13px 0}.legend{padding:6px 13px}#drawing{min-height:0;height:100%;max-height:100%}.scroll{min-height:0}
+.chart{height:120px;margin:5px 0}.metricgrid{margin:8px 0;gap:6px}.metric{padding:5px 10px}.metric strong{font-size:18px}.line{padding:5px 0}.guide{margin-top:6px;padding:7px 10px}#inspect{margin-top:5px}#inspect h2{font-size:19px}
+#feed{height:156px}.space{overflow:auto}#drawing text{font-size:16px}#drawing text.meta{font-size:13px}
+body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 210px}
+}
+@media(min-width:1031px) and (max-width:1220px){#controls label{font-size:12px}#controls button{padding:6px 7px}}
+#modules{gap:4px}#modules button{padding:6px 11px;color:#bed0e5;background:#0b1625}#modules .chosen{color:var(--a);border-color:var(--a)}.simulated #modules .chosen{color:#d3c3ff;border-color:var(--b)}#controls{gap:10px}#controls button{padding:7px 10px}#controls .slider{min-width:100px}#controls select{max-width:220px}#controls label{gap:3px}#feed time{max-width:72px}#title{display:none}
+@media(max-width:1350px){#controls{gap:6px}#controls select,#controls button{font-size:13px;padding:6px}#controls .inline{gap:5px}}
+</style>
+<main>
+<header><div class="logo"><svg viewBox="0 0 40 40"><g stroke="#50e8cc" stroke-width="2" fill="#102439"><path d="M6 11L20 4L34 11V29L20 36L6 29Z M6 11L20 20L34 11M20 20V36"/><circle cx="20" cy="20" r="4" fill="#50e8cc"/><circle cx="6" cy="11" r="3"/><circle cx="34" cy="11" r="3"/><circle cx="20" cy="36" r="3"/></g></svg><div>Orkestra <span>Net</span></div></div>
+<nav><button id="live" onclick="setMode(false)">◉ &nbsp; VNRT en vivo</button><button id="sim" onclick="setMode(true)">◇ &nbsp; Simulador</button></nav>
+<div class="inline"><button onclick="$('help').showModal()">Guía</button><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()" title="Pantalla completa">⛶</button></div></header>
+<div class="bar row"><div><small id="mode"></small><h1 id="title"></h1></div><div class="inline" id="modules"><button id="tabr3" onclick="moduleChange('r3')">R3 · Interior</button><button id="tabr4" onclick="moduleChange('r4')">R4 · Sobrecarga</button><button id="tabr5" onclick="moduleChange('r5')">R5 · Perímetro</button></div><div class="inline" id="summary"></div></div>
+<div id="controls" hidden>
+<label>Origen<select id="client" onchange="reset(this.value)"><option value="h2">H2</option><option value="h1">H1</option><option value="h3">H3</option></select></label>
+<label>Destino<select id="dest" onchange="reset(this.value)"><option value="h5">H5 · Aula virtual</option><option value="h4">H4 · Notas</option></select></label>
+<label>Escenario<select id="pattern" onchange="reset()"><option value="volume">Sobrecarga</option><option value="burst">Ráfaga anómala</option></select></label>
+<label class="slider"><span>Intensidad &nbsp; <b id="int"></b></span><input type="range" id="strength" min="0" max="100" value="85" oninput="$('int').textContent=this.value+'%'"></label>
+<label>Respuesta<select id="guard"><option value="yes">Automática</option><option value="no">Solo observar</option></select></label>
+<label>Señal interna<select id="r3kind" onchange="reset()"><option value="scan">Exploración de puertos</option><option value="sweep">Exploración de equipos</option><option value="group">Actividad coordinada</option><option value="id">Identidad no verificada</option></select></label>
+<label>Señal externa<select id="r5kind" onchange="reset()"><option value="medium">Alerta media</option><option value="high">Alerta alta</option><option value="low">Alerta baja</option><option value="feed">Lista de bloqueo</option><option value="trust">Origen de confianza</option></select></label>
+<div class="inline"><button id="eventBtn" class="primary" onclick="trigger()">+ Simular alerta</button><button id="delay" onclick="fast()">Avanzar</button><button id="start" class="primary" onclick="run()">▶ Iniciar</button><button id="finish" onclick="finish()">Retirar carga</button><button id="skip" onclick="fast()">Ir al vencimiento</button><button onclick="reset()" title="Reiniciar escenario">↺</button></div>
+</div>
+<div class="grid">
+<section class="card map"><div class="row"><h2>Topología del campus</h2><span id="badge" class="pill"></span></div>
+<div class="scroll"><svg viewBox="0 0 880 410" id="drawing" aria-label="Topología interactiva de catorce equipos">
+<defs>
+<linearGradient id="top" x2=".8" y2="1"><stop stop-color="#346c96"/><stop offset="1" stop-color="#19324f"/></linearGradient>
+<linearGradient id="screen" x2=".7" y2="1"><stop stop-color="#227d89"/><stop offset="1" stop-color="#112941"/></linearGradient>
+<linearGradient id="vio"><stop stop-color="#a493ff"/><stop offset="1" stop-color="#6247b3"/></linearGradient>
+<g id="device-sw" stroke="#8bc9ff" stroke-width="1.3" stroke-linejoin="round"><path fill="#112338" d="M-32-4L4-16L32-6V8L-4 20L-32 9Z"/><path fill="url(#top)" d="M-32-4L4-16L32-6L-4 7Z"/><path fill="#235076" d="M-32-4L-4 7V20L-32 9Z"/><path d="M-4 6V20M-17-3l18-6-5-1m20 6L-2 2l6 1" fill="none"/><path stroke="#62fadd" stroke-dasharray="3 2" stroke-width="4" d="M0 12L26 3"/></g>
+<g id="device-pc" stroke="#75dcdb" stroke-width="1.5" stroke-linejoin="round"><path fill="#172e46" d="M-20-18H20V10H-20ZM-20 10L-27 17H27L20 10Z"/><rect x="-16" y="-14" width="32" height="20" rx="1" fill="url(#screen)" stroke="none"/><path d="M-12-3H-6L-3-8L2 2L6-3H13M-5 14H5" fill="none"/></g>
+<g id="device-server" stroke="#93d7ff" stroke-width="1.4" stroke-linejoin="round"><path d="M-17-15L4-23L18-17V17L-4 24L-17 17Z" fill="#152a44"/><path fill="url(#top)" d="M-17-15L4-23L18-17L-4-9Z"/><path d="M-4-9V24M-4 1L18-6M-4 12L18 5" fill="none"/><path stroke="#55f8d1" stroke-width="3" d="M1-5L7-7M1 6L7 4M1 17L7 15"/></g>
+<g id="device-ids" stroke="#cab9ff" stroke-width="2"><path fill="url(#vio)" d="M0-23L20-15V-1Q19 14 0 23Q-19 14-20-1V-15Z"/><path d="M-13-2Q0-15 13-2Q0 11-13-2Z" fill="#2b2558"/><circle cy="-2" r="4" fill="#ddd4ff"/></g>
+<g id="device-gw" fill="#193453" stroke="#a4ccff" stroke-width="1.7"><circle r="19"/><ellipse rx="9" ry="19"/><path d="M-19 0H19M-15-11Q0-6 15-11M-15 11Q0 6 15 11" fill="none"/></g>
+<g id="device-ctrl" stroke="#b6acff" fill="#383363" stroke-width="1.6"><path d="M0-23L21-11V12L0 23L-21 12V-11Z"/><path d="M0-12V0L-11 8M0 0L11 8"/><circle cy="-11" r="4"/><circle cx="-11" cy="8" r="4"/><circle cx="11" cy="8" r="4"/><circle r="4" fill="#d6d1ff"/></g>
+</defs><g id="wires"></g><g id="signal" style="display:none"><path class="wire stream" stroke="#bf9eff" stroke-width="3" d="M244 30H80L160 78V175L245 222"/><text x="162" y="20" class="meta">OpenFlow</text></g><g id="devices"></g></svg></div>
+<div class="legend"><span class="a">Tráfico</span><span>Respaldo</span><span class="b">Copia al IDS</span><span class="o">Limitación</span><span class="r">Bloqueo</span></div></section>
+<section class="card space"><div class="row"><small>Inspector de VM</small><select id="choose" aria-label="Equipo" onchange="choose(this.value)"></select></div><div id="inspect"></div></section>
+<section id="tele" class="card space"><div class="row"><h2 id="graphTitle"></h2><div id="graphKey" class="inline"></div></div><svg class="chart" id="chart" viewBox="0 0 700 155" preserveAspectRatio="none"></svg><div class="row" id="caption"></div></section>
+<section class="card space"><div class="row"><h2>Secuencia de eventos</h2><small id="clock"></small></div><div id="feed"></div></section>
+</div>
+<div class="row foot"><p class="foot" id="note"></p><div class="inline"><a id="old" href="/mapa" target="_blank" rel="noopener">Mapa de puertos ↗</a><a id="role" href="/retos" target="_blank" rel="noopener">Retos R1 y R2 ↗</a></div></div>
+</main>
+<dialog id="help"><div class="row"><h2>Cómo presentar el laboratorio</h2><button onclick="$('help').close()">Cerrar ×</button></div>
+<p><b class="a">VNRT en vivo</b> · Selecciona una VM o un enlace. Los clientes muestran el tráfico que entra y sale del switch, su sesión y los permisos del rol. En SW2 puedes contrastar paquetes, tablas y acciones con la decisión que comunica la app. La lectura proviene de Floodlight y puede tener varios segundos de retraso.</p>
+<p>Los caudales son variaciones entre contadores e incluyen tráfico de control. Una regla compartida puede corresponder a varios clientes. En Suricata aparecen las alertas que llegaron a R4 y los puertos que envían copias al IDS. La ausencia de alertas no demuestra que no haya tráfico.</p>
+<p><b class="b">Simulador local</b> · Elige el cliente, el servicio y el escenario. Inicia la prueba, mueve la intensidad y compara la respuesta automática con «Solo observar». Selecciona la app, Floodlight o SW2 desde la secuencia para recorrer la decisión. Retira la carga y mira la recuperación.</p>
+<p><b>R3</b> · Simula una señal interna. Tras cada vencimiento, repite con la misma identidad. <b>R5</b> · Compara alertas medias agrupadas y separadas. Los botones de avance solo afectan al reloj local.</p><p><b>R4</b> · Con «Ráfaga anómala», espera el DROP y salta al vencimiento. Pulsa «Repetir» sin cambiar el par. Reiniciar o cambiar de escenario borra el historial simulado.</p><p>El modelo didáctico usa tiempos y cifras sintéticos. Cambiar de modo reinicia la simulación. Ningún control ejecuta comandos, inyecta paquetes ni altera reglas del VNRT.</p></dialog>
+<script>
+const $=id=>document.getElementById(id),offline=location.protocol==='file:',fmt=x=>x==null?'—':x.toLocaleString('es-PE',{maximumFractionDigits:1}),rate=n=>n==null?'—':n>=1?fmt(n)+' Mb/s':n>=.001?fmt(n*1000)+' kb/s':fmt(n*1e6)+' b/s',tm=t=>new Date(t*1000).toLocaleTimeString('es-PE',{timeZone:'America/Lima',hour12:false})
+const nodes={
+ h1:[80,128,'H1','Cliente','pc'],h2:[80,222,'H2','Cliente','pc'],h3:[80,316,'H3','Cliente','pc'],
+ sw2:[245,222,'SW2','Acceso','sw'],sw1:[438,149,'SW1','Principal','sw'],sw3:[637,222,'SW3','Servicios','sw'],sw4:[438,284,'SW4','Respaldo','sw'],sw5:[438,44,'SW5','Perímetro','sw'],
+ h4:[794,148,'H4','Notas y Adm.','server'],h5:[794,292,'H5','Aula virtual','server'],
+ app:[244,44,'APP','Políticas','server'],ctrl:[80,44,'Floodlight','Control SDN','ctrl'],gw:[637,44,'Gateway','Salida','gw'],ids:[438,368,'Suricata','Sensor IDS','ids']}
+const edges=[
+ ['h1','sw2','2.3'],['h2','sw2','2.4'],['h3','sw2','2.5'],['sw2','sw1','2.1','1.1'],['sw1','sw3','1.2','3.1'],['sw1','sw5','1.3','5.1'],['sw5','app','5.4'],['sw5','gw','5.3'],['sw3','h4','3.3'],['sw3','h5','3.4'],['sw2','sw4','2.2','4.1',1],['sw4','sw3','4.2','3.2',1],['sw4','sw5','4.3','5.2',1,'438 284L541 244V90L438 44'],['sw2','ids','2.6',null,2,'245 222V368H438'],['sw3','ids','3.5',null,2,'637 222V368H438'],['sw5','ids','5.6',null,2,'438 44L346 94V323L438 368']]
+const label=k=>nodes[k]?.[2]||'Campus',pos=k=>nodes[k].slice(0,2).join(' '),isSW=k=>k.startsWith('sw'),port=k=>'SW'+k[0]+' · P'+k[2],pill=(s,c='')=>'<span class="pill '+c+'">'+s+'</span>',line=(a,b)=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>',metric=(a,b,c='')=>'<div class="metric"><small>'+a+'</small><strong class="'+c+'">'+b+'</strong></div>',pair=(...a)=>'<div class="metricgrid">'+a.join('')+'</div>',tip=s=>'<div class="guide">'+s+'</div>',jump=(key,t)=>'<button onclick="choose(\''+key+'\')">'+t+'</button>'
+$('choose').innerHTML=Object.entries(nodes).map(([k,v])=>'<option value="'+k+'">'+v[2]+' · '+v[3]+'</option>').join('')
+$('devices').innerHTML=Object.entries(nodes).map(([k,[x,y,t,d,icon]])=>'<g id="vm'+k+'" class="node" transform="translate('+x+' '+y+')" role="button" tabindex="0" aria-label="'+t+'" onclick="choose(\''+k+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();choose(\''+k+'\')}"><rect class="halo" x="-60" width="120" y="-37" height="79" rx="17"/><use class="base" href="#device-'+icon+'" y="-10"/><text y="23">'+t+'</text><text y="37" class="meta">'+d+'</text><g id="flag'+k+'"></g></g>').join('')
+$('wires').innerHTML=edges.map(([a,b,k,peer,t,path],i)=>{let d='M'+(path||pos(a)+'L'+pos(b));return '<g id="edge'+i+'"><path class="click" d="'+d+'" onclick="inspectLink('+i+')"/><path d="'+d+'" class="wire" stroke="'+(t===2?'#886ac8':t?'#526887':'#436587')+'" stroke-width="2" stroke-dasharray="'+(t===2?'2 6':t?'7 6':'none')+'"/><path class="wire stream" d="'+d+'"/><text class="flowlabel" x="'+((nodes[a][0]+nodes[b][0])/2)+'" y="'+((nodes[a][1]+nodes[b][1])/2-10)+'"></text></g>'}).join('')
+let simulation=false,selected='h2',link=-1,net={},live={},samples=[],log=[],gen=0,timer,sim,tracked=new Map(),lastSample=0,cacheKey=''
+const client=()=>$('client').value,dest=()=>$('dest').value,values=()=>net.ports?.values||{},total=v=>v?.[0]==null?null:(v[0]+v[1])*8e-6
+function choose(k){selected=k;link=-1;draw()}
+function inspectLink(i){link=i;selected=isSW(edges[i][0])?edges[i][0]:edges[i][1];draw()}
+function keyFor(k){return edges.find(e=>e[0]===k||e[1]===k)?.[2]}
+let requirement='r4'
+const r5=()=>requirement==='r5',r4=()=>requirement==='r4',point=()=>r5()?'sw5':'sw2'
+const incidentNames=['Exploración de puertos','Exploración de equipos','Actividad coordinada']
+const verdicts=['Sin bloqueo','Bloqueo verificado','Instalación sin confirmar']
+function moduleChange(id){
+ requirement=id
+ for(const id of ['r3','r4','r5'])$('tab'+id).classList.toggle('chosen',id===requirement)
+ for(const item of ['client','dest'])$(item).parentElement.hidden=r5()
+ for(const item of ['pattern','strength','guard'])$(item).parentElement.hidden=!r4()
+ $('r3kind').parentElement.hidden=requirement!=='r3'
+ $('r5kind').parentElement.hidden=!r5()
+ $('finish').hidden=!r4();$('eventBtn').hidden=r4();$('delay').hidden=r4()
+ $('start').hidden=!r4()
+ reset()
+ if(!simulation)collect()
+ draw()
+}
+function hold(s,t,seconds){
+ s.action='drop';s.installed=t;s.ttl=seconds;s.until=t+seconds;s.hit=0;s.request='';s.phase='Bloqueo'
+ add(t,point(),label(point())+' aplica DROP · '+seconds+' s',s.repeat?'Reincidencia · plazo ampliado.':'Regla temporal del escenario.','r')
+}
+function expire(s){
+ if(!s.until||s.t<s.until)return
+ add(s.until,point(),'Venció la regla','El tráfico de referencia vuelve a pasar.');s.action='';s.pending='';s.request='';s.until=0;s.phase='Recuperado';s.signal=false;s.risk=0;s.got=s.sent=.55
+ if(r4()){s.playing=false;s.finish=true}
+}
+function fast(){
+ let s=sim
+ if(s.until){
+ s.t=s.until;expire(s);samples.push([s.t,s.sent,s.got]);samples=samples.slice(-60)
+ }else if(!r4()){
+ s.t+=r5()?61:601;s.window=[];s.signal=false;s.phase='Observación';s.risk=0
+ add(s.t,'app','Avance del reloj','La ventana anterior terminó.','b')
+ }
+ draw()
+}
+function trigger(){
+ let s=sim
+ if(r4()||s.until||s.wait)return
+ s.started=s.playing=true;s.phase='Evaluación';s.signal=true;s.risk=0;s.wait=++s.t;s.skip=false
+ const kind=r5()?$('r5kind').value:$('r3kind').value
+ s.kind=kind
+ add(s.t,'ids',r5()?'Suricata · alerta de borde':'Suricata · indicio interno',r5()?$('r5kind').selectedOptions[0].text:label(client())+' → '+label(dest())+' · '+$('r3kind').selectedOptions[0].text,'b')
+ s.sent=1.8;s.got=s.sent;samples.push([s.t,s.sent,s.got]);draw()
+}
+function eventTick(s,t){
+ expire(s)
+ if(s.wait&&t-s.wait===1){
+ const kind=s.kind
+ let sec=0,reason='',verdict='LOG'
+ if(r5()){
+ s.window=s.window.filter(x=>t-x<=60)
+ if(kind==='trust')reason='Origen de confianza. Solo se registra.'
+ else if(kind==='low')reason='Severidad baja. Solo se registra.'
+ else if(kind==='medium'){
+ s.window.push(t);reason=s.window.length+' de 3 alertas medias en 60 s.'
+ if(s.window.length>=3){sec=300;s.window=[]}else verdict='WATCH'
+ }else if(kind==='feed'){sec=3600;reason='Coincidencia con lista de bloqueo.'}
+ else{sec=300;reason='Alerta de severidad alta.'}
+ if(sec===300){
+ s.strikes=s.strikes.filter(x=>t-x<=86400);s.repeat=s.strikes.length>0
+ sec=Math.min(3600,300*2**s.strikes.length);s.strikes.push(t)
+ }else s.repeat=false
+ }else{
+ if(kind==='id')reason='No se confirmó la identidad en el puerto. Sin bloqueo automático.'
+ else{
+ s.strikes=s.strikes.filter(x=>t-x<=600)
+ s.repeat=s.strikes.length>0;sec=[30,60,120][Math.min(2,s.strikes.length)];s.strikes.push(t)
+ reason='Identidad de acceso verificada. '+(kind==='group'?'Se representa un miembro del incidente coordinado.':'La medida queda asociada al acceso.')
+ }}
+ s.ttl=sec;s.verdict=sec?'BLOCK':verdict
+ add(t,'app',requirement.toUpperCase()+' · '+s.verdict,reason,sec?'o':'b')
+ if(!sec){s.wait=0;s.phase=verdict==='WATCH'?'En observación':'Registro';s.signal=false}
+ }else if(s.wait&&t-s.wait===2){
+ s.request='drop';add(t,'ctrl','Floodlight · orden de bloqueo',r5()?'Dos reglas en SW5, entrada y salida.':'Regla temporal en el switch de acceso.','b')
+ }else if(s.wait&&t-s.wait>=3){s.wait=0;hold(s,t,s.ttl)}
+ s.sent=s.started ? .6+Math.sin(t*.6)*.08+(s.wait?1.25:0) : 0
+ s.got=s.until?0:s.sent
+ if(s.until)s.hit+=Math.round(100*s.sent)
+ s.window=s.window.filter(v=>t-v<=60)
+ if(!s.window.length&&s.phase==='En observación')s.phase='Observación'
+ samples.push([t,s.sent,s.got]);samples=samples.slice(-60)
+ draw()
+}
+function extendedSim(k){
+ const s=sim,edge=r5(),title=edge?'Origen externo → Gateway → SW5':label(client())+' → SW2 → '+label(dest())
+ let body='<p>'+title+'</p>'+pair(metric('Decisión',s.wait&&s.wait===s.t?'Pendiente':s.verdict||'—','b'),metric('Bloqueo',s.until?(s.until-s.t)+' s':'Sin regla',s.until?'r':'a'))
+ if(k==='ids')body+=line('Última señal',s.started?$(edge?'r5kind':'r3kind').selectedOptions[0].text:'Sin alerta')+tip('El IDS entrega señales a la aplicación. La decisión se puede consultar en APP.')
+ else if(k==='ctrl')body+=tip(s.request?'La orden se dirige a '+label(point())+'.':'Floodlight comunica la política. Revisa el momento de envío en la secuencia.')
+ else if(k===point())body+=line('Reglas del escenario',s.until?(edge?'2 DROP · entrada y salida':'1 DROP temporal'):'Ninguna')+line('Paquetes coincidentes',s.until?fmt(s.hit):'—')+tip(edge?'SW5 protege el borde. Los demás orígenes del modelo conservan el acceso.':'SW2 aplica la decisión sobre el acceso seleccionado.')
+ else if(k==='app')body+=(edge?line('Alertas medias · 60 s',s.window.length+' / 3'):line('Bloqueos · 10 min',s.strikes.filter(v=>s.t-v<=600).length))+tip(edge?'Acumula tres alertas medias en la misma ventana o avanza el reloj para separarlas. El origen externo es ficticio.':'Tras vencer cada medida, repite el evento con la misma identidad para comparar 30, 60 y 120 segundos.')
+ else body+=tip(edge?'Se representa solo el tramo de perímetro. Selecciona SW5, APP o Suricata.':'Se muestra un cliente de referencia. Selecciona SW2 o APP para ver la respuesta.')
+ return body
+}
+function liveModule(k){
+ const rows=live[requirement],edge=r5(),obs=net.flows?.edge
+ if(k==='sw5'&&edge)return pair(metric('Reglas SW5',fmt(net.flows?.counts[5])),metric('DROP temporales',fmt(obs?.total),'o'))+(obs?.rows||[]).slice(0,5).map(([dir,n,ttl,elapsed])=>line(dir==='in'?'Entrada':'Salida',fmt(n)+' paq. · '+ttl+' s iniciales')).join('')+tip('Reglas de borde compatibles observadas vía Floodlight. El contador por sí solo no identifica el módulo que las instaló.')
+ if(k!=='app'&&k!=='ids')return null
+ if(!rows)return tip('Sin lectura del registro '+requirement.toUpperCase()+'.')
+ if(!rows.length)return tip('El registro está vacío.')
+ let last=rows[0],count=rows.filter(e=>edge?e[2]===2&&e[4]&&!e[5]:e[2]===1).length
+ return '<p>Historial · últimas '+rows.length+' decisiones registradas</p>'+pair(metric(edge?'Instalaciones informadas':'Bloqueos verificados',count,'a'),metric(edge?'WATCH':'Sin bloqueo',rows.filter(e=>e[2]===(edge?1:0)).length))+
+ line('Última decisión',dateTime(last[0]))+line('Resultado',edge?['LOG','WATCH','BLOCK'][last[2]]:verdicts[last[2]])+tip(k==='ids'?'Estas decisiones proceden del registro de la aplicación. El registro no es una captura completa de Suricata.':'El historial no equivale a medidas activas. Comprueba '+label(point())+' para ver las reglas observadas ahora.')+line('Ver el switch',jump(point(),label(point())+' ↗'))
+}
+function dateTime(t){return new Date(t*1000).toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',timeZone:'America/Lima'})+' '+tm(t)}
+function journal(){
+ const list=live[requirement]||[]
+ return list.map(([t,i,a,c,d,e,n])=>r5()?{t,node:'app',title:'R5 · '+['LOG','WATCH','BLOCK'][a]+' · política '+i,desc:e?'Error de instalación':d?'Instalación registrada · '+n+' reglas · '+c+' s':a===2?'Sin confirmación de instalación':'Sin bloqueo',color:e?'r':a===2?'o':'a'}:{t,node:c||'app',title:'R3 · '+incidentNames[i],desc:(c?label(c)+' · ':'')+verdicts[a]+(e?' · SW'+e:'')+(n?' · ≈ '+n+' s':''),color:a===2?'r':a===1?'o':'a'})
+}
+function paint(){
+ $('signal').firstChild.setAttribute('d',r5()?'M244 30H80L153 4H430L438 44':'M244 30H80L160 78V175L245 222')
+ $('signal').style.display=simulation&&(sim.request||sim.action)?'':'none'
+ $('signal').firstChild.style.animationPlayState=sim?.request&&sim.playing?'running':'paused'
+ const action=simulation?sim.action:r4()?live.defense?.[0]?.[2]:null
+ for(let k in nodes){
+ $('vm'+k).classList.toggle('picked',k===selected)
+ const flag=action&&k===point()?(action==='drop'?'DROP':'METER'):!simulation&&live.seats?.[k[1]]&&k.startsWith('h')?'R1 ✓':''
+ $('flag'+k).innerHTML=flag?'<rect x="13" y="-35" width="56" height="20" rx="7" fill="'+(flag==='DROP'?'#9c303e':flag==='METER'?'#91601b':'#146155')+'"/><text x="41" y="-20" style="stroke:none;font-size:12px">'+flag+'</text>':''
+ }
+ edges.forEach(([a,b,k,peer,type],i)=>{
+ let g=$('edge'+i),anim=g.querySelector('.stream'),v=values()[k],amount=total(v),forward=isSW(a)?v?.[1]>=v?.[0]:v?.[0]>=v?.[1],c=type===2?'#bba1ff':'#50e8cc'
+ if(simulation){
+ const origin=a===client(),route=(a==='sw2'&&b==='sw1')||(a==='sw1'&&b==='sw3')||b===dest()
+ amount=origin||k==='2.6'?sim.sent:route||k==='3.5'?sim.got:0
+ forward=true
+ if(r5()){
+  amount=k==='5.3'||k==='5.6'?sim.sent:k==='1.3'?sim.got:0;forward=k==='5.6'
+  if(k==='5.3'&&action)c='#ff7886'
+ }else if(type!==2)c=origin&&(action==='drop'||sim.risk>=55)?'#ff7886':route&&action==='meter'?'#ffba67':'#54ead0'
+ }
+ anim.style.display=amount>0?'':'none'
+ anim.style.animationPlayState=simulation&&!sim.playing?'paused':'running'
+ anim.style.animationDirection=forward?'normal':'reverse'
+ anim.style.animationDuration=amount>1?'.85s':amount>.003?'1.2s':'2.5s'
+ anim.style.opacity=amount>.003?'1':'.34'
+ anim.setAttribute('stroke',c);anim.setAttribute('stroke-width',amount>1?5:3)
+ g.children[1].style.stroke=link===i?'white':''
+ let text=g.querySelector('text');text.textContent=amount>=.004&&!type&&k!=='1.3'?rate(amount).replace(' Mb/s','M').replace(' kb/s','k'):''
+ text.style.fill=c
+ })
+}
+function add(t,node,title,desc,color='a'){
+ log.unshift({t,node,title,desc,color})
+ log=log.slice(0,60)
+}
+function reset(k){
+ sim={strikes:[],window:[],until:0,ttl:0,wait:0,repeat:false,t:0,playing:false,started:false,finish:false,sent:0,got:0,risk:0,action:'',pending:'',since:0,installed:0,hit:0,phase:'Listo',signal:false,clear:0,request:''}
+ samples=[];log=[];cacheKey='';$('int').textContent=$('strength').value+'%';choose(k||(r4()?client():'app'))
+}
+function run(){
+ if(sim.phase==='Recuperado'){sim.phase='Listo';sim.finish=false;sim.clear=0;sim.started=false;sim.begin=sim.t}
+ sim.playing=!sim.playing
+ if(!sim.started){sim.started=true;sim.phase='Observación';add(sim.t,client(),'Comienza el escenario',label(client())+' → '+label(dest())+' · conexión de referencia')}
+ draw()
+}
+function finish(){
+ sim.finish=true;sim.playing=true;sim.phase='Recuperación'
+ add(sim.t,client(),'Fin de la carga','Continúa la actividad normal del campus.');draw()
+}
+function tick(){
+ if(!simulation||!sim.playing)return
+ const s=sim,t=++s.t,p=$('pattern').value==='burst',intensity=$('strength').value/100
+ if(!r4()){eventTick(s,t);return}
+ if(s.until&&t>=s.until){expire(s);samples.push([t,s.sent,s.got]);draw();return}
+ const elapsed=t-(s.begin||0)
+ const pressure=s.finish?0:Math.min(1,Math.max(0,(elapsed-2)/4))*intensity
+ const normal=.55+.14*Math.sin(t*.6)
+ s.sent=normal+pressure*(p?3:21)*(1+.048*Math.sin(t*2))
+ s.risk=Math.round(Math.min(100,pressure*(p?118:95)))
+ const alert=p&&s.risk>=55
+ if(alert&&!s.signal)add(t,'ids','Señal del IDS','La ráfaga simulada se distingue de una transferencia normal.','b')
+ s.signal=alert
+ const proposed=s.risk<55?'':p?'drop':'meter'
+ const goal=s.until?'drop':$('guard').value==='yes'?proposed:''
+ if(elapsed===3&&!s.finish)add(t,client(),'Aumenta el tráfico','El gráfico separa la oferta de la entrega.','o')
+ if(goal!==s.pending){
+    s.pending=goal;s.since=t;s.request=''
+    if(goal){add(t,'app','R4 recomienda '+goal.toUpperCase(),goal==='meter'?'Limitar el exceso conservando el servicio.':'Aislar temporalmente la fuente de la ráfaga.','o');s.phase='Evaluación'}
+    else if(s.action){s.phase='Recuperación';add(t,'app','R4 revisa la medida','El modelo inicia la retirada de la regla.','b')}
+ }
+ if(s.action!==goal&&t-s.since===1){
+   s.request=goal||'retirar'
+   add(t,'ctrl','Floodlight · '+(goal?'enviar '+goal.toUpperCase():'retirar medida'),'La instrucción está en tránsito hacia SW2.','b')
+ }
+ if(s.action!==goal&&t-s.since>=2){
+   s.action=goal;s.installed=t;s.hit=0;s.request=''
+   if(goal==='drop'){
+    s.repeat=s.lastDrop!=null&&t-s.lastDrop<=180;s.lastDrop=t
+    hold(s,t,s.repeat?120:30)
+   }else add(t,'sw2',goal?'SW2 aplica '+goal.toUpperCase():'SW2 retira la regla',goal==='drop'?'El tráfico del origen seleccionado se detiene.':goal?'El caudal entregado queda limitado.':'El camino queda disponible.',goal==='drop'?'r':'a')
+ }
+ s.phase=s.finish?'Recuperación':s.action!==goal?'Evaluación':s.action?'Mitigación':proposed?'Solo observación':'Observación'
+ s.got=s.action==='drop'?0:s.action==='meter'?Math.min(5,s.sent):s.sent
+ if(s.action)s.hit+=Math.round(s.sent*1e6/(8*(p?150:1200)))
+ samples.push([t,s.sent,s.got]);samples=samples.slice(-60)
+ if(s.finish&&!s.action&&++s.clear>=3){s.phase='Recuperado';s.playing=false;add(t,dest(),'Servicio recuperado','El cliente de prueba vuelve al tráfico de referencia.')}
+ draw()
+}
+function showSim(k){
+ if(!r4())return extendedSim(k)
+ const s=sim,src=client(),dst=dest(),burst=$('pattern').value==='burst',act=s.action.toUpperCase(),state=act||'Sin medida',hot=s.risk>=55?'o':'a'
+ const stat=pair(metric('Riesgo',s.risk+'/100',hot),metric('Medida',state,act==='DROP'?'r':'a'))
+ const desc='<p>'+label(src)+' → '+label(dst)+' · '+(burst?'Ráfaga anómala':'Sobrecarga')+'</p>'
+ const path=label(src)+' → SW2 → SW1 → SW3 → '+label(dst)
+ if(k==='ids')return desc+pair(metric('Alerta',s.signal?'Activa':'Ninguna','b'),metric('Copia de SW2',rate(s.sent)))+tip(s.signal?'El sensor señala la ráfaga. R4 evalúa la respuesta.':'El sensor observa una copia. En este ejemplo una sobrecarga puede activar R4 sin alerta del IDS.')
+ if(k==='ctrl')return desc+pair(metric('Orden',s.request.toUpperCase()||'En espera','b'),metric('SW2',state))+tip('Floodlight comunica la decisión. Revisa la secuencia para comparar el envío de la orden con su aplicación.')
+ if(k==='app')return desc+stat+line('Respuesta',$('guard').value==='yes'?'Automática':'Solo observar')+line('Señal del IDS',s.signal?'Sí':'Sin alerta')+tip('El modelo educativo de R4 considera volumen y tipo de actividad. Las cifras y los tiempos son ilustrativos.')
+ if(k==='sw2')return desc+pair(metric('Acción',state,act==='DROP'?'r':'a'),metric('Coincidencias',act?fmt(s.hit):'—'))+line('Entra desde '+label(src),rate(s.sent))+line('Sale hacia SW1',rate(s.got))+tip('El contador simulado refleja coincidencias con la regla. METER regula el caudal. DROP descarta el tráfico seleccionado.')
+ if(![src,dst,'sw1','sw3'].includes(k))return desc+tip('Este equipo queda fuera de la ruta del escenario seleccionado. Puedes cambiar el origen o destino en los controles.')+'<p>'+path+'</p>'
+ return desc+pair(metric('Origen',rate(s.sent),'o'),metric('Entrega',rate(s.got),'a'))+line('Estado',s.phase)+line('Riesgo',s.risk+'/100')+tip(s.action==='drop'?'La trama queda detenida en SW2. El servicio sigue disponible para los demás clientes del modelo.':path)+'<p>Inspecciona SW2, Suricata, APP y Floodlight durante la prueba.</p>'
+}
+function showLive(k){
+ if(!r4()&&link<0){const html=liveModule(k);if(html!==null)return html}
+ const p=values(),f=net.flows,det=net.detector,def=live.defense
+ function traffic(id){
+   const v=p[id]
+   return '<p class="mono">'+port(id)+' · desde el switch</p>'+pair(metric('Entrada RX',v?.[0]!=null?rate(v[0]*8e-6):'—','a'),metric('Salida TX',v?.[1]!=null?rate(v[1]*8e-6):'—','b'))+line('Paquetes/s · RX y TX',fmt(v?.[2])+' / '+fmt(v?.[3]))+line('Paquetes acumulados',fmt(v?.[4])+' / '+fmt(v?.[5]))
+ }
+ if(link>=0){
+ const [a,b,id,other]=edges[link]
+ return '<p>'+label(a)+' ↔ '+label(b)+'</p>'+traffic(id)+(other?line('Otro extremo',port(other)):'')+tip('RX es lo que recibe el switch por el puerto. TX es lo que transmite por él.')
+ }
+ if(k==='ctrl')return '<p>Reglas observadas en la API de Floodlight.</p>'+[1,2,3,4,5].map(i=>line(jump('sw'+i,'SW'+i),fmt(f?.counts[i])+' reglas')).join('')+'<p>Última lectura de flujos · '+(f?tm(f.at):'sin datos')+'</p>'
+ if(k==='ids')return '<p>Alertas activas de Suricata recibidas por R4</p>'+(det?det.alerts.map(([t,c,d,id])=>line(label(c)+' → '+label(d)+' · '+tm(t),'SID '+id)).join('')||pill('Sin alertas activas','b'):pill('Sin datos','o'))+'<p>Puertos de copia hacia el sensor</p>'+['2.6','3.5','5.6'].map(id=>line(port(id),p[id]?.[1]!=null?rate(p[id][1]*8e-6):'—')).join('')+'<p>El contador de salida mide la copia enviada. No confirma recepción ni detección.</p>'
+ const measures=def?def.map(([c,d,a,r])=>line(label(c)+' → '+label(d),a.toUpperCase()+' · '+r+' s'+(det?.holds?.find(v=>v[0]===c&&v[1]===d&&v[3])?' · reincidencia':''))).join('')||'<p>Sin medidas activas reportadas por R4</p>':'<p>Estado R4 no disponible</p>'
+ if(k==='app')return pair(metric('Sesiones',fmt(live.auth?.[0])),metric('Medidas R4',fmt(live.risk?.[2]),'o'))+['h4','h5'].map(h=>{const v=live.services?.[h];return line(label(h)+' · riesgo',v?v[0]+'/100 · '+rate(v[1]):'—')+'<div class="track"><i style="width:'+Math.min(100,v?.[0]||0)+'%;background:var(--o)"></i></div>'}).join('')+measures+line('Puerto del portal',rate(total(p['5.4'])))
+ if(isSW(k)){
+ let html=line('Reglas leídas en '+label(k),fmt(f?.counts[k[2]]))
+ if(k==='sw2'){
+ html+='<p>Reglas con IP origen explícita · SW2 vía Floodlight</p>'
+ const rows=f?.rules||[]
+ html+=rows.length?'<div style="max-height:156px;overflow:auto"><table><tr><th>Par</th><th>Tabla</th><th>Prior.</th><th>Acción</th><th>Paq.</th></tr>'+rows.map(([c,d,a,t,pri,n])=>'<tr><td>'+label(c)+'→'+label(d)+'</td><td>'+t+'</td><td>'+pri+'</td><td class="'+(a==='DROP'?'r':a==='METER'?'o':'a')+'">'+a+'</td><td>'+fmt(n)+'</td></tr>').join('')+'</table></div>':'<p>Sin filas visibles</p>'
+ return html+measures+'<p>Las reglas compartidas y por metadatos no figuran en el detalle. Abre una línea para ver sus contadores.</p>'
+ }
+ return html+edges.map(([a,b,id,other],i)=>{if(a!==k&&b!==k)return '';const key=other&&other[0]===k[2]?other:id;return line('<button onclick="inspectLink('+i+')">P'+key[2]+' ↔ '+label(a===k?b:a)+'</button>',rate(total(p[key]))) }).join('')
+ }
+ const info=net.inventory?.[k],r=live.seats?.[k[1]],s=live.services?.[k],access={lms:'Aula virtual',notas:'Notas',administracion:'Administración'}
+ let html=(info?'<p class="mono">IP ···.'+info[0]+' &nbsp; MAC ··:'+info[1]+'</p>':'')+traffic(keyFor(k))
+ if(['h1','h2','h3'].includes(k))html+=tip(!live.seats?'Sin datos de identidad':r?r+' · '+(Object.keys(access).filter(x=>live.policy[r][x]).map(x=>access[x]).join(', ')||'sin servicios autorizados'):'Sin sesión verificada')
+ if(s)html+=line('Riesgo R4',s[0]+'/100')+line('Servicio',fmt(s[2])+' paq/s')
+ return html
+}
+function collect(){
+ const f=net.flows,d=net.detector
+ function record(t,k,h,s,c='a'){
+ const id=[t,k,h,s].join('|')
+ if(!tracked.has(id)){tracked.set(id,t);add(t,k,h,s,c)}
+ }
+ for(const [t,h,m] of live.events||[])if(net.now-t<=600)record(t,'h'+h,['Ingreso válido','Cierre de sesión','Ingreso rechazado','Validación fallida'][m],'H'+h+' · auditoría del portal',m>1?'o':'a')
+ for(const [t,c,service,h,port,pk] of f?.recent||[])if(net.now-t<=120)record(t,h,label(c)+' → '+service,'+'+pk+' paquetes en la regla de salida · TCP '+port)
+ for(const [t,kind,c,h,act] of f?.changes||[])record(t,'sw2','SW2 · '+(kind==='alta'?'aparece ':'desaparece ')+act,label(c)+' → '+label(h)+' · observado vía Floodlight','b')
+ for(const [t,c,h,id] of d?.alerts||[])record(t,'ids','Suricata · alerta SID '+id,label(c)+' → '+label(h)+' · activa en R4','b')
+ for(const [t,m,c,h,yes,ids] of d?.history||[])record(t,'app','R4 · '+({detect:'detección',expire:'expiración',meter:'limitación',mitigate:'bloqueo',mitigate_l7:'mitigación de aplicación',manual_unblock:'retiro manual',escalate:'escalamiento'})[m],label(c)+' → '+label(h)+(yes?' · verificado por R4':'')+(ids?' · con señal IDS':''),'o')
+ log=log.filter(e=>net.now-e.t<900).sort((a,b)=>b.t-a.t)
+ for(const [id,t] of tracked)if(net.now-t>900)tracked.delete(id)
+ if(net.ports&&lastSample!==net.ports.at){
+ lastSample=net.ports.at;samples.push([lastSample,values()]);samples=samples.slice(-60)
+ }
+}
+function plot(){
+ const k=selected,id=link>=0?edges[link][2]:keyFor(k)
+ const group=link<0&&(isSW(k)||k==='ids'||k==='ctrl')
+ const keys=group?Object.keys(values()).filter(key=>k==='ctrl'?['2.3','2.4','2.5'].includes(key):k==='ids'?['2.6','3.5','5.6'].includes(key):key[0]===k[2]):[id]
+ const data=simulation?samples:samples.map(([t,v])=>[t,...[0,1].map(j=>keys.length&&keys.every(x=>v[x]?.[j]!=null)?keys.reduce((a,x)=>a+v[x][j]*8e-6,0):null)])
+ $('graphTitle').textContent=simulation?'Caudal simulado':(link>=0?port(id):k==='ctrl'?'Puertos de clientes':label(k))+' · caudal'
+ $('graphKey').innerHTML=pill(simulation?'━ Origen':'━ Entrada RX',simulation?'o':'b')+pill(simulation?'━ Entrega':'━ Salida TX','a')
+ const max=Math.max(.0001,...data.flatMap(v=>v.slice(1)).filter(Number.isFinite))*1.13
+ let svg='',n=data.length,points=data.map((v,i)=>[18+(i*664/Math.max(1,n-1)),...v.slice(1).map(y=>y===null?null:125-112*y/max)])
+ for(let i=0;i<5;i++)svg+='<path stroke="#27394e" stroke-dasharray="4 4" d="M15 '+(13+28*i)+'h670"/>'
+ for(let j=1;j<=2;j++){
+ const color=j===1?(simulation?'#ffb965':'#af99ff'):'#50e8cc'
+ let path='',pen=false,first=0,last=0
+ for(let i=0;i<n;i++){
+ const x=points[i][0],y=points[i][j]
+ if(y===null){pen=false;continue}
+ if(!pen)first=x
+ path+=(pen?' L':' M')+x+' '+y;last=x;pen=true
+ }
+ if(!path)continue
+ svg+='<defs><linearGradient id="g'+j+'" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".25"/><stop offset="1" stop-color="'+color+'" stop-opacity=".01"/></linearGradient></defs>'
+ if(!path.slice(2).includes(' M'))svg+='<path d="'+path+' L'+last+' 125 H'+first+'Z" fill="url(#g'+j+')"/>'
+ svg+='<path d="'+path+'" stroke="'+color+'" stroke-width="'+(j===1?3.4:2.3)+'" stroke-linejoin="round" fill="none" '+(j===2?'stroke-dasharray="6 3"':'')+'/>'
+ if(pen)svg+='<circle cx="'+last+'" cy="'+points[n-1][j]+'" r="4" fill="'+color+'"/>'
+ }
+ if(n<2)svg+='<text x="350" y="77" fill="#aabbd0" font-size="17" text-anchor="middle">'+(simulation?'Inicia el escenario para ver el caudal':'Esperando muestras de los puertos')+'</text>'
+ if(n>1)for(let i of [0,Math.floor((n-1)/2),n-1]){if(i===0&&n===2)continue;svg+='<text x="'+(i===0?16:i===n-1?684:350)+'" y="149" fill="#aabbd0" font-size="13" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'">'+(simulation?'+'+data[i][0]+' s':tm(data[i][0]))+'</text>'}
+ $('chart').innerHTML=svg
+ const active=simulation||net.ports
+ $('caption').innerHTML='<small>Escala 0 – '+rate(max)+'</small><span class="mono">'+(active&&n?rate(data[n-1][1])+'  /  '+rate(data[n-1][2]):'Sin muestra')+'</span>'
+}
+function draw(){
+ const k=selected,s=sim
+ $('choose').value=k
+ $('skip').hidden=!r4()||!s.until
+ $('eventBtn').disabled=!!(s.wait||s.until)
+ $('delay').disabled=!!s.wait
+ $('delay').textContent=s.until?'Ir al vencimiento':r5()?'+61 s':'+10 min 1 s'
+ $('inspect').innerHTML='<h2>'+label(k)+' · '+(k==='app'?'Políticas '+requirement.toUpperCase():nodes[k][3])+'</h2>'+(simulation?showSim(k):showLive(k))
+ if(simulation){
+ $('summary').innerHTML=pill('+'+s.t+' s','b')+(r4()?pill('Riesgo '+s.risk+'/100',s.risk>=55?'o':'a'):'')+pill(s.until?'DROP · '+(s.until-s.t)+' / '+s.ttl+' s':s.action.toUpperCase()||s.phase,s.action==='drop'?'r':'b')
+ $('badge').textContent='Simulación local · '+s.phase
+ $('start').textContent=s.playing?'Ⅱ Pausa':s.phase==='Recuperado'?'↻ Repetir':s.started?'▶ Continuar':'▶ Iniciar'
+ $('finish').disabled=!s.started||s.finish
+ }else{
+ const n=new Set(Object.keys(values()).map(k=>k[0])).size
+ $('summary').innerHTML=pill(n+'/5 switches con datos',n===5?'a':'o')+pill(fmt(live.auth?.[0])+' sesiones')+(r4()?pill(fmt(live.risk?.[2])+' medidas R4','o'):pill(live[requirement]?'Historial · '+requirement.toUpperCase():'Sin registro','o'))
+ $('badge').textContent=net.ports?'● Puertos · '+tm(net.ports.at):'Sin lectura de puertos'
+ }
+ $('clock').textContent=simulation?'Tiempo simulado':'Lima · 15 min'
+ const shown=simulation||r4()?log:journal();if(!simulation&&!r4())$('clock').textContent='Historial · Lima';const key=JSON.stringify(shown)
+ if(key!==cacheKey){
+ cacheKey=key
+ $('feed').innerHTML=shown.map(e=>'<div class="event"><time>'+(simulation?'+'+e.t+' s':r4()?tm(e.t):dateTime(e.t))+'</time><i class="'+e.color+'"></i><div>'+jump(e.node,e.title+' ↗')+'<p>'+e.desc+'</p></div></div>').join('')||tip(simulation?'Inicia la prueba. Cada evento te llevará al equipo que lo registra.':'Sin eventos recientes en las fuentes disponibles. Abre el portal desde un cliente para seguir su actividad.')
+ }
+ $('note').textContent=simulation?'Modelo educativo aislado · tiempos, alertas y caudales sintéticos. Ningún cambio en las VMs.':'Solo lectura · reloj de Lima · contadores agregados con tráfico de control. Los eventos próximos en el tiempo pueden tener causas distintas.'
+ paint();plot()
+}
+async function get(path){try{const r=await fetch('/api/'+path,{signal:AbortSignal.timeout(3500)});if(r.ok)return await r.json()}catch{}return {}}
+async function poll(epoch){
+ const [n,l]=await Promise.all([get('map'),get('live')])
+ if(epoch!==gen||simulation)return
+ net=n;live=l
+ if(!net.ports){samples=[];lastSample=0}
+ try{collect();draw()}finally{timer=setTimeout(()=>poll(epoch),2100)}
+}
+function setMode(on){
+ gen++;clearTimeout(timer);simulation=on;net={};live={};lastSample=0;tracked.clear()
+ document.body.classList.toggle('simulated',on)
+ $('sim').classList.toggle('on',on);$('live').classList.toggle('on',!on)
+ $('controls').hidden=!on
+ $('mode').textContent=on?'Simulación · sin tráfico real':'Telemetría · solo lectura'
+ $('title').textContent=on?'¿Cómo responde la red?':'Seguridad del campus'
+ moduleChange(requirement)
+ if(!on)poll(gen)
+}
+if(offline){$('live').disabled=true;$('old').href='mapa.html';$('role').href='index.html'}
+setMode(offline||location.hash==='#simulador')
+setInterval(tick,1000)
+</script></html>
