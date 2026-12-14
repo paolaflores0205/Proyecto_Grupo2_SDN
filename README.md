@@ -28,7 +28,7 @@ Integrantes:
 
 La laptop requiere Windows, Python y OpenSSH con claves propias autorizadas al gateway y app. Para diagnosticar otra laptop: `py -3 -B wifi_exterior.py --diagnostico`. La IP `192.168.137.1` corresponde al adaptador del hotspot; no debe asignarse arbitrariamente a la conexión Wi-Fi/Ethernet habitual. La primera versión exterior admite un teléfono y un transporte activo a la vez.
 
-El Portal y LMS se comprobaron desde el teléfono en el laboratorio existente. El ensayo R5 del teléfono está preparado y validado en sintaxis, pero aún requiere aplicar los pasos con sudo y confirmar la alerta, el bloqueo y la recuperación reales. Los instaladores reutilizan los módulos y servicios del VNRT descritos en el repositorio; no incluyen contraseñas, claves privadas, cuentas reales ni volcados de bases de datos.
+El Portal y LMS se comprobaron desde el teléfono en el laboratorio existente. La entrada NAT y la firma del ensayo R5 ya se aplicaron; se verificaron sus reglas y HTTP 200 por el camino de ensayo. Sigue pendiente confirmar desde el celular la alerta, el bloqueo y la recuperación reales. Los instaladores reutilizan los módulos y servicios del VNRT descritos en el repositorio; no incluyen contraseñas, claves privadas, cuentas reales ni volcados de bases de datos.
 
 ### Duración de los bloqueos en la exposición
 

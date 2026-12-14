@@ -4,15 +4,35 @@ import socket
 import tempfile
 import threading
 import time
+import types
 import unittest
 from unittest.mock import patch
 
 from install_exterior import gateway_rules
 from install_r5_celular import gateway_text, ids_text, RULE_PATH
-from r5_celular import Handler, Server, request_target, route_code
+from r5_celular import Handler, Server, request_target, route_code, remote, test_flow_matches
 
 
 class R5PhoneTests(unittest.TestCase):
+    def test_http_lease_can_be_900_seconds_but_not_permanent_or_a_drop(self):
+        expected={'priority':'2600','hard_timeout':'900','actions':'output=1','in_port':'3','eth_type':'0x0800',
+                  'ip_proto':'6','ipv4_src':'203.0.113.70/32','tcp_dst':'8080'}
+        actual={'priority':'2600','hardTimeoutSec':900,'tableId':'0x0',
+                'match':{k:v for k,v in expected.items() if k not in ('priority','hard_timeout','actions')},
+                'instructions':{'instruction_apply_actions':{'actions':'output=1'}}}
+        self.assertTrue(test_flow_matches(expected,actual))
+        for timeout in (0,901):
+            self.assertFalse(test_flow_matches(expected,dict(actual,hardTimeoutSec=timeout)))
+        self.assertFalse(test_flow_matches(expected,dict(actual,instructions={})))
+
+    def test_remote_python_is_encoded_as_utf8_on_windows(self):
+        result=types.SimpleNamespace(returncode=0,stdout='conexión correcta',stderr='')
+        code="print('conexión')"
+        with patch('r5_celular.subprocess.run',return_value=result) as execute:
+            self.assertEqual(remote(code),'conexión correcta')
+        self.assertEqual(execute.call_args.kwargs['encoding'],'utf-8')
+        self.assertEqual(execute.call_args.kwargs['input'],code)
+
     def test_gateway_keeps_four_services_and_adds_one_fixed_http_destination(self):
         previous=gateway_rules()
         extended=gateway_text(previous,1000)

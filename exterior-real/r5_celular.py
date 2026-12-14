@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timezone
 import ipaddress
+import inspect
 import json
 from pathlib import Path
 import select
@@ -33,10 +34,19 @@ def log(message):print(datetime.now().astimezone().isoformat(timespec='seconds')
 
 def remote(code):
     result = subprocess.run(SSH+['-J','ubuntu@10.20.12.231','ubuntu@192.168.0.20','python3 -'],
-                            input=code,text=True,capture_output=True,timeout=25,
+                            input=code,text=True,encoding='utf-8',capture_output=True,timeout=25,
                             creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     if result.returncode:raise RuntimeError(result.stderr.strip() or 'Falló SSH hacia app.')
     return result.stdout
+
+
+def test_flow_matches(expected,actual):
+    from exterior_core import actual_contains,_number
+    timeout=_number(actual.get('hardTimeoutSec',0))
+    if not 0<timeout<=int(expected['hard_timeout']):return False
+    # The Portal verifier caps its own grants at 30 s. Check this test's real
+    # lease separately, then reuse its exact match/action/table verification.
+    return actual_contains(dict(expected,hard_timeout='0'),dict(actual,hardTimeoutSec=0))
 
 
 def route_code(seconds, remove=False):
@@ -45,6 +55,7 @@ import json,sys,time,urllib.request
 from pathlib import Path
 sys.path.insert(0,'/opt/sdn-expo-exterior')
 from exterior_core import tcp_rules,actual_contains
+{inspect.getsource(test_flow_matches)}
 top=json.loads(Path('/etc/sdn-g2/topology.json').read_text())
 cfg={{'external_ip':'{SOURCE}','gateway_mac':'fa:16:3e:d2:93:d8'}}
 prefix='{PREFIX}'
@@ -67,7 +78,7 @@ else:
         api('/wm/staticflowpusher/json',rule,'POST')
     for attempt in range(12):
         actual=api('/wm/core/switch/all/flow/json')
-        if all(any(actual_contains(rule,row) for row in actual.get(rule['switch'],{{}}).get('flows',[])) for rule in rules):break
+        if all(any(test_flow_matches(rule,row) for row in actual.get(rule['switch'],{{}}).get('flows',[])) for rule in rules):break
         time.sleep(.25)
     else:raise RuntimeError('No se confirmó el recorrido HTTP del celular.')
     print(json.dumps({{'rules':len(rules),'seconds':{seconds},'source':'{SOURCE}','destination':'192.168.10.101:8080','priority':2600}}))

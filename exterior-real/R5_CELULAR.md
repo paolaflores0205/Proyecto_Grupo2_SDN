@@ -27,6 +27,8 @@ El activador del ensayo actual reserva el acceso a `192.168.137.182`. Si cambia 
 
 La firma representa una condición de laboratorio elegida explícitamente, no un ataque real ni una detección genérica de cualquier actividad peligrosa. Permite probar tráfico real del teléfono → Suricata → R5 → Floodlight → sw5 → interrupción → recuperación automática.
 
-## Estado antes de activar
+## Estado de validación
 
-R5 estaba activo, con cinco switches y sw5 conectado, sin bloqueos. La política real consultada establece 60 segundos, máximo 60 y escalamiento 1. H5 responde HTTP 200 en el servicio de ensayo. Las seis pruebas de preparación y restricciones locales pasan; queda pendiente aplicar sudo, validar HTTP 200 desde el teléfono y observar la detección y el bloqueo reales.
+R5 está activo, con cinco switches y sw5 conectado, sin bloqueos en la comprobación inicial. La política real consultada establece 60 segundos, máximo 60 y escalamiento 1. Ya se aplicaron la entrada NAT y la firma del sensor. Se confirmaron las seis reglas del recorrido HTTP y una respuesta HTTP 200 a `/g2-normal` a través del túnel. Falta confirmar esa comprobación desde el teléfono y observar su detección, bloqueo y recuperación reales.
+
+Se corrigió la codificación del programa enviado desde Windows a Python en Linux: ahora se declara UTF-8 explícitamente. La verificación del ensayo comprueba su plazo de 900 segundos por separado de los permisos del Portal, cuyo límite sigue siendo 30 segundos. Las ocho pruebas locales incluyen ambos casos y pasan.
