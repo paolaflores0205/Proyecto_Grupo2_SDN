@@ -2,3 +2,5 @@
 *.pub
 *.tar.gz
 manifest.json
+*.deb
+__pycache__/

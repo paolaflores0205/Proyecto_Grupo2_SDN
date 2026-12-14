@@ -69,6 +69,36 @@ Si algo falla, queda el acceso de desarrollo pausado para revisar el error.
 No reinicia la red. Una instalación ya completada no sobrescribe el proyecto,
 la configuración personal ni las credenciales al volver a ejecutar `--apply`.
 
+### Sandbox en Ubuntu 24.04
+
+La prueba posterior a instalar detectó `bwrap: loopback: Failed RTM_NEWADDR`:
+AppArmor impedía crear el namespace del ayudante integrado. El app-server
+responde, pero los comandos aislados necesitan este requisito adicional.
+
+Copiar también `fix_sandbox_h3.py` al directorio de preparación y ejecutar,
+como `ubuntu`, sin sudo:
+
+```sh
+python3 /home/ubuntu/sdn-codex-preparacion/fix_sandbox_h3.py
+```
+
+Descarga **sin instalar paquetes globales** `apparmor-profiles` mediante APT,
+valida el SHA-256 del índice y adapta el perfil Ubuntu `bwrap-userns-restrict`
+al ayudante de este runtime. Cambia la ruta de adjunción y los nombres de
+los perfiles para no sustituir perfiles de otros programas. Conserva la
+denegación de capacidades para los procesos hijos. Compila el perfil sin
+cargarlo en el kernel durante la preparación.
+
+El operador abre **`Ajustar-Sandbox-H3.cmd`** para cargar únicamente ese perfil
+en `/etc/apparmor.d/sdn-codex-bwrap` y colocar un enlace del ayudante en el PATH
+privado de Codex. Requiere sudo para cargar la política del kernel. Conserva
+`kernel.apparmor_restrict_unprivileged_userns`, las interfaces y las rutas.
+Comprueba bajo las dos cuentas que se pueda escribir en el proyecto, que se
+rechace escribir fuera de él y que la red esté en otro namespace. Registra
+el resultado en `/etc/sdn-codex-dev/sandbox.json` sólo si todo pasa.
+
+Referencia: [requisitos de sandbox de Codex para Ubuntu](https://learn.chatgpt.com/docs/sandboxing#prerequisites).
+
 ## Conectarse desde las dos laptops
 
 1. Mantener el acceso habitual al VNRT/gateway en ambas laptops.
@@ -132,6 +162,7 @@ En H3, desde esta carpeta, sin sudo:
 
 ```sh
 python3 -m unittest -v test_install_h3.py
+python3 -m unittest -v test_sandbox_h3.py
 ```
 
 Estas pruebas verifican los rechazos y la vista previa sin cambios de sistema.
@@ -139,3 +170,15 @@ La comprobación de claves SSH reales, del inicio de sesión personal, del
 sandbox y del app-server requiere completar la instalación y conectar cada
 cuenta. Verificar además la conectividad de H3 y el estado del laboratorio
 antes de usarlo durante una exposición.
+
+La comprobación real posterior verificó el acceso SSH de `sdn-luis`, el
+protocolo `initialize` del app-server, los límites de ambas cuentas, la
+privacidad de los hogares y Portal HTTP 200 desde `ens4`. La conexión SSH
+de `sdn-companero` debe comprobarse desde la laptop que tiene su clave privada.
+
+El volumen acotado deja aproximadamente 662 MiB para proyecto y estados al
+instalar esta versión. `codex doctor` señala menos de 1 GiB como fallo de
+espacio y recomienda 5 GiB; el app-server sí inició y respondió con el
+espacio actual. Vigilar `df -m /srv/sdn-codex`: la capacidad es limitada y
+una tarea con descargas grandes puede agotarla. No ampliar el volumen
+automáticamente a costa de la reserva de la raíz.
