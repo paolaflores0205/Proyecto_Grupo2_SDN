@@ -1,4 +1,6 @@
 """Unit tests for sdn_r4.R4Engine (offline, deterministic)."""
+import json
+from pathlib import Path
 import unittest
 from sdn_r4 import R4Engine
 
@@ -112,6 +114,23 @@ class TestR4Engine(unittest.TestCase):
         self.assertEqual(r_esc["actions"][0]["client"], "h2")
         self.assertEqual(r_esc["actions"][0]["timeout_s"], 120)
         self.assertTrue(r_esc["actions"][0]["escalated"])
+
+    def test_expo_first_and_repeated_drop_expire_after_one_minute(self):
+        cfg = Path(__file__).resolve().parents[3] / "config_ejemplos" / "r4_config.example.json"
+        example = json.loads(cfg.read_text(encoding="utf-8"))
+        effective = {**CONFIG, **example}
+        self.eng = R4Engine(effective, TOPOLOGY, self.fl, store=None, clock=lambda: self.t)
+        self.eng.step()
+        for _ in range(3):
+            for _ in range(3):
+                result = self._advance(h5_mbps=1, h5_pps=2000, h2_mbps=1, h2_pps=2000)
+            self.assertEqual([action["timeout_s"] for action in result["actions"]], [60])
+            self.assertEqual(self.fl.pushed[-1]["hard_timeout"], "60")
+            self.t += 58
+            self._advance()
+            self.assertEqual(len(self.eng.active_drops), 1)
+            self._advance()
+            self.assertFalse(self.eng.active_drops)
 
     def test_small_packet_pps_flood_detected(self):
         # Low Mbps (1 Mb/s) but high PPS (2000 pps > 1500) from h2

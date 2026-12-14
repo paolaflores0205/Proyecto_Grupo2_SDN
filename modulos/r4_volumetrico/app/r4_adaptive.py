@@ -336,8 +336,8 @@ class ClientMitigationFSM:
         *,
         enter_windows: int = 3,
         calm_windows: int = 5,
-        base_timeout_s: int = 30,
-        escalated_timeout_s: int = 120,
+        base_timeout_s: int = 60,
+        escalated_timeout_s: int = 60,
         recidivism_window_s: float = 180.0,
     ) -> None:
         self.enter_windows = int(enter_windows)

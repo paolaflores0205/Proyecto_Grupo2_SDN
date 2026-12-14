@@ -21,7 +21,7 @@
       "switch_dpid": "00:00:00:00:00:00:00:02",
       "ingress_port": 5,
       "priority": 2000,
-      "duration_seconds": 30,
+      "duration_seconds": 60,
       "max_event_age_seconds": 120,
       "future_tolerance_seconds": 5,
       "protected_ips": [
@@ -46,7 +46,7 @@
       "switch_dpid": "00:00:00:00:00:00:00:02",
       "ingress_port": 5,
       "priority": 2000,
-      "duration_seconds": 30,
+      "duration_seconds": 60,
       "max_event_age_seconds": 120,
       "future_tolerance_seconds": 5,
       "protected_ips": [
@@ -71,7 +71,7 @@
       "switch_dpid": "00:00:00:00:00:00:00:05",
       "ingress_port": 3,
       "priority": 2000,
-      "duration_seconds": 30,
+      "duration_seconds": 60,
       "max_event_age_seconds": 120,
       "future_tolerance_seconds": 5,
       "protected_ips": [
@@ -96,7 +96,7 @@
       "switch_dpid": "00:00:00:00:00:00:00:05",
       "ingress_port": 1,
       "priority": 2000,
-      "duration_seconds": 30,
+      "duration_seconds": 60,
       "max_event_age_seconds": 120,
       "future_tolerance_seconds": 5,
       "protected_ips": [
@@ -112,11 +112,7 @@
     "port_threshold": 20,
     "host_threshold": 4,
     "priority": 30000,
-    "durations_s": [
-      30,
-      60,
-      120
-    ],
+    "durations_s": [60],
     "trusted_ips": [
       "192.168.10.10",
       "192.168.10.254",

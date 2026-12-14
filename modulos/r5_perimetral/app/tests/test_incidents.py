@@ -22,7 +22,7 @@ class IncidentLog(unittest.TestCase):
         rec = log_incident(self.alert, self.decision, [{"name": "r1"}, {"name": "r2"}],
                            decided_at=decided, installed_at=installed)
         self.assertEqual((rec["src_ip"], rec["dest_ip"], rec["dest_port"]), ("203.0.113.2", "192.168.10.101", 8080))
-        self.assertEqual((rec["action"], rec["policy_rule"], rec["duration_s"]), ("BLOCK", 4, 300))
+        self.assertEqual((rec["action"], rec["policy_rule"], rec["duration_s"]), ("BLOCK", 4, 60))
         self.assertEqual(rec["signature"], "SINTETICO escaneo")
         self.assertEqual(rec["rules"], ["r1", "r2"])
         self.assertEqual(rec["detection_to_decision_ms"], 850.0)

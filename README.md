@@ -16,6 +16,28 @@ Integrantes:
 - **R4 (Proteccion volumetrica en intranet):** monitoreo continuo de `sw3`/`sw2` via Floodlight REST, linea base adaptativa EWMA, clasificacion por bytes por paquete (BPP), mitigacion gradual en `sw2` (`meter=101` a 5 Mb/s vs `DROP`), consulta de rol en MySQL y puente de alertas DoS L7 (EVE JSON).
 - **R5 (Seguridad perimetral):** espejo SPAN en `sw5` hacia Suricata, colector mTLS y bloqueo bidireccional automatico en `sw5` por reputacion IP/dominio, firmas ET Open y deteccion de sondeo HTTP/DNS.
 
+### Programas de la exposición y acceso desde celulares
+
+| Carpeta | Contenido y punto de entrada |
+|---|---|
+| [`stand/`](stand/README.md) | Inicio supervisado de Orkestra y los transportes; `Iniciar-Stand.cmd`, `Estado-Stand.cmd` y `Detener-Stand.cmd`. |
+| [`orkestra/`](orkestra/README.md) | Panel interactivo, sala móvil, navegador de H1/H2/H3 y túnel de telemetría. |
+| [`orkestra/backend-vnrt/`](orkestra/backend-vnrt/README.md) | Código del servidor de lecturas exportado de app y sus unidades systemd. |
+| [`exterior-real/`](exterior-real/README.md) | Acceso web nativo del teléfono por gateway y sw5, instaladores por nodo y `wifi_exterior.py`. |
+| [`exterior-real/R5_CELULAR.md`](exterior-real/R5_CELULAR.md) | Preparación y procedimiento del ensayo real R5 desde el teléfono. |
+
+La laptop requiere Windows, Python y OpenSSH con claves propias autorizadas al gateway y app. Para diagnosticar otra laptop: `py -3 -B wifi_exterior.py --diagnostico`. La IP `192.168.137.1` corresponde al adaptador del hotspot; no debe asignarse arbitrariamente a la conexión Wi-Fi/Ethernet habitual. La primera versión exterior admite un teléfono y un transporte activo a la vez.
+
+El Portal y LMS se comprobaron desde el teléfono en el laboratorio existente. El ensayo R5 del teléfono está preparado y validado en sintaxis, pero aún requiere aplicar los pasos con sudo y confirmar la alerta, el bloqueo y la recuperación reales. Los instaladores reutilizan los módulos y servicios del VNRT descritos en el repositorio; no incluyen contraseñas, claves privadas, cuentas reales ni volcados de bases de datos.
+
+### Duración de los bloqueos en la exposición
+
+Cada bloqueo nuevo de R3, R4 o R5 dura **60 segundos**, incluso en caso de reincidencia. R3 usa un único valor en `r3.durations_s`. R4 usa 60 tanto en `base_timeout_s` como en `escalated_timeout_s`. R5 fija la base, el máximo y el plazo por lista de bloqueo en 60, con factor 1. Una vez que vence la regla, otra detección puede originar un nuevo bloqueo.
+
+El límite de velocidad de R4, los bloqueos de cuentas del portal y los turnos de Orkestra tienen plazos independientes. Los informes y registros de ensayos anteriores conservan la duración que tuvieron en su fecha.
+
+En la VM `app`, `despliegue-portable/bloqueos_60s.py` comprueba la configuración sin escribir. La opción `--aplicar` requiere privilegios de administrador, crea un respaldo en `/var/backups/` y reinicia solo los servicios afectados. Conserva las demás claves de los archivos de configuración.
+
 ## 2. Topologia de red (VNRT - 14 VMs)
 
 - **Red de gestion (OOB):** `192.168.0.0/24`

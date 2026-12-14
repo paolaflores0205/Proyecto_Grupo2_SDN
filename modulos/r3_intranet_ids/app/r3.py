@@ -91,8 +91,8 @@ class IncidentGate:
 
 def avz12_policy(raw):
     p = read_policy(raw)
-    if p['duration_seconds'] != 30 or p['max_event_age_seconds'] > 120:
-        raise Rejected('AVZ12 exige hard_timeout=30 s y edad mÃƒÂ¡xima de 120 s')
+    if p['duration_seconds'] not in (30, 60) or p['max_event_age_seconds'] > 120:
+        raise Rejected('AVZ12 admite 30 s (original) o 60 s (expo) y una edad máxima de 120 s')
     if p['dest_port'] not in {8080, 8081} or p['protocol'] != 'TCP':
         raise Rejected('Este adaptador solo habilita el HTTP TCP/8080 o TCP/8081 de ensayo')
     # La API tambiÃƒÂ©n usa 8080, pero en una IP de gestiÃƒÂ³n. Proteger ambas dimensiones.

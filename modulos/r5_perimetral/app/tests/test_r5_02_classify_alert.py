@@ -1,5 +1,6 @@
 """R5-02 classify_alert: la severidad y las listas deciden la accion."""
 import unittest
+from dataclasses import replace
 
 from r5 import Action, RepeatTracker, classify_alert, parse_ids_alert
 
@@ -12,11 +13,11 @@ def classify(line, tracker=None, intel=None):
 
 class SeverityPolicy(unittest.TestCase):
     def test_5_2_1_high_severity_blocks(self):
-        """5.2.1 Normal: severidad 1 desde el exterior bloquea la IP externa 300 s."""
+        """5.2.1 Normal: severidad 1 desde el exterior bloquea la IP externa 60 s."""
         d = classify(alert_line(severity=1))
         self.assertEqual(d.action, Action.BLOCK)
         self.assertEqual(d.block_ips, ("203.0.113.2",))
-        self.assertEqual(d.duration, 300)
+        self.assertEqual(d.duration, 60)
         self.assertEqual(d.policy_rule, 4)
 
     def test_5_2_2_medium_and_low_are_not_blocked(self):
@@ -38,10 +39,17 @@ class SeverityPolicy(unittest.TestCase):
         actions = [classify(alert_line(severity=2, when=w), tracker).action for w in whens]
         self.assertEqual(actions, [Action.WATCH] * 3)
 
-    def test_5_2_5_repeat_offender_escalates(self):
-        """5.2.5 Limite: cada reincidencia duplica el bloqueo hasta el tope de 3600 s."""
+    def test_5_2_5_repeat_offender_one_minute(self):
+        """La política de exposición no amplía la duración por reincidencia."""
         tracker = RepeatTracker(POLICY)
         durations = [classify(alert_line(severity=1, when=ts(i)), tracker).duration for i in range(6)]
+        self.assertEqual(durations, [60] * 6)
+
+    def test_custom_policy_can_still_escalate(self):
+        policy = replace(POLICY, base_seconds=300, max_seconds=3600, escalation_factor=2)
+        tracker = RepeatTracker(policy)
+        durations = [classify_alert(parse_ids_alert(alert_line(severity=1, when=ts(i))),
+                                    make_intel(), policy, tracker).duration for i in range(6)]
         self.assertEqual(durations, [300, 600, 1200, 2400, 3600, 3600])
 
 
@@ -49,7 +57,7 @@ class ListsAndScope(unittest.TestCase):
     def test_5_2_6_blacklist_overrides_low_severity(self):
         """5.2.6 Normal: una IP de la lista negra se bloquea aunque la alerta sea de severidad 3."""
         d = classify(alert_line(src="203.0.113.66", severity=3))
-        self.assertEqual((d.action, d.policy_rule, d.duration), (Action.BLOCK, 2, 3600))
+        self.assertEqual((d.action, d.policy_rule, d.duration), (Action.BLOCK, 2, 60))
 
     def test_5_2_7_whitelist_never_blocked(self):
         """5.2.7 Falso positivo: una alerta grave desde una IP de la lista blanca solo se registra."""

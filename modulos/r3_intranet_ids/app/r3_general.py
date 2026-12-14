@@ -242,7 +242,7 @@ class GeneralR3:
         if self.mode not in ("monitor", "enforce"):
             raise ValueError("Modo R3 inválido")
         self.priority = int(config.get("priority", 30000))
-        self.durations = config.get("durations_s", [30, 60, 120])
+        self.durations = config.get("durations_s", [60])
         if (not 1 <= self.priority <= 65535 or not self.durations
                 or any(type(t) is not int or not 1 <= t <= 300 for t in self.durations)
                 or self.durations != sorted(set(self.durations))):

@@ -194,8 +194,8 @@ class R4Engine:
         self.meter_timeout = int(config.get("meter_timeout_s", 30))
         self.meter_enabled = bool(config.get("meter_enabled", False))
         self.consecutive_needed = int(config.get("consecutive_windows", 3))
-        self.base_timeout = int(config.get("base_timeout_s", 30))
-        self.escalated_timeout = int(config.get("escalated_timeout_s", 120))
+        self.base_timeout = int(config.get("base_timeout_s", 60))
+        self.escalated_timeout = int(config.get("escalated_timeout_s", self.base_timeout))
         self.recidivism_window = float(config.get("recidivism_window_s", 180))
         self.culprit_share = float(config.get("culprit_share_ratio", 0.25))
         if role_lookup is not None:

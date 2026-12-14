@@ -61,7 +61,7 @@ class Lifecycle(unittest.TestCase):
     def test_5_15_03_restart_preserves_original_deadline(self):
         self.attack()
         original = self.deadline()
-        self.now += timedelta(seconds=100)
+        self.now += timedelta(seconds=POLICY.base_seconds // 2)
         fresh = self.fresh()
         recovered = fresh.recover_blocks(copy.deepcopy(self.backend.rules))
         self.assertEqual(recovered, [IP])
@@ -131,7 +131,7 @@ class Lifecycle(unittest.TestCase):
         original = self.deadline()
         self.assertEqual(len(out.installed), 1)
         self.assertEqual(self.saved()[IP]['status'], 'partial')
-        self.now += timedelta(seconds=70)
+        self.now += timedelta(seconds=POLICY.base_seconds // 2)
         fresh = self.fresh()
         self.assertEqual(fresh.recover_blocks(copy.deepcopy(self.backend.rules)), [IP])
         out = self.attack(engine=fresh)
@@ -150,10 +150,19 @@ class Lifecycle(unittest.TestCase):
                 self.attack()
         original = self.saved()[IP]['expires_at']
         self.assertEqual(self.saved()[IP]['status'], 'pending')
-        self.now += timedelta(seconds=60)
+        self.now += timedelta(seconds=POLICY.base_seconds - 1)
         fresh = self.fresh()
         fresh.recover_blocks(copy.deepcopy(self.backend.rules))
         self.assertEqual(fresh.blocks[IP]['expires_at'], original)
+
+    def test_expo_same_duration_after_expiration(self):
+        for _ in range(3):
+            self.attack()
+            self.assertEqual(self.deadline() - self.now, timedelta(seconds=60))
+            self.assertEqual([int(rule['hard_timeout']) for rule in self.backend.rules.values()], [60, 60])
+            self.now += timedelta(seconds=60)
+            self.engine.maintenance()
+            self.assertFalse(self.backend.rules)
 
     def test_5_15_13_lost_post_reply_preserves_cleanup_deadline(self):
         original_install = self.backend.install

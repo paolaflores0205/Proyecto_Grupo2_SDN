@@ -7,10 +7,10 @@
   "rule_prefix": "g2-r5",
   "priority": 32000,
   "durations": {
-    "base_seconds": 300,
-    "max_seconds": 3600,
-    "escalation_factor": 2,
-    "feed_seconds": 3600,
+    "base_seconds": 60,
+    "max_seconds": 60,
+    "escalation_factor": 1,
+    "feed_seconds": 60,
     "repeat_memory_seconds": 86400
   },
   "watch": {
