@@ -1,5 +1,7 @@
 # Proyecto TEL354 - Red SDN de Campus con Control de Acceso y Seguridad (Grupo 2)
 
+**Para retomar el trabajo de XPOSTEM**, consulta [el estado de Orkestra, las decisiones de diseño y los pendientes](CONTEXTO.md).
+
 Implementacion de una red SDN sobre el entorno VNRT (OpenFlow 1.3 + Floodlight + Open vSwitch) para el curso TEL354 (Redes Definidas por Software, PUCP, Ciclo 2026-2).
 
 Integrantes:
