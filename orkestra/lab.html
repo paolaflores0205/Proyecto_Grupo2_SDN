@@ -7,27 +7,12 @@ header,.row,nav,.inline{display:flex;align-items:center;justify-content:space-be
 main{max-width:1710px;margin:auto;padding:0 2.3vw 22px}header{padding:17px 0;border-bottom:1px solid var(--border)}.logo{font-size:23px;font-weight:720;letter-spacing:-1px;display:flex;align-items:center;gap:9px}.logo svg{width:33px}.logo span{color:var(--a)}
 nav{padding:4px;border:1px solid var(--border);border-radius:13px;background:#08111e;gap:4px}nav button{background:none;border:1px solid transparent;color:var(--dim);padding:7px 20px}nav .on{color:var(--a);border-color:#28605b;background:#103738}nav #sim.on{color:#d1c4ff;border-color:#584791;background:#30254d}
 small,.eyebrow{color:var(--dim);font:600 12px/1.4 var(--mono);letter-spacing:1.2px;text-transform:uppercase}.a{color:var(--a)}.b{color:var(--b)}.o{color:var(--o)}.r{color:var(--r)}p,h1,h2,h3{margin:0}h1{font-size:clamp(22px,2vw,32px);letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.35px}h3{font-size:15px}.muted,p{color:var(--dim);font-size:14px}.bar{margin:14px 0}.pill{font-size:13px;font-weight:600;background:#1b3043;padding:5px 10px;border-radius:20px;white-space:nowrap}
-.grid{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(365px,1fr);gap:14px}.card{border:1px solid var(--border);border-radius:18px;background:var(--card);min-width:0;overflow:hidden}.space{padding:17px 19px}.map{background:radial-gradient(circle at 49% 47%,#15395475,transparent 65%),radial-gradient(#23395199 1px,transparent 1px) 0 0/19px 19px,#0b1929;display:flex;flex-direction:column}.map>.row{padding:14px 18px 0}
-#drawing{width:100%;display:block;max-height:49vh;min-height:310px}.scroll{display:flex;flex:1;align-items:center}.legend{font-size:13px;color:#b4c5d8;display:flex;gap:8px 19px;flex-wrap:wrap;padding:10px 18px;background:#0e1c2d;border-top:1px solid var(--border)}.legend span:before{content:'━';margin-right:5px}.legend span:nth-child(2):before{content:'┄'}#drawing text{fill:#e0ecff;text-anchor:middle;font:600 14px 'Segoe UI',sans-serif;pointer-events:none;paint-order:stroke;stroke:#0b1929;stroke-width:4;stroke-linejoin:round}#drawing .meta{fill:#abc1dc;font:12px var(--mono)}.node{cursor:pointer;outline:none}.node .halo{fill:#183e53;opacity:0}.node:hover .halo,.node:focus .halo,.node.picked .halo{opacity:1;stroke:var(--a);stroke-width:1.5}.node.picked .base{filter:drop-shadow(0 0 9px #4decd365)}.node .flag{fill:#192b43;stroke:#416789;stroke-width:1.2}.node.picked .flag{stroke:var(--a)}.stream{stroke-dasharray:4 19;animation:travel 1s linear infinite;stroke-linecap:round}.wire{fill:none;stroke-linejoin:round;pointer-events:none}.click{cursor:pointer;stroke:transparent;stroke-width:17;fill:none}.click:hover{stroke:#83d6f62b}#drawing .flowlabel{font:600 12px var(--mono);fill:#65f9d4}
+.card{border:1px solid var(--border);border-radius:18px;background:var(--card);min-width:0;overflow:hidden}.space{padding:17px 19px}.map{background:radial-gradient(circle at 49% 47%,#15395475,transparent 65%),radial-gradient(#23395199 1px,transparent 1px) 0 0/19px 19px,#0b1929;display:flex;flex-direction:column}.map>.row{padding:14px 18px 0}
+#drawing{width:100%;display:block;max-height:49vh;min-height:310px}.scroll{display:flex;flex:1;align-items:center}.legend{font-size:13px;color:#b4c5d8;display:flex;gap:8px 19px;flex-wrap:wrap;padding:10px 18px;background:#0e1c2d;border-top:1px solid var(--border)}.legend span:before{content:'━';margin-right:5px}.legend .backup-key:before{content:'┄'}#drawing text{fill:#e0ecff;text-anchor:middle;font:600 14px 'Segoe UI',sans-serif;pointer-events:none;paint-order:stroke;stroke:#0b1929;stroke-width:4;stroke-linejoin:round}#drawing .meta{fill:#abc1dc;font:12px var(--mono)}.node{cursor:pointer;outline:none}.node .halo{fill:#183e53;opacity:0}.node:hover .halo,.node:focus .halo,.node.picked .halo{opacity:1;stroke:var(--a);stroke-width:1.5}.node.picked .base{filter:drop-shadow(0 0 9px #4decd365)}.node .flag{fill:#192b43;stroke:#416789;stroke-width:1.2}.node.picked .flag{stroke:var(--a)}.stream{stroke-dasharray:4 19;animation:travel 1s linear infinite;stroke-linecap:round}.wire{fill:none;stroke-linejoin:round;pointer-events:none}.click{cursor:pointer;stroke:transparent;stroke-width:17;fill:none}.click:hover{stroke:#83d6f62b}#drawing .flowlabel{font:600 12px var(--mono);fill:#65f9d4}
 @keyframes travel{to{stroke-dashoffset:-46}}.metricgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.metric{background:#0b1625;border:1px solid #203449;border-radius:11px;padding:10px 12px;min-width:0}.metric strong{display:block;font:600 21px 'Segoe UI';letter-spacing:-.6px;overflow-wrap:anywhere}
 .line{padding:8px 0;border-top:1px solid var(--border);font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:6px}.line button{padding:4px 9px}.line b{font-weight:600}.mono{font:13px var(--mono);color:#c7dbf0}#inspect{margin-top:12px}#inspect h2{font-size:22px}#inspect p{margin:6px 0}#inspect table{width:100%;border-collapse:collapse;text-align:left;font:13px var(--mono)}th,td{padding:7px 3px;border-bottom:1px solid var(--border)}th{color:var(--dim)}
-#controls{padding:13px 17px;background:linear-gradient(96deg,#251e42,#141e30);border:1px solid #504571;border-radius:15px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}#controls label{display:grid;gap:4px;font-size:13px;color:#d1c7ef}#controls select{color:white;background:#251e42;border-color:#554976}#controls .slider{flex:1;min-width:135px}input[type=range]{width:100%;margin:5px 0;accent-color:var(--b)}#controls .primary{background:#bca8ff;color:#241a40}
 [hidden]{display:none!important}.chart{display:block;width:100%;height:155px;margin-top:10px;overflow:visible}#feed{max-height:252px;overflow-y:auto;margin-top:8px}.event{display:grid;grid-template-columns:auto 11px 1fr;column-gap:12px;align-items:baseline;padding:8px 0}.event p{font-size:13px;margin-top:2px}.event time{font:12px var(--mono);color:var(--dim)}.event i{height:9px;width:9px;border-radius:10px;background:currentColor;box-shadow:0 0 12px currentColor}.event button{background:transparent;border:none;padding:0;font-size:inherit;color:inherit;text-align:left}.foot{margin-top:12px;font-size:13px}.track{background:#2b3d56;border-radius:10px;height:6px;margin:6px 0 12px;overflow:hidden}.track i{height:100%;display:block;border-radius:10px;transition:width .5s}.guide{background:#14293b;border-left:3px solid var(--a);padding:11px 14px;margin-top:11px;border-radius:6px;color:#dae8fa;font-size:14px}
 dialog{background:var(--card);color:var(--txt);border:1px solid #4c637f;border-radius:20px;max-width:min(94vw,680px);padding:25px}dialog::backdrop{background:#030813bc}dialog p{margin:14px 0;font-size:16px}body.simulated .map{border-color:#574a7c}body.simulated #mode{color:#c9b6ff}body.simulated .guide{border-color:var(--b)}
-@media(min-width:1350px){.card.space{padding:18px 22px}}@media(max-width:1030px){.grid{grid-template-columns:1fr}.scroll{overflow:auto}#drawing{max-height:unset}#tele{grid-row:3}}@media(max-width:670px){main{padding:0 12px 15px}header{gap:10px}#drawing{min-width:725px}nav{order:3;width:100%}nav button{flex:1;padding:8px 2px}.logo{font-size:19px}header button{padding:7px}.space{padding:13px}.inline{gap:6px}#controls{gap:10px}.bar{gap:5px}h1{font-size:23px}.metric strong{font-size:19px}}@media(prefers-reduced-motion:reduce){.stream{animation:none}}
-#caption small{text-transform:none;letter-spacing:.3px}
-@media(min-width:1031px) and (max-height:950px){
-main{padding-inline:1.6vw}.grid{gap:10px;grid-template-rows:minmax(330px,calc(100vh - 404px)) 210px}
-header{padding:7px 0}.bar{margin:7px 0}.bar h1{font-size:21px}.space{padding:11px 15px}
-#controls{padding:6px 13px;margin-bottom:9px;gap:10px}#controls select{padding:5px 7px;font-size:13px}
-.map>.row{padding:7px 13px 0}.legend{padding:6px 13px}#drawing{min-height:0;height:100%;max-height:100%}.scroll{min-height:0}
-.chart{height:120px;margin:5px 0}.metricgrid{margin:8px 0;gap:6px}.metric{padding:5px 10px}.metric strong{font-size:18px}.line{padding:5px 0}.guide{margin-top:6px;padding:7px 10px}#inspect{margin-top:5px}#inspect h2{font-size:19px}
-#feed{height:156px}.space{overflow:auto}#drawing text{font-size:16px}#drawing text.meta{font-size:13px}
-body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 210px}
-}
-@media(min-width:1031px) and (max-width:1220px){#controls label{font-size:12px}#controls button{padding:6px 7px}}
-#modules{gap:4px}#modules button{padding:6px 11px;color:#bed0e5;background:#0b1625}#modules .chosen{color:var(--a);border-color:var(--a)}.simulated #modules .chosen{color:#d3c3ff;border-color:var(--b)}#controls{gap:10px}#controls button{padding:7px 10px}#controls .slider{min-width:100px}#controls select{max-width:220px}#controls label{gap:3px}#feed time{max-width:72px}#title{display:none}
-@media(max-width:1350px){#controls{gap:6px}#controls select,#controls button{font-size:13px;padding:6px}#controls .inline{gap:5px}}
 #score{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 #score .pill{white-space:normal;text-align:left}
 #replay-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -49,31 +34,180 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
 @media(min-width:1101px){#pulseGrid[data-mode=edge]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1100px){#pulseGrid{grid-template-columns:1fr 1fr}}
 @media(max-width:615px){#pulseGrid{grid-template-columns:1fr}}
-#r3-menu{margin-bottom:14px}
-#r3-families{margin:9px 0 12px}
-#r3-families button[aria-pressed="true"]{background:#30254d;border-color:var(--b);color:#efe7ff}
-#r3-menu label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
-#r3-menu select{max-width:100%;min-width:0}
-#r3-menu .r3-selection{justify-content:flex-start;gap:12px 18px}
-#r3-description{flex:1 1 290px;line-height:1.45}
+/* One shared workspace. The presentation layout reuses the selected scenario. */
+main{max-width:1680px;padding:0 clamp(12px,1.65vw,28px) 18px}
+header{padding:11px 0}
+header button,nav button{font-size:13px;padding:8px 11px}
+header button{display:flex;align-items:center;justify-content:center;gap:7px}
+#presentation[aria-pressed=true]{border-color:var(--b);background:#30254d;color:#e2d8ff}
+#title{display:none}
+.bar{margin:12px 0;gap:12px}
+#mode{letter-spacing:.6px;font-size:12px}
+#modules{order:-1;gap:4px}
+#modules button{padding:7px 12px;background:transparent;border-color:transparent;color:#b6c7dc}
+#modules .chosen{background:#103738;border-color:#28605b;color:var(--a)}
+.simulated #modules .chosen{background:#30254d;border-color:#584791;color:#d7cbff}
+#summary{margin-left:auto;gap:6px}
+#summary:empty{display:none}
+#summary .pill{background:transparent;padding:2px 5px}
+#workspace{display:grid;gap:14px;grid-template-columns:1fr;align-items:stretch}
+#workspace:has(#setup:not([hidden])){grid-template-columns:clamp(280px,22vw,338px) minmax(0,1fr)}
+#setup{display:flex;flex-direction:column;gap:17px;padding:18px;border-color:#394466}
+#setup h2{margin-bottom:3px}
+#setup label,#r3-participants legend{display:grid;gap:6px;font-size:13px;font-weight:500;color:#bbcae0;min-width:0}
+#setup select{width:100%;min-width:0;color:var(--txt);background:#0c1727;border-color:#354961;padding:10px}
+#setup select:focus-visible{outline-offset:2px}
+#simulation-actions,#controls,#r3-menu{display:grid;gap:14px;min-width:0}
+#controls{display:flex;flex-direction:column;gap:14px}
+#setup input{accent-color:var(--b)}
+#r3-description{font-size:14px;line-height:1.5}
+#r3-participants{border:0;margin:0;padding:0;display:flex;gap:7px}
+#r3-participants legend{padding:0;margin-bottom:6px}
+#r3-participants label{display:flex;align-items:center;justify-content:center;border:1px solid var(--border);padding:8px;flex:1;cursor:pointer;border-radius:8px}
+#r3-participants label:has(:checked){color:#d8ceff;border-color:#635498;background:#2b2548}
+#r3-participants input{margin:0}
+#participants-hint{font-size:13px;color:var(--o)}
+#scope{display:grid;gap:6px;padding:11px 13px;border-radius:10px;background:#0b1727;font-size:14px}
+#scope small{font-size:11px;letter-spacing:1px}
+#scope span{color:#b9cce1}
+#scope b{color:var(--a);font-weight:600}
+#controls .slider input{width:100%;margin:5px 0}
+#simulation-actions{margin-top:auto;gap:8px}
+#simulation-actions .primary{border-color:transparent;background:#c5b0ff;color:#1d1334;flex:1;min-height:41px}
+#simulation-actions .primary:hover:not(:disabled){background:#d5c7ff}
+#simulation-actions .inline{gap:7px}
+#restart{min-height:41px;display:grid;place-content:center}
+#simulation-actions .secondary{font-size:13px;color:#c0d1e7;background:transparent;padding:7px 10px}
+#replay-controls{margin-bottom:10px}
+.map>.row{padding:14px 18px 0}
+.map .tools{margin-left:auto}
+#badge{font-size:13px;background:transparent;padding:0;color:var(--dim)}
+#inspect-open{display:flex;align-items:center;gap:6px;font-size:13px}
+#workspace .scroll{min-width:0;overflow:visible}
+#drawing{min-width:0;min-height:0;max-height:none;width:100%;height:clamp(320px,calc(100dvh - 354px),640px)}
+#drawing .node.source .halo{fill:#372857;stroke:var(--b);opacity:1}
+#drawing .node.target .halo{fill:#103c40;stroke:var(--a);opacity:1}
+#drawing .node.picked .halo{stroke-width:2}
+#drawing .node.source text:not(.meta){fill:#e5dcff}
+#drawing .node.target text:not(.meta){fill:#83ffea}
+#drawing .node:not(.picked):not(:hover):not(:focus) .halo{stroke-width:1}
+#drawing .node:focus .halo{stroke-width:3;stroke:white}
+.legend{padding:8px 16px;gap:6px 16px}
+.legend .source-key:before{content:'●';color:var(--b)}
+.legend .target-key:before{content:'●';color:var(--a)}
+#inspector{width:min(480px,94vw);max-height:86dvh;padding:18px}
+#choose{max-width:100%}
+#inspector .line{flex-wrap:wrap}
+#inspector .line b{overflow-wrap:anywhere}
+#inspect{overflow-x:auto}
+#inspector p{font-size:14px}
+#latest{display:flex;gap:12px;align-items:center;min-height:56px;padding:11px 15px;margin:12px 0;background:var(--card);border:1px solid var(--border);border-radius:12px}
+#latest small{flex-shrink:0;font-size:11px}
+#latest-text{color:#d8e6f6;overflow-wrap:anywhere}
+#latest-title{font-weight:600;color:var(--a)}
+#latest-title:not(:empty){margin-right:8px}
+#details{margin:12px 0}
+#details summary{cursor:pointer;font-weight:600;color:#bfd0e5;padding:7px 0;width:fit-content}
+#details summary:focus-visible{outline:2px solid var(--a)}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);gap:12px;margin-top:10px}
+.grid:has(#tele[hidden]){grid-template-columns:1fr}
+#feed{max-height:315px}
+#feed time{max-width:80px}
+#pulse,#r5-monitor,#score{margin:12px 0}
+#score .pill{white-space:normal}
+body #xl-bar{margin:12px 0}
+body #xl-status{border-top:0;padding:0;width:auto;flex:1;min-width:175px}
+#replay-detail .inline{margin-top:10px}
+.replaying #replay-detail{padding:12px 15px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-top:12px}
+.replaying #replay-detail p{margin-bottom:0}
+#workspace .map{min-width:0}
+body.presenting #workspace:has(#setup:not([hidden])){grid-template-columns:1fr}
+.presenting #setup{order:2;padding:12px 16px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px}
+.presenting #setup h2,.presenting #controls .parameter,.presenting #r3-participants:has(+ #participants-hint[hidden]),.presenting #r3-description:not(.observation),.presenting #scope small,.presenting #restart,.presenting #delay:not(.expiry),.presenting #score,.presenting .foot,.presenting #xl-bar{display:none}
+.presenting #controls,.presenting #r3-menu,.presenting #simulation-actions{display:contents}
+.presenting #setup #scope{background:none;padding:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1}
+.presenting #scope span{color:#dccfff}
+.presenting #r3-description{flex:1 1 330px}
+.presenting #setup label{font-size:0;display:block}
+.presenting #setup #r3-participants label{display:flex;font-size:14px}
+.presenting #setup select{font-size:15px}
+#scope span:empty{display:none}
+#setup:has(#controls[hidden]){align-self:start}
+#setup:has(#controls[hidden]) #r3-description{border-left:2px solid var(--b);padding-left:12px}
+.presenting #setup:has(#controls[hidden]) #r3-description{border:0;padding:0}
+#simulation-actions .primary:disabled{background:#403967;color:#ddd4fa;opacity:1}
+#workspace .legend .target-key:before{content:'●'}
+@media(min-width:961px){
+ body:has(#sala:not([hidden])) #workspace #drawing{height:clamp(282px,calc(100dvh - 438px),630px)}
+ body:has(#sala:not([hidden])):not(.simulated) #workspace #drawing{height:clamp(274px,calc(100dvh - 462px),630px)}
+}
+@media(min-width:961px) and (max-height:700px){
+ #setup{gap:10px}
+ #simulation-actions .primary{min-height:38px}
+}
+.presenting #simulation-actions .inline{flex:0 0 auto;margin-left:auto}
+.presenting #simulation-actions .primary{font-size:16px;padding:9px 20px}
+.presenting #drawing{height:clamp(334px,calc(100dvh - 373px),760px)}
+.presenting #drawing text{font-size:16px}
+.presenting #drawing .meta{font-size:13px}
+.presenting #latest-text,.presenting #replay-detail p{font-size:16px}
+.presenting .map h2{font-size:21px}
+.presenting:not(.simulated) #drawing,.presenting.replaying #drawing{height:clamp(310px,calc(100dvh - 355px),760px)}
+@media(max-height:800px) and (min-width:901px){
+ header{padding:7px 0}.bar{margin:7px 0}
+ #setup{padding:14px;gap:12px}#setup select{padding:8px}
+ #controls,#r3-menu{gap:10px}
+ #latest,#details{margin:8px 0}
+ #latest{min-height:48px}
+ .map>.row{padding:9px 14px 0}
+ .legend{font-size:12px}
+ #drawing{height:clamp(300px,calc(100dvh - 310px),480px)}
+ .presenting #drawing{height:clamp(300px,calc(100dvh - 338px),500px)}
+}
+@media(max-width:1110px){
+ header{gap:6px}header+section{min-width:0}nav button,header button{padding:7px 8px}
+ .logo{font-size:19px}.logo svg{width:27px}.bar{gap:6px}
+ #mode{font-size:11px}#modules button{padding:7px}
+}
+@media(max-width:960px){
+ nav{order:3;width:100%}nav button{flex:1}
+ #workspace:has(#setup:not([hidden])),.grid{grid-template-columns:minmax(0,1fr)}
+ #setup{padding:13px;gap:10px}
+ #controls,#r3-menu,#setup{flex-flow:row wrap;display:flex;align-items:end;gap:10px}
+ #controls{display:contents}#setup h2{width:100%;margin:0}
+ #setup #r3-menu{display:contents}
+ #setup label,#scope{flex:1 1 145px}
+ #r3-description{flex:1 1 210px}
+ #setup #simulation-actions{margin:0;flex:1 1 210px}
+ #drawing,body.presenting #workspace #drawing{height:auto;aspect-ratio:880/410}
+}
+@media(max-width:650px){
+ .logo{font-size:18px}header .inline{gap:5px}header .inline button{font-size:12px}
+ .bar{gap:8px}#modules{width:100%}#modules button{flex:1;padding:7px 3px;font-size:12px}
+ #summary{margin-left:0}#mode{font-size:10px}nav button{font-size:12px;padding:7px 3px}
+ .map>.row{padding:10px}#badge{display:none}
+ .legend{font-size:12px;gap:5px 12px}.map h2{font-size:16px}
+ #latest{align-items:flex-start;flex-direction:column;gap:4px}
+ #drawing .meta,#drawing .flowlabel{display:none}
+ #drawing text{font-size:23px}#drawing .node text{stroke-width:3px}
+ .presenting #drawing text{font-size:23px}
+ #setup label,#setup select{max-width:100%}
+ .presenting #setup #scope{flex-basis:100%}
+ .presenting #simulation-actions .inline{margin:0;width:100%}
+ .foot{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.stream{animation:none}}
 </style>
 <body>
 <main>
 <header><div class="logo"><svg viewBox="0 0 40 40"><g stroke="#50e8cc" stroke-width="2" fill="#102439"><path d="M6 11L20 4L34 11V29L20 36L6 29Z M6 11L20 20L34 11M20 20V36"/><circle cx="20" cy="20" r="4" fill="#50e8cc"/><circle cx="6" cy="11" r="3"/><circle cx="34" cy="11" r="3"/><circle cx="20" cy="36" r="3"/></g></svg><div>Orkestra <span>Net</span></div></div>
-<nav><button id="live" onclick="setMode(false)">Conectar al VNRT</button><button id="sim" onclick="setMode(true)">◇ &nbsp; Simulador</button><button id="replay" onclick="startReplay()">Repetir evidencia</button></nav>
-<div class="inline"><button onclick="$('help').showModal()">Guía</button><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()" title="Pantalla completa">⛶</button></div></header>
+<nav><button id="live" onclick="setMode(false)">Conectar al VNRT</button><button id="sim" onclick="setMode(true)">Simulador</button><button id="replay" onclick="startReplay()">Repetir evidencia</button></nav>
+<div class="inline">
+<button id="presentation" aria-pressed="false" onclick="togglePresentation()">
+ <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>
+ <span>Presentación</span>
+</button><button onclick="$('help').showModal()">Guía</button><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()" title="Pantalla completa">⛶</button></div></header>
 <div class="bar row"><div><small id="mode"></small><h1 id="title"></h1></div><div class="inline" id="modules"><button id="tabr3" onclick="moduleChange('r3')">R3 · Interior</button><button id="tabr4" onclick="moduleChange('r4')">R4 · Sobrecarga</button><button id="tabr5" onclick="moduleChange('r5')">R5 · Perímetro</button></div><div class="inline" id="summary"></div></div>
-<section id="score" aria-label="Marcador de Orkestra" hidden></section>
-<section id="pulse" class="card" hidden aria-label="Tráfico medido">
- <div class="row"><h2 id="pulseTitle"></h2><small><span class="up">↑ Envío</span>　<span class="down">↓ Recepción</span>　·　Últimos 60 s　·　Escala común automática</small></div>
- <div id="pulseGrid"></div>
-</section>
-<section id="r5-monitor" class="card space r5-monitor" aria-label="R5 y Suricata en vivo" hidden>
- <div class="row"><div><small>Lecturas reales · últimos 15 minutos</small><h2>Suricata → R5 → SW5</h2></div><label>Observar <select id="r5-source" onchange="draw()"><option value="203.0.113.70">Celular · 203.0.113.70</option><option value="203.0.113.2">Exterior de ensayo · 203.0.113.2</option><option value="all">Todo el perímetro</option></select></label><span id="r5-fresh" class="pill">Esperando lecturas</span></div>
- <div id="r5-stages" class="r5-stages"></div>
- <div id="r5-events" class="r5-events"></div>
- <p class="foot">La alerta se lee del EVE de Suricata; la decisión, de R5; las reglas, de Floodlight. El retiro del bloqueo se confirma con lecturas nuevas de R5 y SW5. Comprueba la navegación desde el teléfono para validar el acceso.</p>
-</section>
 <div id="replay-controls" hidden>
  <label id="replay-case-label" hidden>Caso <select id="replay-case" onchange="replayCase=this.value;showReplayStep(0)"></select></label>
  <button id="replay-prev" onclick="showReplayStep(replayStep-1)">Anterior</button>
@@ -81,33 +215,44 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
  <button id="replay-next" onclick="showReplayStep(replayStep+1)">Siguiente</button>
  <button onclick="showReplayStep(0)">Volver al inicio</button>
 </div>
-<section id="r3-menu" class="card space" aria-labelledby="r3-menu-title" hidden>
- <h2 id="r3-menu-title">Seguridad interna</h2>
- <div id="r3-families" class="inline" role="group" aria-label="Familias de detección">
-  <button type="button" data-family="recon" aria-pressed="true">Reconocimiento</button>
-  <button type="button" data-family="identity" aria-pressed="false">Suplantación</button>
-  <button type="button" data-family="group" aria-pressed="false">Coordinado</button>
-  <button type="button" data-family="tcp" aria-pressed="false">Anomalías TCP</button>
-  <button type="button" data-family="http" aria-pressed="false">Anomalías HTTP</button>
- </div>
- <div class="row r3-selection">
-  <label>Escenario
-   <select id="r3kind" aria-describedby="r3-description"><option value="scan">Escaneo de puertos</option></select>
-  </label>
-  <p id="r3-description" aria-live="polite"></p>
- </div>
-</section>
-<div id="controls" hidden>
-<label>Origen<select id="client" onchange="reset(this.value)"><option value="h2">H2</option><option value="h1">H1</option><option value="h3">H3</option></select></label>
-<label>Destino<select id="dest" onchange="reset(this.value)"><option value="h5">H5 · Aula virtual</option><option value="h4">H4 · Notas</option></select></label>
-<label>Escenario<select id="pattern" onchange="reset()"><option value="volume">Sobrecarga</option><option value="burst">Ráfaga anómala</option></select></label>
-<label class="slider"><span>Intensidad &nbsp; <b id="int"></b></span><input type="range" id="strength" min="0" max="100" value="85" oninput="$('int').textContent=this.value+'%'"></label>
-<label>Respuesta<select id="guard"><option value="yes">Automática</option><option value="no">Solo observar</option></select></label>
-<label>Señal externa<select id="r5kind" onchange="reset()"><option value="medium">Alerta media</option><option value="high">Alerta alta</option><option value="low">Alerta baja</option><option value="feed">Lista de bloqueo</option><option value="trust">Origen de confianza</option></select></label>
-<div class="inline"><button id="eventBtn" class="primary" onclick="trigger()">+ Simular alerta</button><button id="delay" onclick="fast()">Avanzar</button><button id="start" class="primary" onclick="run()">▶ Iniciar</button><button id="finish" onclick="finish()">Retirar carga</button><button id="skip" onclick="fast()">Ir al vencimiento</button><button onclick="reset()" title="Reiniciar escenario">↺</button></div>
-</div>
-<div class="grid">
-<section class="card map"><div class="row"><h2>Topología del campus</h2><span id="badge" class="pill"></span></div>
+<div id="workspace">
+ <aside id="setup" class="card" aria-label="Configuración del simulador" hidden>
+  <h2 id="setup-title">Seguridad interna</h2>
+  <div id="r3-menu" hidden>
+   <label>Escenario<select id="r3kind" aria-describedby="r3-description"></select></label>
+   <p id="r3-description"></p>
+  </div>
+  <div id="controls">
+   <label>Escenario<select id="pattern" onchange="reset()"><option value="volume">Sobrecarga</option><option value="burst">Ráfaga anómala</option></select></label>
+   <label>Señal externa<select id="r5kind" onchange="reset()"><option value="medium">Alerta media</option><option value="high">Alerta alta</option><option value="low">Alerta baja</option><option value="feed">Lista de bloqueo</option><option value="trust">Origen de confianza</option></select></label>
+   <label class="parameter"><span id="client-title">Origen</span><select id="client" onchange="reset(this.value)"><option value="h2">H2</option><option value="h1">H1</option><option value="h3">H3</option></select></label>
+   <fieldset id="r3-participants" hidden>
+    <legend>Participantes</legend>
+    <label><input type="checkbox" value="h1">H1</label>
+    <label><input type="checkbox" value="h2" checked>H2</label>
+    <label><input type="checkbox" value="h3" checked>H3</label>
+   </fieldset>
+   <p id="participants-hint" role="status" hidden>Selecciona al menos dos equipos.</p>
+   <label class="parameter">Destino<select id="dest" onchange="reset(this.value)"><option value="h5">H5 · Aula virtual</option><option value="h4">H4 · Notas</option></select></label>
+   <label class="parameter slider"><span>Intensidad &nbsp; <b id="int"></b></span><input type="range" id="strength" min="0" max="100" value="85" oninput="$('int').textContent=this.value+'%'"></label>
+   <label class="parameter">Respuesta<select id="guard"><option value="yes">Automática</option><option value="no">Solo observar</option></select></label>
+   <div id="scope" hidden><small>Alcance</small><span></span><b></b></div>
+  </div>
+  <div id="simulation-actions">
+   <div class="inline">
+    <button id="eventBtn" class="primary" onclick="trigger()">Simular alerta</button>
+    <button id="start" class="primary" onclick="run()">▶ Iniciar</button>
+    <button id="restart" onclick="reset()" title="Reiniciar escenario" aria-label="Reiniciar escenario">↺</button>
+   </div>
+   <button class="secondary" id="finish" onclick="finish()">Retirar carga</button>
+   <button class="secondary" id="delay" onclick="fast()">Avanzar</button>
+   <button class="secondary" id="skip" onclick="fast()">Ir al vencimiento</button>
+  </div>
+ </aside>
+<section class="card map"><div class="row"><h2 id="map-heading">Topología del campus</h2>
+ <div class="inline tools"><span id="badge"></span><button id="inspect-open" onclick="openInspector()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg>Inspector
+ </button></div></div>
 <div class="scroll"><svg viewBox="0 0 880 410" id="drawing" aria-label="Topología interactiva de catorce equipos">
 <defs>
 <linearGradient id="top" x2=".8" y2="1"><stop stop-color="#346c96"/><stop offset="1" stop-color="#19324f"/></linearGradient>
@@ -120,11 +265,32 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
 <g id="device-gw" fill="#193453" stroke="#a4ccff" stroke-width="1.7"><circle r="19"/><ellipse rx="9" ry="19"/><path d="M-19 0H19M-15-11Q0-6 15-11M-15 11Q0 6 15 11" fill="none"/></g>
 <g id="device-ctrl" stroke="#b6acff" fill="#383363" stroke-width="1.6"><path d="M0-23L21-11V12L0 23L-21 12V-11Z"/><path d="M0-12V0L-11 8M0 0L11 8"/><circle cy="-11" r="4"/><circle cx="-11" cy="8" r="4"/><circle cx="11" cy="8" r="4"/><circle r="4" fill="#d6d1ff"/></g>
 </defs><g id="wires"></g><g id="signal" style="display:none"><path class="wire stream" stroke="#bf9eff" stroke-width="3" d="M244 30H80L160 78V175L245 222"/><text x="162" y="20" class="meta">OpenFlow</text></g><g id="devices"></g></svg></div>
-<div class="legend"><span class="a">Tráfico</span><span>Respaldo</span><span class="b">Copia al IDS</span><span class="o">Limitación</span><span class="r">Bloqueo</span></div></section>
-<section class="card space"><div class="row"><small>Inspector de VM</small><select id="choose" aria-label="Equipo" onchange="choose(this.value)"></select></div><div id="inspect"></div></section>
-<section id="tele" class="card space"><div class="row"><h2 id="graphTitle"></h2><div id="graphKey" class="inline"></div></div><svg class="chart" id="chart" viewBox="0 0 700 155" preserveAspectRatio="none"></svg><div class="row" id="caption"></div><div id="replay-detail" hidden></div></section>
+<div class="legend"><span class="source-key" hidden>Origen</span><span class="target-key" hidden>Destinos</span><span class="a">Tráfico</span><span class="backup-key">Respaldo</span><span class="b">Copia al IDS</span><span class="o">Limitación</span><span class="r">Bloqueo</span></div></section>
+</div>
+<dialog id="inspector" aria-label="Inspector de equipos">
+ <div class="row"><select id="choose" aria-label="Equipo" onchange="choose(this.value)"></select><button onclick="$('inspector').close()">Cerrar ×</button></div>
+ <div id="inspect"></div>
+</dialog>
+<div id="latest"><small id="latest-label">Último evento</small><div><span id="latest-title"></span><span id="latest-text"></span></div></div>
+<div id="replay-detail" hidden></div>
+<section id="score" aria-label="Marcador de Orkestra" hidden></section>
+<section id="pulse" class="card" hidden aria-label="Tráfico medido">
+ <div class="row"><h2 id="pulseTitle"></h2><small><span class="up">↑ Envío</span>　<span class="down">↓ Recepción</span>　·　Últimos 60 s　·　Escala común automática</small></div>
+ <div id="pulseGrid"></div>
+</section>
+<section id="r5-monitor" class="card space r5-monitor" aria-label="R5 y Suricata en vivo" hidden>
+ <div class="row"><div><small>Lecturas reales · últimos 15 minutos</small><h2>Suricata → R5 → SW5</h2></div><label>Observar <select id="r5-source" onchange="draw()"><option value="203.0.113.70">Celular · 203.0.113.70</option><option value="203.0.113.2">Exterior de ensayo · 203.0.113.2</option><option value="all">Todo el perímetro</option></select></label><span id="r5-fresh" class="pill">Esperando lecturas</span></div>
+ <div id="r5-stages" class="r5-stages"></div>
+ <div id="r5-events" class="r5-events"></div>
+ <p class="foot">La alerta se lee del EVE de Suricata; la decisión, de R5; las reglas, de Floodlight. El retiro del bloqueo se confirma con lecturas nuevas de R5 y SW5. Comprueba la navegación desde el teléfono para validar el acceso.</p>
+</section>
+<details id="details">
+ <summary>Eventos y caudal</summary>
+ <div class="grid">
+<section id="tele" class="card space"><div class="row"><h2 id="graphTitle"></h2><div id="graphKey" class="inline"></div></div><svg class="chart" id="chart" viewBox="0 0 700 155" preserveAspectRatio="none"></svg><div class="row" id="caption"></div></section>
 <section class="card space"><div class="row"><h2>Secuencia de eventos</h2><small id="clock"></small></div><div id="feed"></div></section>
 </div>
+</details>
 <div class="row foot"><p class="foot" id="note"></p><div class="inline"><a id="old" href="/mapa" target="_blank" rel="noopener">Mapa de puertos ↗</a><a id="role" href="/retos" target="_blank" rel="noopener">Retos R1 y R2 ↗</a></div></div>
 </main>
 <dialog id="help"><div class="row"><h2>Cómo presentar el laboratorio</h2><button onclick="$('help').close()">Cerrar ×</button></div>
@@ -133,7 +299,8 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
 <p><b class="b">Simulador local</b> · Elige el cliente, el servicio y el escenario. Inicia la prueba, mueve la intensidad y compara la respuesta automática con «Solo observar». Selecciona la app, Floodlight o SW2 desde la secuencia para recorrer la decisión. Retira la carga y mira la recuperación.</p>
 <p><b>Repetir evidencia</b> · Elige R3, R4 o R5 y avanza por los pasos de un incidente registrado. El marcador indica el tramo que midió cada tiempo.</p>
 <p>En el simulador, cada bloqueo de un equipo dura un minuto, incluso si reincide. Las repeticiones conservan los tiempos de los registros originales.</p>
-<p><b>R3</b> · Elige una familia y un escenario. Las fichas de anomalías describen alertas de observación. En los escenarios con simulación, puedes repetir la señal tras el vencimiento. <b>R5</b> · Compara alertas medias agrupadas y separadas. Los botones de avance solo afectan al reloj local.</p><p><b>R4</b> · Con «Ráfaga anómala», espera el DROP y salta al vencimiento. Pulsa «Repetir» sin cambiar el par. Reiniciar o cambiar de escenario borra el historial simulado.</p><p>El modelo didáctico usa tiempos y cifras sintéticos. Cambiar de modo reinicia la simulación. Ningún control ejecuta comandos, inyecta paquetes ni altera reglas del VNRT.</p></dialog>
+<p><b>Presentación</b> amplía el mapa con la selección actual. Vuelve al panel para ajustar los equipos. Pulsa una VM o un enlace para abrir el inspector. Despliega «Eventos y caudal» para consultar el historial.</p>
+<p><b>R3</b> · Elige un escenario. Las fichas de anomalías describen alertas de observación. En los escenarios con simulación, puedes repetir la señal tras el vencimiento. <b>R5</b> · Compara alertas medias agrupadas y separadas. Los botones de avance solo afectan al reloj local.</p><p><b>R4</b> · Con «Ráfaga anómala», espera el DROP y salta al vencimiento. Pulsa «Repetir» sin cambiar el par. Reiniciar o cambiar de escenario borra el historial simulado.</p><p>El modelo didáctico usa tiempos y cifras sintéticos. Cambiar de modo reinicia la simulación. Ningún control ejecuta comandos, inyecta paquetes ni altera reglas del VNRT.</p></dialog>
 <script type="application/json" id="casos-orkestra">
 {
  "r3": {
@@ -278,12 +445,23 @@ $('wires').innerHTML=edges.map(([a,b,k,peer,t,path],i)=>{let d='M'+(path||pos(a)
 let simulation=false,replaying=false,replayCase='r4',replayStep=0,selected='h2',link=-1
 let net={},live={},labStatus={},r5Data={},r5ObservedBlocks=new Set(),samples=[],log=[],gen=0,timer,sim,tracked=new Map(),lastSample=0,cacheKey=''
 const client=()=>$('client').value,dest=()=>$('dest').value,values=()=>net.ports?.values||{},total=v=>v?.[0]==null?null:(v[0]+v[1])*8e-6
-function choose(k){selected=k;link=-1;draw()}
-function inspectLink(i){link=i;selected=isSW(edges[i][0])?edges[i][0]:edges[i][1];draw()}
+function openInspector(){
+ if(!$('inspector').open){
+  $('inspector').showModal()
+  paint()
+ }
+}
+function choose(k){
+ selected=k
+ link=-1
+ draw()
+ openInspector()
+}
+function inspectLink(i){link=i;selected=isSW(edges[i][0])?edges[i][0]:edges[i][1];draw();openInspector()}
 function keyFor(k){return edges.find(e=>e[0]===k||e[1]===k)?.[2]}
 let requirement='r4'
 const r5=()=>requirement==='r5',r4=()=>requirement==='r4',point=()=>r5()?'sw5':'sw2'
-const incidentNames=['Exploración de puertos','Exploración de equipos','Actividad coordinada']
+const incidentNames=['Escaneo de puertos','Barrido de hosts','Ataque coordinado']
 const verdicts=['Sin bloqueo','Bloqueo verificado','Instalación sin confirmar']
 const recordedCases=JSON.parse($('casos-orkestra').textContent)
 function drawScore(){
@@ -379,61 +557,109 @@ function startReplay(){
  $('live').disabled=offline
  showMode(true)
 }
-const r3Families={
- recon:[
-  {id:'scan',name:'Escaneo de puertos',simulated:true,description:'R3 reúne conexiones a distintos puertos de un mismo destino. Disponible en el simulador.'},
-  {id:'sweep',name:'Barrido de hosts',simulated:true,description:'R3 reúne señales de un origen hacia varios equipos. La simulación actual representa un solo destino.'}
- ],
- identity:[
-  {id:'id',name:'Suplantación IP/MAC',simulated:true,description:'R3 contrasta la IP, la MAC y el acceso del equipo. La simulación actual muestra el caso de identidad sin verificar.'}
- ],
- group:[
-  {id:'group',name:'Ataque coordinado (todos a uno)',simulated:true,description:'R3 agrupa la actividad de varios orígenes hacia el mismo servicio. La simulación muestra un participante.'}
- ],
- tcp:[
-  {id:'null',name:'TCP NULL',simulated:false,description:'Suricata reconoce segmentos TCP sin indicadores. Ficha de observación.'},
-  {id:'fin',name:'TCP FIN',simulated:false,description:'Suricata reconoce segmentos FIN sin ACK. Ficha de observación.'},
-  {id:'xmas',name:'TCP Xmas',simulated:false,description:'Suricata reconoce una combinación inusual de indicadores TCP. Ficha de observación.'}
- ],
- http:[
-  {id:'http',name:'Delimitación HTTP ambigua',simulated:false,description:'Suricata detecta información ambigua sobre la longitud de una solicitud HTTP visible para el sensor. Ficha de observación.'}
- ]
+const r3Scenarios=[
+ {id:'scan',family:'Reconocimiento',name:'Escaneo de puertos',action:'Simular escaneo',description:'Un equipo consulta varios puertos del mismo destino.'},
+ {id:'sweep',family:'Reconocimiento',name:'Barrido de hosts',action:'Simular barrido',description:'Un equipo contacta con varios hosts de la intranet.'},
+ {id:'id',family:'Identidad',name:'Suplantación IP/MAC',action:'Revisar identidad',description:'R3 contrasta la IP, la MAC y el puerto. Este ejemplo representa una identidad sin verificar.'},
+ {id:'group',family:'Actividad coordinada',name:'Ataque coordinado',action:'Simular actividad',description:'Varios equipos se comunican con el mismo servicio.'},
+ {id:'null',family:'Anomalías TCP',name:'TCP NULL',description:'Suricata registra un segmento TCP sin indicadores.'},
+ {id:'fin',family:'Anomalías TCP',name:'TCP FIN',description:'Suricata registra un segmento FIN sin ACK.'},
+ {id:'xmas',family:'Anomalías TCP',name:'TCP Xmas',description:'Suricata registra una combinación inusual de indicadores TCP.'},
+ {id:'http',family:'Anomalías HTTP',name:'Delimitación HTTP ambigua',description:'El sensor detecta datos contradictorios sobre la longitud de una solicitud HTTP visible.'}
+]
+const r3Scenario=()=>r3Scenarios[$('r3kind').selectedIndex]
+const internalDemo=()=>simulation&&!replaying&&requirement==='r3'
+const presenting=()=>document.body.classList.contains('presenting')
+function participants(){
+ return Array.from($('r3-participants').querySelectorAll('input:checked'),input=>input.value)
 }
-let r3Family='recon'
-const r3Scenario=()=>r3Families[r3Family].find(scenario=>scenario.id===$('r3kind').value)
-function updateR3Menu(){
- const show=simulation&&!replaying&&requirement==='r3'
- $('r3-menu').hidden=!show
- $('controls').hidden=!simulation||replaying||(show&&!r3Scenario().simulated)
- if(show)$('r3-description').textContent=r3Scenario().description
+function scenarioScope(){
+ const kind=r3Scenario().id
+ if(!r3Scenario().action)return {sources:[],targets:[]}
+ const sources=kind==='group'?participants():[client()]
+ let targets=[dest()]
+ if(kind==='id')targets=[]
+ if(kind==='sweep')targets=['h1','h2','h3','h4','h5'].filter(host=>host!==client())
+ return {sources,targets}
 }
-function selectR3Family(family){
- if(family===r3Family)return
- r3Family=family
- for(const button of $('r3-families').querySelectorAll('button')){
-  button.setAttribute('aria-pressed',String(button.dataset.family===family))
+function describeScope(scope){
+ const from=scope.sources.map(label).join(' + ')||'Elige participantes'
+ const to=scope.targets.map(label).join(', ')
+ return to?from+' → '+to:from+' · IP, MAC y puerto'
+}
+function togglePresentation(){
+ const enabled=document.body.classList.toggle('presenting')
+ $('presentation').setAttribute('aria-pressed',String(enabled))
+ $('presentation').querySelector('span').textContent=enabled?'Volver al panel':'Presentación'
+ layoutDiagram()
+ draw()
+}
+function configurePanel(){
+ const demo=simulation&&!replaying
+ const scenario=r3Scenario()
+ const internal=internalDemo()
+ const observe=internal&&!scenario.action
+ const kind=internal?scenario.id:''
+ $('setup').hidden=!demo
+ $('setup-title').textContent=r4()?'Sobrecarga':r5()?'Perímetro':'Seguridad interna'
+ $('r3-menu').hidden=!internal
+ $('r3-description').textContent=scenario.description
+ $('r3-description').classList.toggle('observation',observe)
+ $('controls').hidden=observe
+ $('simulation-actions').hidden=observe
+ $('client-title').textContent=kind==='id'?'Equipo':'Origen'
+ $('client').parentElement.hidden=r5()||kind==='group'
+ $('dest').parentElement.hidden=r5()||kind==='sweep'||kind==='id'
+ $('r3-participants').hidden=kind!=='group'
+ $('participants-hint').hidden=kind!=='group'||participants().length>=2
+ for(const item of ['pattern','strength','guard'])$(item).parentElement.hidden=!r4()
+ $('r5kind').parentElement.hidden=!r5()
+ $('finish').hidden=!r4()
+ $('eventBtn').hidden=r4()
+ $('eventBtn').textContent=internal?scenario.action||'':'Simular alerta'
+ document.querySelector('.source-key').textContent=kind==='group'?'Orígenes':'Origen'
+ document.querySelector('.target-key').textContent=kind==='sweep'?'Destinos':'Destino'
+ $('start').hidden=!r4()
+ $('tele').hidden=replaying||observe||kind==='id'
+ $('details').hidden=observe
+ $('details').querySelector('summary').textContent=$('tele').hidden?'Secuencia de eventos':'Eventos y caudal'
+ $('latest').hidden=replaying
+ document.querySelector('.source-key').hidden=!internal||observe
+ document.querySelector('.target-key').hidden=!internal||observe||kind==='id'
+}
+function updateScope(){
+ const scope=$('scope')
+ const sweep=internalDemo()&&r3Scenario().id==='sweep'
+ const showRoute=presenting()&&internalDemo()&&r3Scenario().action
+ const showLoad=presenting()&&simulation&&r4()
+ scope.hidden=!(sweep||showRoute||showLoad)
+ if(scope.hidden)return
+ const caption=scope.querySelector('small')
+ const origin=scope.querySelector('span')
+ const target=scope.querySelector('b')
+ if(showLoad){
+  origin.textContent=label(client())
+  target.textContent='→ '+label(dest())+' · '+$('strength').value+'% · '+$('guard').selectedOptions[0].text
+  return
  }
- $('r3kind').replaceChildren(...r3Families[family].map(scenario=>new Option(scenario.name,scenario.id)))
- updateR3Menu()
- reset()
+ const {sources,targets}=sim.scope
+ caption.textContent=sweep?'Destinos automáticos':'Alcance'
+ origin.textContent=presenting()?sources.map(label).join(' + '):''
+ target.textContent=targets.length?(presenting()?'→ ':'')+targets.map(label).join(', '):'IP, MAC y puerto'
 }
 function moduleChange(id){
  requirement=id
- updateR3Menu()
+ if($('inspector').open)$('inspector').close()
  for(const id of ['r3','r4','r5'])$('tab'+id).classList.toggle('chosen',id===requirement)
  if(replaying){
+  configurePanel()
   replayCase=id
   $('replay-case-label').hidden=id!=='r3'
-  if(id==='r3')$('replay-case').innerHTML='<option value="r3">Exploración de puertos</option>'+
-   '<option value="r3group">Actividad coordinada</option>'
+  if(id==='r3')$('replay-case').innerHTML='<option value="r3">Escaneo de puertos</option>'+
+   '<option value="r3group">Ataque coordinado</option>'
   showReplayStep(0)
   return
  }
- for(const item of ['client','dest'])$(item).parentElement.hidden=r5()
- for(const item of ['pattern','strength','guard'])$(item).parentElement.hidden=!r4()
- $('r5kind').parentElement.hidden=!r5()
- $('finish').hidden=!r4();$('eventBtn').hidden=r4();$('delay').hidden=r4()
- $('start').hidden=!r4()
  reset()
  if(!simulation)collect()
  draw()
@@ -461,12 +687,12 @@ function fast(){
 }
 function trigger(){
  let s=sim
- if(!simulation||replaying||r4()||s.until||s.wait||(requirement==='r3'&&!r3Scenario().simulated))return
+ if(!simulation||replaying||r4()||s.until||s.wait||$('eventBtn').disabled||(!r5()&&!r3Scenario().action))return
  s.started=s.playing=true;s.phase='Evaluación';s.signal=true;s.risk=0;s.wait=++s.t;s.skip=false
  const kind=r5()?$('r5kind').value:$('r3kind').value
  s.kind=kind
- add(s.t,'ids',r5()?'Suricata · alerta de borde':'Suricata · indicio interno',r5()?$('r5kind').selectedOptions[0].text:label(client())+' → '+label(dest())+' · '+$('r3kind').selectedOptions[0].text,'b')
- s.sent=1.8;s.got=s.sent;samples.push([s.t,s.sent,s.got]);draw()
+ add(s.t,'ids',r5()?'Suricata · alerta de borde':'Suricata · indicio interno',r5()?$('r5kind').selectedOptions[0].text:describeScope(s.scope)+' · '+r3Scenario().name,'b')
+ s.sent=1.8;s.got=kind==='id'?0:s.sent;samples.push([s.t,s.sent,s.got]);draw()
 }
 function eventTick(s,t){
  expire(s)
@@ -486,7 +712,8 @@ function eventTick(s,t){
  if(kind==='id')reason='No se confirmó la identidad en el puerto. Sin bloqueo automático.'
  else{
  block=true
- reason='Identidad de acceso verificada. '+(kind==='group'?'Se representa un miembro del incidente coordinado.':'La medida queda asociada al acceso.')
+ reason=kind==='group'?'Identidad verificada para cada participante. '+describeScope(s.scope):
+  kind==='sweep'?'Barrido TCP hacia '+s.scope.targets.length+' equipos. '+describeScope(s.scope):'Identidad de acceso verificada.'
  }}
  s.strikes=s.strikes.filter(x=>t-x<=(r5()?86400:600))
  s.repeat=block&&s.strikes.length>0
@@ -495,10 +722,10 @@ function eventTick(s,t){
  add(t,'app',requirement.toUpperCase()+' · '+s.verdict,reason,block?'o':'b')
  if(!block){s.wait=0;s.phase=verdict==='WATCH'?'En observación':'Registro';s.signal=false}
  }else if(s.wait&&t-s.wait===2){
- s.request='drop';add(t,'ctrl','Floodlight · orden de bloqueo',r5()?'Dos reglas en SW5, entrada y salida.':'Regla temporal en el switch de acceso.','b')
+ s.request='drop';add(t,'ctrl','Floodlight · orden de bloqueo',r5()?'Dos reglas en SW5, entrada y salida.':s.kind==='group'?'Una regla por participante en SW2.':'Regla temporal en el switch de acceso.','b')
  }else if(s.wait&&t-s.wait>=3){s.wait=0;hold(s,t)}
  s.sent=s.started ? .6+Math.sin(t*.6)*.08+(s.wait?1.25:0) : 0
- s.got=s.until?0:s.sent
+ s.got=(s.until||s.kind==='id')?0:s.sent
  if(s.until)s.hit+=Math.round(100*s.sent)
  s.window=s.window.filter(v=>t-v<=60)
  if(!s.window.length&&s.phase==='En observación')s.phase='Observación'
@@ -506,13 +733,18 @@ function eventTick(s,t){
  draw()
 }
 function extendedSim(k){
- const s=sim,edge=r5(),title=edge?'Origen externo → Gateway → SW5':label(client())+' → SW2 → '+label(dest())
+ const s=sim,edge=r5()
+ if(!edge&&!r3Scenario().action)return tip(r3Scenario().description)+line('Política R3','Solo registro')
+ const title=edge?'Origen externo → Gateway → SW5':describeScope(s.scope)
  let body='<p>'+title+'</p>'+pair(metric('Decisión',s.wait&&s.wait===s.t?'Pendiente':s.verdict||'—','b'),metric('Bloqueo',s.until?(s.until-s.t)+' s':'Sin regla',s.until?'r':'a'))
+ if(!edge&&k==='app'&&r3Scenario().id==='id'){
+  return body+tip('Una identidad sin verificar queda en observación.')
+ }
  if(k==='ids')body+=line('Última señal',s.started?$(edge?'r5kind':'r3kind').selectedOptions[0].text:'Sin alerta')+tip('El IDS entrega señales a la aplicación. La decisión se puede consultar en APP.')
  else if(k==='ctrl')body+=tip(s.request?'La orden se dirige a '+label(point())+'.':'Floodlight comunica la política. Revisa el momento de envío en la secuencia.')
- else if(k===point())body+=line('Reglas del escenario',s.until?(edge?'2 DROP · entrada y salida':'1 DROP temporal'):'Ninguna')+line('Paquetes coincidentes',s.until?fmt(s.hit):'—')+tip(edge?'SW5 protege el borde. Los demás orígenes del modelo conservan el acceso.':'SW2 aplica la decisión sobre el acceso seleccionado.')
+ else if(k===point())body+=line('Reglas del escenario',s.until?(edge?'2 DROP · entrada y salida':s.kind==='group'?s.scope.sources.length+' DROP temporales':'1 DROP temporal'):'Ninguna')+line('Paquetes coincidentes',s.until?fmt(s.hit):'—')+tip(edge?'SW5 protege el borde. Los demás orígenes del modelo conservan el acceso.':'SW2 aplica la decisión sobre el acceso seleccionado.')
  else if(k==='app')body+=(edge?line('Alertas medias · 60 s',s.window.length+' / 3'):line('Bloqueos · 10 min',s.strikes.filter(v=>s.t-v<=600).length))+tip(edge?'Tres alertas medias en la misma ventana producen un bloqueo de un minuto. El origen externo es ficticio.':'Cada bloqueo dura un minuto, incluso cuando el mismo equipo reincide.')
- else body+=tip(edge?'Se representa solo el tramo de perímetro. Selecciona SW5, APP o Suricata.':'Se muestra un cliente de referencia. Selecciona SW2 o APP para ver la respuesta.')
+ else body+=tip(edge?'Se representa solo el tramo de perímetro. Selecciona SW5, APP o Suricata.':'Selecciona SW2 o APP para ver la respuesta.')
  return body
 }
 function liveModule(k){
@@ -570,6 +802,34 @@ function journal(){
  const list=live[requirement]||[]
  return list.map(([t,i,a,c,d,e,n])=>r5()?{t,node:'app',title:'R5 · '+['LOG','WATCH','BLOCK'][a]+' · política '+i,desc:e?'Error de instalación':d?'Instalación registrada · '+n+' reglas · '+c+' s':a===2?'Sin confirmación de instalación':'Sin bloqueo',color:e?'r':a===2?'o':'a'}:{t,node:c||'app',title:'R3 · '+incidentNames[i],desc:(c?label(c)+' · ':'')+verdicts[a]+(e?' · SW'+e:'')+(n?' · ≈ '+n+' s':''),color:a===2?'r':a===1?'o':'a'})
 }
+// Synthetic aggregate rates split across participants and destinations.
+function internalLink(a,b,key){
+ const {sources,targets}=sim.scope
+ const outgoing=targets.length?sim.got/targets.length:0
+ const remote=outgoing*targets.filter(k=>k==='h4'||k==='h5').length
+ if(sources.includes(a))return {amount:sim.sent/sources.length,forward:true,origin:true}
+ if(targets.includes(a))return {amount:outgoing,forward:false}
+ if(targets.includes(b))return {amount:outgoing,forward:true}
+ if(key==='2.6')return {amount:sim.sent,forward:true}
+ if(['2.1','1.2','3.5'].includes(key))return {amount:remote,forward:true}
+ return {amount:0,forward:true}
+}
+// Widen the diagram in stage view without stretching node icons or text.
+function layoutDiagram(){
+ const svg=$('drawing')
+ const wide=presenting()&&svg.clientWidth>960
+ const span=wide?1.32:1
+ svg.setAttribute('viewBox','0 0 '+880*span+' 410')
+ $('wires').setAttribute('transform','scale('+span+' 1)')
+ $('signal').setAttribute('transform','scale('+span+' 1)')
+ for(const [key,[x,y]] of Object.entries(nodes)){
+  $('vm'+key).setAttribute('transform','translate('+x*span+' '+y+')')
+ }
+ for(const text of svg.querySelectorAll('#wires text,#signal text')){
+  const x=Number(text.getAttribute('x'))
+  text.setAttribute('transform','translate('+x+' 0) scale('+1/span+' 1) translate('+(-x)+' 0)')
+ }
+}
 function paint(){
  const meterDemo=replaying&&replayCase==='r4meter'?meterExample():null
  const path=replayPath()
@@ -578,13 +838,21 @@ function paint(){
  $('signal').firstChild.style.animationPlayState=(path?.blocked||sim?.request&&sim.playing)?'running':'paused'
  const action=replaying?recordedCases[replayCase].steps[replayStep].action:simulation?sim.action:r4()?live.defense?.[0]?.[2]:r5()&&r5View().blocked?'drop':null
  for(let k in nodes){
- $('vm'+k).classList.toggle('picked',k===selected)
+ const vm=$('vm'+k)
+ vm.classList.toggle('picked',k===selected&&(!internalDemo()||$('inspector').open))
+ vm.classList.toggle('source',internalDemo()&&sim.scope.sources.includes(k))
+ vm.classList.toggle('target',internalDemo()&&sim.scope.targets.includes(k))
  const flag=action&&k===point()?(action==='drop'?'DROP':'METER'):!simulation&&live.seats?.[k[1]]&&k.startsWith('h')?'R1 ✓':''
  $('flag'+k).innerHTML=flag?'<rect x="13" y="-35" width="56" height="20" rx="7" fill="'+(flag==='DROP'?'#9c303e':flag==='METER'?'#91601b':'#146155')+'"/><text x="41" y="-20" style="stroke:none;font-size:12px">'+flag+'</text>':''
  }
  edges.forEach(([a,b,k,peer,type],i)=>{
  let g=$('edge'+i),anim=g.querySelector('.stream'),v=values()[k],amount=total(v),forward=isSW(a)?v?.[1]>=v?.[0]:v?.[0]>=v?.[1],c=type===2?'#bba1ff':'#50e8cc'
- if(simulation&&!replaying){
+ if(internalDemo()){
+  const segment=internalLink(a,b,k)
+  amount=segment.amount
+  forward=segment.forward
+  if(segment.origin&&action==='drop')c='#ff7886'
+ }else if(simulation&&!replaying){
  const origin=a===client(),route=(a==='sw2'&&b==='sw1')||(a==='sw1'&&b==='sw3')||b===dest()
  amount=origin||k==='2.6'?sim.sent:route||k==='3.5'?sim.got:0
  forward=true
@@ -621,7 +889,13 @@ function add(t,node,title,desc,color='a'){
 }
 function reset(k){
  sim={strikes:[],window:[],until:0,ttl:0,wait:0,repeat:false,t:0,playing:false,started:false,finish:false,sent:0,got:0,risk:0,action:'',pending:'',since:0,installed:0,hit:0,phase:'Listo',signal:false,clear:0,request:''}
- samples=[];log=[];cacheKey='';$('int').textContent=$('strength').value+'%';choose(k||(r4()?client():'app'))
+ configurePanel()
+ sim.scope=internalDemo()?scenarioScope():null
+ samples=[];log=[];cacheKey=''
+ $('int').textContent=$('strength').value+'%'
+ selected=k||(r4()?client():'app')
+ link=-1
+ draw()
 }
 function run(){
  if(sim.phase==='Recuperado'){sim.phase='Listo';sim.finish=false;sim.clear=0;sim.started=false;sim.begin=sim.t}
@@ -832,23 +1106,31 @@ function drawPulse(){
  $('pulseNote').innerHTML='<small>'+head+'</small><b>'+act+'</b>'+detail
 }
 function draw(){
+ $('map-heading').textContent=presenting()&&internalDemo()?r3Scenario().name:'Topología del campus'
  drawPulse()
  drawR5()
  if(replaying){drawReplay();return}
  const k=selected,s=sim
  $('choose').value=k
  $('skip').hidden=!r4()||!s.until
- $('eventBtn').disabled=!!(s.wait||s.until)
+ updateScope()
+ const incomplete=internalDemo()&&r3Scenario().id==='group'&&s.scope.sources.length<2
+ $('eventBtn').disabled=!!(s.wait||s.until||incomplete)
+ if(internalDemo()&&r3Scenario().action){
+  $('eventBtn').textContent=s.wait?'Evaluando…':s.until?'Bloqueo activo':r3Scenario().action
+ }
+ $('delay').classList.toggle('expiry',!!s.until)
  $('delay').disabled=!!s.wait
- $('delay').textContent=s.until?'Ir al vencimiento':r5()?'+61 s':'+10 min 1 s'
+ $('delay').textContent=s.until?'Ir al vencimiento':r5()?'Avanzar 61 segundos':'Cerrar ventana de reincidencia'
+ $('delay').hidden=r4()||!s.started||(!s.until&&!r5()&&(!s.strikes.length||s.t-s.strikes.at(-1)>600))
  $('inspect').innerHTML='<h2>'+label(k)+' · '+(k==='app'?'Políticas '+requirement.toUpperCase():nodes[k][3])+'</h2>'+(simulation?showSim(k):showLive(k))
  if(!simulation&&!r5()&&['h1','h2','h3'].includes(k)){
   const [head,act,detail]=pulseNote(k,Date.now()/1000)
   $('inspect').innerHTML+=line(head,act)+tip(detail)
  }
  if(simulation){
- $('summary').innerHTML=pill('+'+s.t+' s','b')+(r4()?pill('Riesgo '+s.risk+'/100',s.risk>=55?'o':'a'):'')+pill(s.until?'DROP · '+(s.until-s.t)+' / '+s.ttl+' s':s.action.toUpperCase()||s.phase,s.action==='drop'?'r':'b')
- $('badge').textContent='Simulación local · '+s.phase
+ $('summary').innerHTML=internalDemo()&&!r3Scenario().action?'':pill('+'+s.t+' s','b')+(r4()?pill('Riesgo '+s.risk+'/100',s.risk>=55?'o':'a'):'')+(s.until?pill('DROP · '+(s.until-s.t)+' s','r'):'')
+ $('badge').textContent=internalDemo()&&!r3Scenario().action?'Ficha de observación':s.phase
  $('start').textContent=s.playing?'Ⅱ Pausa':s.phase==='Recuperado'?'↻ Repetir':s.started?'▶ Continuar':'▶ Iniciar'
  $('finish').disabled=!s.started||s.finish
  }else{
@@ -857,7 +1139,18 @@ function draw(){
  $('badge').textContent=net.ports?'● Puertos · '+tm(net.ports.at):'Sin lectura de puertos'
  }
  $('clock').textContent=simulation?'Tiempo simulado':'Lima · 15 min'
- const shown=simulation||r4()?log:journal();if(!simulation&&!r4())$('clock').textContent='Historial · Lima';const key=JSON.stringify(shown)
+ const shown=simulation||r4()?log:journal()
+ if(!simulation&&!r4())$('clock').textContent='Historial · Lima'
+ const key=JSON.stringify(shown)
+ const observation=internalDemo()&&!r3Scenario().action
+ const latest=shown[0]
+ let heading='Estado'
+ if(observation)heading='Política R3'
+ else if(latest)heading=simulation?'Último evento':'Registro · '+dateTime(latest.t)
+ $('latest-label').textContent=heading
+ $('latest-title').textContent=observation?'Solo registro':latest?.title||''
+ $('latest-text').textContent=observation?'Suricata informa del evento y R3 conserva la alerta.':latest?.desc||
+  (incomplete?'Faltan participantes.':simulation?'Selecciona un equipo del mapa para inspeccionarlo.':'Sin eventos en las lecturas disponibles.')
  if(key!==cacheKey){
  cacheKey=key
  $('feed').innerHTML=shown.map(e=>'<div class="event"><time>'+(simulation?'+'+e.t+' s':r4()?tm(e.t):dateTime(e.t))+'</time><i class="'+e.color+'"></i><div>'+jump(e.node,e.title+' ↗')+'<p>'+e.desc+'</p></div></div>').join('')||tip(simulation?'Inicia la prueba. Cada evento te llevará al equipo que lo registra.':'Sin eventos recientes en las fuentes disponibles. Abre el portal desde un cliente para seguir su actividad.')
@@ -930,16 +1223,21 @@ function setMode(on){
   poll(gen)
  }
 }
-$('r3kind').replaceChildren(...r3Families.recon.map(scenario=>new Option(scenario.name,scenario.id)))
-for(const button of $('r3-families').querySelectorAll('button')){
- button.addEventListener('click',()=>selectR3Family(button.dataset.family))
+for(const scenario of r3Scenarios){
+ let group=$('r3kind').lastElementChild
+ if(!group||group.label!==scenario.family){
+  group=document.createElement('optgroup')
+  group.label=scenario.family
+  $('r3kind').append(group)
+ }
+ group.append(new Option(scenario.name,scenario.id))
 }
-$('r3kind').addEventListener('change',()=>{
- updateR3Menu()
- reset()
-})
+$('r3kind').addEventListener('change',()=>reset())
+$('r3-participants').addEventListener('change',()=>reset())
+$('inspector').addEventListener('close',()=>paint())
 if(offline){$('live').disabled=true;$('old').href='mapa.html';$('role').href='index.html'}
 setMode(true)
+new ResizeObserver(layoutDiagram).observe($('drawing'))
 if(!offline&&location.hash!=='#simulador')setMode(false)
 setInterval(tick,1000)
 </script></body></html>

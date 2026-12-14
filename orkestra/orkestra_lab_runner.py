@@ -941,7 +941,9 @@ def launch(open_browser=False, port=None):
     ports = (port,) if port is not None else (LISTEN_PORT, 8768)
     local_http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     if open_browser:
-        for port in ports:
+        # Prefer the managed stand so both shortcuts share the same mobile room.
+        candidates = (58605, *ports) if port is None else ports
+        for port in candidates:
             url = f"http://{LISTEN_HOST}:{port}/"
             try:
                 with local_http.open(url + "expo/status", timeout=1) as response:
