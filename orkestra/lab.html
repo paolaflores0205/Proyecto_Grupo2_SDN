@@ -49,6 +49,13 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
 @media(min-width:1101px){#pulseGrid[data-mode=edge]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1100px){#pulseGrid{grid-template-columns:1fr 1fr}}
 @media(max-width:615px){#pulseGrid{grid-template-columns:1fr}}
+#r3-menu{margin-bottom:14px}
+#r3-families{margin:9px 0 12px}
+#r3-families button[aria-pressed="true"]{background:#30254d;border-color:var(--b);color:#efe7ff}
+#r3-menu label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+#r3-menu select{max-width:100%;min-width:0}
+#r3-menu .r3-selection{justify-content:flex-start;gap:12px 18px}
+#r3-description{flex:1 1 290px;line-height:1.45}
 </style>
 <body>
 <main>
@@ -74,13 +81,28 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
  <button id="replay-next" onclick="showReplayStep(replayStep+1)">Siguiente</button>
  <button onclick="showReplayStep(0)">Volver al inicio</button>
 </div>
+<section id="r3-menu" class="card space" aria-labelledby="r3-menu-title" hidden>
+ <h2 id="r3-menu-title">Seguridad interna</h2>
+ <div id="r3-families" class="inline" role="group" aria-label="Familias de detección">
+  <button type="button" data-family="recon" aria-pressed="true">Reconocimiento</button>
+  <button type="button" data-family="identity" aria-pressed="false">Suplantación</button>
+  <button type="button" data-family="group" aria-pressed="false">Coordinado</button>
+  <button type="button" data-family="tcp" aria-pressed="false">Anomalías TCP</button>
+  <button type="button" data-family="http" aria-pressed="false">Anomalías HTTP</button>
+ </div>
+ <div class="row r3-selection">
+  <label>Escenario
+   <select id="r3kind" aria-describedby="r3-description"><option value="scan">Escaneo de puertos</option></select>
+  </label>
+  <p id="r3-description" aria-live="polite"></p>
+ </div>
+</section>
 <div id="controls" hidden>
 <label>Origen<select id="client" onchange="reset(this.value)"><option value="h2">H2</option><option value="h1">H1</option><option value="h3">H3</option></select></label>
 <label>Destino<select id="dest" onchange="reset(this.value)"><option value="h5">H5 · Aula virtual</option><option value="h4">H4 · Notas</option></select></label>
 <label>Escenario<select id="pattern" onchange="reset()"><option value="volume">Sobrecarga</option><option value="burst">Ráfaga anómala</option></select></label>
 <label class="slider"><span>Intensidad &nbsp; <b id="int"></b></span><input type="range" id="strength" min="0" max="100" value="85" oninput="$('int').textContent=this.value+'%'"></label>
 <label>Respuesta<select id="guard"><option value="yes">Automática</option><option value="no">Solo observar</option></select></label>
-<label>Señal interna<select id="r3kind" onchange="reset()"><option value="scan">Exploración de puertos</option><option value="sweep">Exploración de equipos</option><option value="group">Actividad coordinada</option><option value="id">Identidad no verificada</option></select></label>
 <label>Señal externa<select id="r5kind" onchange="reset()"><option value="medium">Alerta media</option><option value="high">Alerta alta</option><option value="low">Alerta baja</option><option value="feed">Lista de bloqueo</option><option value="trust">Origen de confianza</option></select></label>
 <div class="inline"><button id="eventBtn" class="primary" onclick="trigger()">+ Simular alerta</button><button id="delay" onclick="fast()">Avanzar</button><button id="start" class="primary" onclick="run()">▶ Iniciar</button><button id="finish" onclick="finish()">Retirar carga</button><button id="skip" onclick="fast()">Ir al vencimiento</button><button onclick="reset()" title="Reiniciar escenario">↺</button></div>
 </div>
@@ -111,7 +133,7 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
 <p><b class="b">Simulador local</b> · Elige el cliente, el servicio y el escenario. Inicia la prueba, mueve la intensidad y compara la respuesta automática con «Solo observar». Selecciona la app, Floodlight o SW2 desde la secuencia para recorrer la decisión. Retira la carga y mira la recuperación.</p>
 <p><b>Repetir evidencia</b> · Elige R3, R4 o R5 y avanza por los pasos de un incidente registrado. El marcador indica el tramo que midió cada tiempo.</p>
 <p>En el simulador, cada bloqueo de un equipo dura un minuto, incluso si reincide. Las repeticiones conservan los tiempos de los registros originales.</p>
-<p><b>R3</b> · Simula una señal interna. Tras cada vencimiento, repite con la misma identidad. <b>R5</b> · Compara alertas medias agrupadas y separadas. Los botones de avance solo afectan al reloj local.</p><p><b>R4</b> · Con «Ráfaga anómala», espera el DROP y salta al vencimiento. Pulsa «Repetir» sin cambiar el par. Reiniciar o cambiar de escenario borra el historial simulado.</p><p>El modelo didáctico usa tiempos y cifras sintéticos. Cambiar de modo reinicia la simulación. Ningún control ejecuta comandos, inyecta paquetes ni altera reglas del VNRT.</p></dialog>
+<p><b>R3</b> · Elige una familia y un escenario. Las fichas de anomalías describen alertas de observación. En los escenarios con simulación, puedes repetir la señal tras el vencimiento. <b>R5</b> · Compara alertas medias agrupadas y separadas. Los botones de avance solo afectan al reloj local.</p><p><b>R4</b> · Con «Ráfaga anómala», espera el DROP y salta al vencimiento. Pulsa «Repetir» sin cambiar el par. Reiniciar o cambiar de escenario borra el historial simulado.</p><p>El modelo didáctico usa tiempos y cifras sintéticos. Cambiar de modo reinicia la simulación. Ningún control ejecuta comandos, inyecta paquetes ni altera reglas del VNRT.</p></dialog>
 <script type="application/json" id="casos-orkestra">
 {
  "r3": {
@@ -357,8 +379,47 @@ function startReplay(){
  $('live').disabled=offline
  showMode(true)
 }
+const r3Families={
+ recon:[
+  {id:'scan',name:'Escaneo de puertos',simulated:true,description:'R3 reúne conexiones a distintos puertos de un mismo destino. Disponible en el simulador.'},
+  {id:'sweep',name:'Barrido de hosts',simulated:true,description:'R3 reúne señales de un origen hacia varios equipos. La simulación actual representa un solo destino.'}
+ ],
+ identity:[
+  {id:'id',name:'Suplantación IP/MAC',simulated:true,description:'R3 contrasta la IP, la MAC y el acceso del equipo. La simulación actual muestra el caso de identidad sin verificar.'}
+ ],
+ group:[
+  {id:'group',name:'Ataque coordinado (todos a uno)',simulated:true,description:'R3 agrupa la actividad de varios orígenes hacia el mismo servicio. La simulación muestra un participante.'}
+ ],
+ tcp:[
+  {id:'null',name:'TCP NULL',simulated:false,description:'Suricata reconoce segmentos TCP sin indicadores. Ficha de observación.'},
+  {id:'fin',name:'TCP FIN',simulated:false,description:'Suricata reconoce segmentos FIN sin ACK. Ficha de observación.'},
+  {id:'xmas',name:'TCP Xmas',simulated:false,description:'Suricata reconoce una combinación inusual de indicadores TCP. Ficha de observación.'}
+ ],
+ http:[
+  {id:'http',name:'Delimitación HTTP ambigua',simulated:false,description:'Suricata detecta información ambigua sobre la longitud de una solicitud HTTP visible para el sensor. Ficha de observación.'}
+ ]
+}
+let r3Family='recon'
+const r3Scenario=()=>r3Families[r3Family].find(scenario=>scenario.id===$('r3kind').value)
+function updateR3Menu(){
+ const show=simulation&&!replaying&&requirement==='r3'
+ $('r3-menu').hidden=!show
+ $('controls').hidden=!simulation||replaying||(show&&!r3Scenario().simulated)
+ if(show)$('r3-description').textContent=r3Scenario().description
+}
+function selectR3Family(family){
+ if(family===r3Family)return
+ r3Family=family
+ for(const button of $('r3-families').querySelectorAll('button')){
+  button.setAttribute('aria-pressed',String(button.dataset.family===family))
+ }
+ $('r3kind').replaceChildren(...r3Families[family].map(scenario=>new Option(scenario.name,scenario.id)))
+ updateR3Menu()
+ reset()
+}
 function moduleChange(id){
  requirement=id
+ updateR3Menu()
  for(const id of ['r3','r4','r5'])$('tab'+id).classList.toggle('chosen',id===requirement)
  if(replaying){
   replayCase=id
@@ -370,7 +431,6 @@ function moduleChange(id){
  }
  for(const item of ['client','dest'])$(item).parentElement.hidden=r5()
  for(const item of ['pattern','strength','guard'])$(item).parentElement.hidden=!r4()
- $('r3kind').parentElement.hidden=requirement!=='r3'
  $('r5kind').parentElement.hidden=!r5()
  $('finish').hidden=!r4();$('eventBtn').hidden=r4();$('delay').hidden=r4()
  $('start').hidden=!r4()
@@ -401,7 +461,7 @@ function fast(){
 }
 function trigger(){
  let s=sim
- if(r4()||s.until||s.wait)return
+ if(!simulation||replaying||r4()||s.until||s.wait||(requirement==='r3'&&!r3Scenario().simulated))return
  s.started=s.playing=true;s.phase='Evaluación';s.signal=true;s.risk=0;s.wait=++s.t;s.skip=false
  const kind=r5()?$('r5kind').value:$('r3kind').value
  s.kind=kind
@@ -847,7 +907,6 @@ function showMode(on){
  document.body.classList.toggle('replaying',replaying)
  $('sim').classList.toggle('on',on&&!replaying);$('live').classList.toggle('on',!on)
  $('replay').classList.toggle('on',replaying)
- $('controls').hidden=!on||replaying
  $('replay-controls').hidden=!replaying
  $('replay-detail').hidden=!replaying
  $('badge').hidden=replaying
@@ -871,6 +930,14 @@ function setMode(on){
   poll(gen)
  }
 }
+$('r3kind').replaceChildren(...r3Families.recon.map(scenario=>new Option(scenario.name,scenario.id)))
+for(const button of $('r3-families').querySelectorAll('button')){
+ button.addEventListener('click',()=>selectR3Family(button.dataset.family))
+}
+$('r3kind').addEventListener('change',()=>{
+ updateR3Menu()
+ reset()
+})
 if(offline){$('live').disabled=true;$('old').href='mapa.html';$('role').href='index.html'}
 setMode(true)
 if(!offline&&location.hash!=='#simulador')setMode(false)
