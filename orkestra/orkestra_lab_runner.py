@@ -18,6 +18,8 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+import tempfile
+import math
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from sala_movil import Manager
@@ -30,6 +32,25 @@ LISTEN_HOST = "127.0.0.1"
 LISTEN_PORT = 8766
 EXPO = Manager(UPSTREAM)
 R5_MONITOR = Monitor()
+
+
+def mobile_traffic():
+    browsers = EXPO.browsers
+    with browsers.lock:
+        seats = [s.host for s in browsers.seats if s.owner and s.phase in ("busy","active")]
+    rows = []
+    try:
+        path = Path(tempfile.gettempdir()) / "sdn-stand" / "trafico-tls.json"
+        with path.open("rb") as f:
+            data = json.loads(f.read(16384))
+        now = time.time()
+        if isinstance(data,list):
+            rows = [row for row in data[-60:] if isinstance(row,list) and len(row)==3
+                    and all(type(x) in (int,float) and 0<=x<1e13 and math.isfinite(x) for x in row)
+                    and 0<=now-row[0]<=61]
+    except (OSError, ValueError, RecursionError):
+        pass
+    return {"seats":seats, "tls":rows if rows and now-rows[-1][0]<5 else []}
 
 JUMP_HOST = "ubuntu@10.20.12.231"
 SSH_BASE = [
@@ -768,6 +789,9 @@ class LabHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._valid_host():
             return self.send_error(403)
+
+        if self.path == "/api/mobile-traffic":
+            return self._send_json(200, mobile_traffic())
 
         if self.path == "/api/r5":
             return self._send_json(200, R5_MONITOR.read())

@@ -48,7 +48,7 @@
  </div>
  <div class="sala-info" id="sala-status" hidden>
   <h2 id="sala-title" aria-live="polite"></h2>
-  <p id="sala-info"></p><p id="sala-count"></p>
+  <p id="sala-info"></p><p id="sala-next" hidden style="color:#54ead0;font-weight:600"></p><p id="sala-count"></p>
  </div>
  <a id="sala-link" target="_blank" rel="noopener noreferrer" hidden>Abrir celular de prueba ↗</a>
  <button id="sala-stop" hidden>Apagar sala</button>
@@ -141,7 +141,9 @@
   by('big').textContent=by('code').textContent=data.code
   if(data.preview)by('link').href=data.url
   const round=data.round
-  by('title').textContent=round?round.case.slice(0,2).toUpperCase()+' · '+round.name+' · '+round.left+' s':
+  by('next').hidden=!data.upcoming?.length
+  by('next').textContent='A continuación · '+(data.upcoming||[]).join('   /   ')
+  by('title').textContent=round?(round.visitor?round.visitor+' · ':'')+round.case.slice(0,2).toUpperCase()+' · '+round.name+' · '+round.left+' s':
    data.pair?'¡Falta un compañero! Elige «En equipo» en '+data.pair+' s':
    data.preview?'Abre una pestaña por participante':'Conéctate al Wi-Fi del stand '+(data.qr?'y escanea el QR':'y abre el enlace')
   by('info').textContent=round?round.title+' · Paso '+(round.step+1)+' de '+round.steps:

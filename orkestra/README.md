@@ -59,7 +59,7 @@ Los bloqueos nuevos de hosts de R3, R4 y R5 duran **60 segundos** en el perfil d
 
 Cada ronda de la exposición dura 12 segundos. Los tiempos mostrados en los resultados corresponden a la evidencia original o al ejemplo identificado como simulación. Las elecciones no generan tráfico de ataque ni modifican reglas del VNRT.
 
-Se atiende un reto por vez y el resto entra en cola. Cada variante tiene dos minutos de espera, salvo R5 que tiene cinco. En el hotspot, cada dirección de visitante tiene además dos minutos entre turnos. En el ensayo local se permite que varias pestañas de la misma laptop formen equipo y prueben variantes distintas seguidas.
+La pantalla muestra una ronda de 12 segundos por vez. Varias personas pueden elegir el mismo reto y esperar por orden de llegada. Cada celular ve su número, su puesto y el tiempo estimado. Puede cancelar mientras espera. Al llegar su turno se libera la reserva si algún participante lleva más de 45 segundos sin consultar la sala. En el hotspot cada visitante puede volver a elegir a los 24 segundos del inicio de su ronda. El ensayo local permite varias pestañas sin esa espera. Estos tiempos solo afectan a las animaciones y repeticiones.
 
 Los indicadores de switches y el historial provienen del túnel del laboratorio y caducan tras 20 segundos sin muestras recientes. El historial puede incluir medidas ya vencidas. Sin conexión al VNRT, los retos siguen disponibles.
 

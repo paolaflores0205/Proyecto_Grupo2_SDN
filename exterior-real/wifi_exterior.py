@@ -1,5 +1,8 @@
 """Transparent TCP/TLS transport: hotspot -> gw -> sw5. No H1/H2/H3."""
 import argparse
+import os
+import tempfile
+from collections import deque
 from datetime import datetime
 import ipaddress
 import json
@@ -55,6 +58,51 @@ def diagnose():
     return 0
 
 
+class Traffic:
+    """One native phone. Count forwarded TLS bytes, never payloads."""
+    def __init__(self):
+        self.lock=threading.Lock()
+        self.totals=[0,0]
+        self.previous=None
+        self.rows=deque(maxlen=60)
+
+    def add(self,upload,size):
+        with self.lock:
+            self.totals[0 if upload else 1]+=size
+
+    def sample(self,ready):
+        with self.lock:
+            now=time.monotonic()
+            counts=self.totals.copy()
+        if not ready:
+            self.rows.clear()
+            self.previous=None
+            return []
+        if self.previous:
+            start,old=self.previous
+            if 0<now-start<3:
+                self.rows.append([time.time(),*((a-b)/(now-start) for a,b in zip(counts,old))])
+            else:self.rows.clear()
+        self.previous=(now,counts)
+        return list(self.rows)
+
+    def publish(self,ready):
+        path=Path(tempfile.gettempdir())/'sdn-stand'/'trafico-tls.json'
+        while True:
+            rows=self.sample(ready.is_set())
+            try:
+                path.parent.mkdir(exist_ok=True)
+                with tempfile.NamedTemporaryFile(mode='w',dir=path.parent,delete=False) as f:
+                    json.dump(rows,f)
+                try:os.replace(f.name,path)
+                finally:Path(f.name).unlink(missing_ok=True)
+            except OSError:pass
+            time.sleep(1)
+
+
+traffic=Traffic()
+
+
 class Visitors:
     def __init__(self,operator_ip='192.168.137.1',client_ip=None):
         self.ip=None;self.last=0;self.active=0;self.lock=threading.Lock()
@@ -107,6 +155,7 @@ class Handler(socketserver.BaseRequestHandler):
                         data=source.recv(65536)
                         if not data:return
                         (remote if source is self.request else self.request).sendall(data)
+                        traffic.add(source is self.request,len(data))
         except (OSError,TimeoutError) as error:
             print('Transporte: '+type(error).__name__+' '+str(error),flush=True)
         finally:server.visitors.release()
@@ -188,6 +237,7 @@ def main():
         reset="import json,urllib.request;opener=urllib.request.build_opener(urllib.request.ProxyHandler({}));r=opener.open(urllib.request.Request('http://127.0.0.1:9462/reset',data=b'{}'),timeout=12);assert json.load(r).get('reset') is True"
         reset_command=['ssh.exe','-T','-o','BatchMode=yes','-o','ConnectTimeout=6','-o','StrictHostKeyChecking=yes',
                        '-J','ubuntu@10.20.12.231','ubuntu@192.168.0.20','python3 -c '+shlex.quote(reset)]
+        threading.Thread(target=traffic.publish,args=(transport_ready,),daemon=True).start()
         for server in servers:
             server.running=True;threading.Thread(target=server.serve_forever,daemon=True).start()
         print('Portal nativo: https://'+args.hotspot+':8443/',flush=True)

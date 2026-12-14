@@ -97,7 +97,7 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
   <p id="hint">Son cuatro dígitos. Cambian cada dos minutos.</p>
  </section>
  <section id="game" hidden>
-  <div class="row"><small class="green">Tu turno</small><span id="telemetry"></span></div>
+  <div class="row"><small class="green" id="visitor">Tu turno</small><span id="telemetry"></span></div>
   <!--NAVEGADOR_MOVIL-->
   <div id="turn" class="box" aria-live="polite" hidden>
    <small class="green" id="kind"></small><h2 id="turn-title"></h2>
@@ -183,19 +183,21 @@ function render(s){
  if(s.history)for(const k of ['r3','r4','r5'])text('h-'+k,String(s.history[k]??'—'))
  text('total',s.played===1?'1 reto completado':s.played+' retos completados')
  const ready=s.state==='ready', round=s.round
+ text('visitor',s.visitor||'Tu turno')
  $('turn').hidden=ready;$('chooser').hidden=!ready;$('result').hidden=!s.result||!ready
  if(!ready){
   expand(false)
   $('progress').hidden=s.state!=='play'
-  $('cancel').hidden=s.state!=='pair'
+  $('cancel').hidden=s.state==='play'
+  text('cancel',s.state==='pair'?'Dejar de esperar':'Salir de la cola')
   if(s.state==='pair'){
    text('kind','En equipo · 1 de 2');text('turn-title','¡Busca un compañero!')
    text('turn-body','Otra persona debe elegir «En equipo» en los próximos '+s.pair+' s.')
   }else if(s.state==='queue'){
    text('kind','En cola · Puesto '+s.position);text('turn-title',s.choice)
-   text('turn-body','Tu reto empezará en la pantalla grande cuando llegue tu turno.')
+   text('turn-body','Faltan aproximadamente '+time(s.eta)+' para tu turno. Mantén esta página abierta.')
   }else{
-   text('kind',round.simulated?'Simulación local':'Repetición del VNRT');text('turn-title',round.title)
+   text('kind','¡Tu turno! · '+(round.simulated?'Simulación local':'Repetición del VNRT'));text('turn-title',round.title)
    text('turn-body',round.name+' · Paso '+(round.step+1)+' de '+round.steps+' · '+round.left+' s')
    $('progress').replaceChildren(...Array.from({length:round.steps},(_,i)=>{
     const part=document.createElement('i');if(i<=round.step)part.className='lit';return part
@@ -214,12 +216,11 @@ function render(s){
  if(round)text('current','En pantalla · '+round.name+' · '+round.left+' s · '+s.queued+' en cola')
  for(const button of choices){
   const id=button.dataset.case
-  const delay=Math.max(s.cooldowns[id]||0,s.wait)
+  const delay=s.wait
   const match=id==='r3group'&&s.pair
-  const queued=s.pending.includes(id)
-  button.disabled=!!(queued||delay)
+  button.disabled=!!delay
   button.dataset.ready=String(!!match&&!button.disabled)
-  button.querySelector('span span').textContent=queued?'En cola':delay?'Disponible en '+time(delay):
+  button.querySelector('span span').textContent=delay?'Disponible en '+time(delay):
    match?'¡Únete! Falta uno · '+s.pair+' s':button.dataset.label
  }
 }

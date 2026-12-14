@@ -41,6 +41,7 @@ def load_cases():
 class Player:
     ip: str
     seen: float
+    alias: str
     result: dict | None = None
     notice: str = ""
 
@@ -63,7 +64,7 @@ class Room:
         self.closed = False
         self.players: dict[str, Player] = {}
         self.attempts = {}
-        self.cooldowns = {}
+        self.visitors = 0
         self.personal = {}
         self.waiter = self.active = None
         self.queue = deque()
@@ -111,13 +112,17 @@ class Room:
                 }
             self.played += 1
             self.active = None
-        if not self.active and self.queue:
+        while not self.active and self.queue:
             self.active = self.queue.popleft()
+            if any(now-self.players[token].seen > 45 for token in self.active.players):
+                for token in self.active.players:
+                    self.players[token].notice = "Turno liberado por desconexión. Puedes volver a elegir."
+                self.active = None
+                continue
             self.active.started = now
-            self.cooldowns[self.active.case] = now + (300 if self.active.case == "r5" else 120)
             if not self.preview:
                 for token in self.active.players:
-                    self.personal[self.players[token].ip] = now + 120
+                    self.personal[self.players[token].ip] = now + 2*ROUND_TTL
         for token, player in list(self.players.items()):
             if now - player.seen > SESSION_TTL and not self._ticket(token):
                 del self.players[token]
@@ -127,6 +132,9 @@ class Room:
         return next((t for t in (self.waiter, self.active, *self.queue)
                      if t and token in t.players), None)
 
+    def _aliases(self, ticket):
+        return " + ".join(self.players[t].alias for t in ticket.players)
+
     def _common(self, now):
         current = None
         if self.active:
@@ -135,6 +143,7 @@ class Room:
             age = now - self.active.started
             step = min(len(data["steps"]) - 1, int(age * len(data["steps"]) / ROUND_TTL))
             current = {
+                "visitor": self._aliases(self.active),
                 "id": f"{self.serial}-{self.played}", "case": case, "name": data["name"],
                 "step": step, "steps": len(data["steps"]), "title": data["steps"][step]["title"],
                 "left": math.ceil(ROUND_TTL - age), "simulated": bool(data.get("simulated")),
@@ -154,6 +163,7 @@ class Room:
             self._advance(now)
             return {
                 **self._common(now), "mode": "preview" if self.preview else "hotspot",
+                "upcoming": [self._aliases(t)+" · "+self.records[t.case]["name"] for t in list(self.queue)[:3]],
                 "url": f"http://{self.host}:{PORT}/movil", "code": self.code,
                 "rotate": math.ceil(self.next_code - now),
                 "online": sum(now - p.seen < 15 for p in self.players.values()),
@@ -177,7 +187,8 @@ class Room:
         if len(self.players) >= 128:
             return 429, {"error": "La sala está llena. Inténtalo en unos minutos."}
         token = secrets.token_urlsafe(24)
-        self.players[token] = Player(ip, now)
+        self.visitors += 1
+        self.players[token] = Player(ip, now, f"Visitante {self.visitors:02d}")
         return 200, {"token": token}
 
     def _choose(self, token, case, now):
@@ -186,8 +197,6 @@ class Room:
         player = self.players[token]
         if self._ticket(token) or self.personal.get(player.ip, 0) > now:
             return 409, {"error": "Espera a que termine tu turno."}
-        if self.cooldowns.get(case, 0) > now or any(t.case == case for t in self.queue):
-            return 409, {"error": "Este reto ya tiene turno. Elige otro."}
         player.result, player.notice = None, ""
         if case == "r3group":
             if not self.waiter:
@@ -216,8 +225,17 @@ class Room:
                 error = self._choose(token, body["case"], now)
                 if error:
                     return error
-            elif path == "/movil/cancelar" and not body and self.waiter and token in self.waiter.players:
-                self.waiter = None
+            elif path == "/movil/cancelar" and not body:
+                target = self._ticket(token)
+                if not target or target is self.active:
+                    return 409, {"error": "Este turno ya no está en espera."}
+                if target is self.waiter:
+                    self.waiter = None
+                else:
+                    self.queue.remove(target)
+                    for other in target.players:
+                        if other != token:
+                            self.players[other].notice = "Tu compañero salió de la cola. Elige otro turno."
             elif path != "/movil/estado":
                 return 400, {"error": "Opción no disponible."}
             ticket = self._ticket(token)
@@ -232,9 +250,12 @@ class Room:
             return 200, {
                 **self._common(now), "state": state, "position": position,
                 "choice": self.records[ticket.case]["name"] if ticket else None,
-                "pending": [t.case for t in self.queue],
+                "visitor": player.alias,
+                "eta": (max(0, math.ceil(self.active.started+ROUND_TTL-now))+
+                        (position-1)*ROUND_TTL) if position and self.active else 0,
+                "pending": [],
                 "wait": max(0, math.ceil(self.personal.get(ip, 0) - now)),
-                "cooldowns": {k: math.ceil(end - now) for k, end in self.cooldowns.items() if end > now},
+                "cooldowns": {},
                 "result": player.result, "notice": player.notice,
                 "browser": self.browsers.status(token) if self.browsers else None,
             }

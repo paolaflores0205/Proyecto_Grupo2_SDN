@@ -77,23 +77,49 @@ class RoomTests(unittest.TestCase):
         self.assertEqual(self.choose(first, "r4meter")[1]["state"], "play")
         self.assertTrue(self.room.presenter()["round"]["simulated"])
         self.assertEqual(self.choose(second, "r5")[1]["position"], 1)
-        self.assertEqual(self.choose(third, "r5")[0], 409)
-        self.assertEqual(self.choose(third, "r3")[1]["position"], 2)
+        self.assertEqual(self.choose(third, "r5")[1]["position"], 2)
+        self.assertEqual(self.state(third)["eta"], 24)
+        self.assertEqual(len(self.room.presenter()["upcoming"]), 2)
         self.now += 12
         self.assertIsNone(self.state(first)["result"]["date"])
-        self.assertEqual(self.state(second)["cooldowns"]["r5"], 300)
+        self.assertEqual(self.state(second)["round"]["visitor"], "Visitante 02")
         self.assertEqual(self.state(third)["position"], 1)
         self.now += 12
-        self.assertEqual(self.state(third)["round"]["case"], "r3")
+        self.assertEqual(self.state(third)["round"]["case"], "r5")
+        self.assertEqual(self.state(third)["state"], "play")
         self.now += 12
         self.assertEqual(self.state(first)["played"], 3)
-        self.assertEqual(self.choose(first, "r5")[0], 409)
+        self.assertEqual(self.choose(first, "r5")[0], 200)
         self.now += 110
         self.room.presenter()
         self.assertEqual(self.choose(first, "r4")[1]["round"]["case"], "r4")
         self.now = 312
         self.room.presenter()
         self.assertEqual(self.choose(second, "r5")[0], 200)
+
+    def test_cancel_and_skip_disconnected(self):
+        self.room = mobile.Room(mobile.LOCAL, mobile.load_cases(), lambda: self.now)
+        a,b,c,d = [self.join() for _ in range(4)]
+        for token in (a,b,c,d):
+            self.choose(token,"r3")
+        self.assertEqual(self.room.request(self.ip,a,"/movil/cancelar",{})[0],409)
+        self.assertEqual(self.room.request(self.ip,b,"/movil/cancelar",{})[0],200)
+        self.assertEqual(self.state(d)["position"],2)
+        self.now = 10
+        self.state(d)
+        self.now = 46
+        self.assertEqual(self.state(d)["state"],"play")
+        self.assertIn("desconexión",self.state(c)["notice"])
+
+    def test_simultaneous_same_case(self):
+        from concurrent.futures import ThreadPoolExecutor
+        people = [(self.join(ip),ip) for ip in (f"192.168.137.{i}" for i in range(2,22))]
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            replies=list(pool.map(lambda pair:self.choose(pair[0],"r5",pair[1]),people))
+        self.assertEqual(sorted(r[1]["position"] for r in replies),list(range(20)))
+        self.assertEqual(len(set(r[1]["visitor"] for r in replies)),20)
+        self.assertEqual(len(self.room.presenter()["upcoming"]),3)
+        self.assertEqual(self.room.presenter()["queued"],19)
 
     def test_telemetry_requires_fresh_pairs(self):
         sample = {"ports": {"at": 300, "values": {"1.1": [0, 1], "1.2": [2, 3], "2.1": [-1, 4],

@@ -37,6 +37,18 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
 #replay-detail p{margin-bottom:8px}
 .event[aria-current="step"]{color:var(--a)}
 .r5-monitor{margin:0 0 14px}.r5-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}.r5-stage{background:#0b1625;border:1px solid var(--border);border-radius:12px;padding:13px}.r5-stage h3{margin:6px 0}.r5-stage p{margin-top:6px;overflow-wrap:anywhere}.r5-events{max-height:210px;overflow:auto;margin-top:12px}.r5-events table{width:100%;border-collapse:collapse;font-size:13px}.r5-events th,.r5-events td{text-align:left;padding:8px;border-bottom:1px solid var(--border);vertical-align:top}.r5-events th{color:var(--dim)}.r5-events td:last-child{overflow-wrap:anywhere}.r5-countdown{font:600 28px var(--mono);margin:8px 0}.r5-monitor .track{margin-top:10px}@media(max-width:800px){.r5-stages{grid-template-columns:1fr}.r5-events{overflow-x:auto}.r5-events table{min-width:650px}}
+#pulse{margin-bottom:12px;padding:13px 17px;background:linear-gradient(108deg,#10243a,#091525 68%);font-variant-numeric:tabular-nums}
+#pulseGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.15fr;gap:10px;margin-top:9px}
+#pulseGrid button,#pulseNote{display:block;text-align:left;min-width:0;padding:10px 13px;background:#081523;border:1px solid #28405b;border-radius:12px;color:#ecf5ff;white-space:normal}
+#pulseGrid button[aria-pressed=true]{border-color:#54ead0;background:#0b242e}
+#pulseGrid small,#pulse small{font-size:12px;letter-spacing:0;text-transform:none;color:#adc3da}
+#pulseGrid svg{display:block;width:100%;height:40px;margin:5px 0}
+#pulseGrid b{font-size:16px}#pulse .up{color:#54ead0}#pulse .down{color:#83b7ff}
+#pulseNote{font-size:13px;line-height:1.45}#pulseNote b{display:block;margin:3px 0;color:#ffc97e}
+#pulse .row{gap:6px;flex-wrap:wrap}
+@media(min-width:1101px){#pulseGrid[data-mode=edge]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){#pulseGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:615px){#pulseGrid{grid-template-columns:1fr}}
 </style>
 <body>
 <main>
@@ -45,6 +57,10 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
 <div class="inline"><button onclick="$('help').showModal()">Guía</button><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()" title="Pantalla completa">⛶</button></div></header>
 <div class="bar row"><div><small id="mode"></small><h1 id="title"></h1></div><div class="inline" id="modules"><button id="tabr3" onclick="moduleChange('r3')">R3 · Interior</button><button id="tabr4" onclick="moduleChange('r4')">R4 · Sobrecarga</button><button id="tabr5" onclick="moduleChange('r5')">R5 · Perímetro</button></div><div class="inline" id="summary"></div></div>
 <section id="score" aria-label="Marcador de Orkestra" hidden></section>
+<section id="pulse" class="card" hidden aria-label="Tráfico medido">
+ <div class="row"><h2 id="pulseTitle"></h2><small><span class="up">↑ Envío</span>　<span class="down">↓ Recepción</span>　·　Últimos 60 s　·　Escala común automática</small></div>
+ <div id="pulseGrid"></div>
+</section>
 <section id="r5-monitor" class="card space r5-monitor" aria-label="R5 y Suricata en vivo" hidden>
  <div class="row"><div><small>Lecturas reales · últimos 15 minutos</small><h2>Suricata → R5 → SW5</h2></div><label>Observar <select id="r5-source" onchange="draw()"><option value="203.0.113.70">Celular · 203.0.113.70</option><option value="203.0.113.2">Exterior de ensayo · 203.0.113.2</option><option value="all">Todo el perímetro</option></select></label><span id="r5-fresh" class="pill">Esperando lecturas</span></div>
  <div id="r5-stages" class="r5-stages"></div>
@@ -206,19 +222,19 @@ body:not(.simulated) .grid{grid-template-rows:minmax(370px,calc(100vh - 337px)) 
   "steps": [
    {
     "node": "h2",
-    "title": "Una descarga ocupa el enlace",
-    "detail": "En este ejemplo, un cliente intenta transferir más datos de los que le corresponden."
+    "title": "H2 envía una transferencia hacia H5",
+    "detail": "La transferencia ocupa 15 Mb/s. Sigue los paquetes desde H2 hasta el aula virtual."
    },
    {
     "node": "sw2",
     "title": "SW2 limita el tráfico",
-    "detail": "El servicio sigue disponible con un límite simulado de 5 Mb/s.",
+    "detail": "H2 sigue enviando 15 Mb/s. SW2 deja pasar 5 Mb/s y descarta el exceso. El servicio sigue disponible.",
     "action": "meter"
    },
    {
     "node": "h5",
     "title": "La carga vuelve a la normalidad",
-    "detail": "Al terminar la descarga se retira el límite simulado."
+    "detail": "La demanda baja a 1 Mb/s. Se retira el límite y vuelve a pasar todo el tráfico."
    }
   ]
  }
@@ -280,6 +296,28 @@ function showReplayStep(step){
  link=-1
  draw()
 }
+function meterExample(){
+ return [{sent:15,passed:15},{sent:15,passed:5},{sent:1,passed:1}][replayStep]
+}
+// Reconstruct the sequence qualitatively. No measured packet counts or rates.
+function replayPath(){
+ if(!replaying||replayCase==='r4meter')return null
+ const blocked=recordedCases[replayCase].steps[replayStep].action==='drop'
+ const edge=replayCase==='r5',single=replayCase==='r3'
+ const approach=edge?['5.3']:single?['2.5']:['2.4','2.5']
+ const onward=edge?['1.3']:['2.1','1.2','3.4']
+ const paths=new Map()
+ const mark=(keys,color)=>keys.forEach(key=>paths.set(key,color))
+ mark(approach,blocked?'#ff677c':'#54ead0')
+ if(!blocked)mark(onward,'#54ead0')
+ if(replayStep===0)mark([edge?'5.6':'2.6'],'#bf9eff')
+ if(single&&blocked)mark(['2.3','2.1','1.3','5.4'],'#54ead0')
+ const route=edge?'Gateway → SW5':single?'H3 → SW2':'H2 y H3 → SW2'
+ const outcome=blocked?(single?'H3 → H5 bloqueado · H1 conserva acceso al portal':
+  edge?'SW5 bloquea ambos sentidos':'SW2 descarta por origen'):
+  replayStep===0?'Copia hacia Suricata': 'Regla vencida · ruta ilustrada sin bloqueo'
+ return {paths,blocked,route,outcome}
+}
 function drawReplay(){
  const current=recordedCases[replayCase], step=current.steps[replayStep]
  $('choose').value=selected
@@ -288,6 +326,20 @@ function drawReplay(){
  $('inspect').innerHTML='<h2>'+label(selected)+' · '+nodes[selected][3]+'</h2>'+
   line('Nodo del evento',label(step.node))+tip(step.detail)
  $('replay-detail').innerHTML='<h2>'+step.title+'</h2><p>'+step.detail+'</p>'
+ if(replayCase==='r4meter'){
+  const {sent,passed}=meterExample()
+  $('inspect').innerHTML+=line('Envío de H2',rate(sent))+line('Paso por SW2',rate(passed))+line('Exceso descartado',rate(sent-passed))
+  $('replay-detail').innerHTML+='<small>Caudal simulado · H2 → SW2 → SW1 → SW3 → H5</small>'+
+   [['H2 envía',sent,'#54ead0'],['H5 recibe',passed,step.action?'#ffba67':'#54ead0']].map(([name,value,color])=>
+   '<div style="display:grid;grid-template-columns:84px 1fr 75px;align-items:center;gap:12px;margin-top:8px;font-size:14px">'+name+
+   '<div style="background:#22354d;border-radius:6px"><div style="height:9px;border-radius:6px;background:'+color+';width:'+value/15*100+'%"></div></div><b>'+rate(value)+'</b></div>').join('')
+ }
+ const path=replayPath()
+ if(path){
+  $('inspect').innerHTML+=line('Trayecto ilustrativo',path.route)+line('Medida',path.blocked?'DROP en '+point().toUpperCase():replayStep?'Retirada':'En evaluación')
+  $('replay-detail').innerHTML+='<div class="inline">'+pill(path.outcome,path.blocked?'r':'a')+
+   '<small>Animación ilustrativa · sin medición de caudal</small></div>'
+ }
  $('replay-position').textContent='Paso '+(replayStep+1)+' de '+current.steps.length
  $('replay-prev').disabled=replayStep===0
  $('replay-next').disabled=replayStep===current.steps.length-1
@@ -459,9 +511,11 @@ function journal(){
  return list.map(([t,i,a,c,d,e,n])=>r5()?{t,node:'app',title:'R5 · '+['LOG','WATCH','BLOCK'][a]+' · política '+i,desc:e?'Error de instalación':d?'Instalación registrada · '+n+' reglas · '+c+' s':a===2?'Sin confirmación de instalación':'Sin bloqueo',color:e?'r':a===2?'o':'a'}:{t,node:c||'app',title:'R3 · '+incidentNames[i],desc:(c?label(c)+' · ':'')+verdicts[a]+(e?' · SW'+e:'')+(n?' · ≈ '+n+' s':''),color:a===2?'r':a===1?'o':'a'})
 }
 function paint(){
+ const meterDemo=replaying&&replayCase==='r4meter'?meterExample():null
+ const path=replayPath()
  $('signal').firstChild.setAttribute('d',r5()?'M244 30H80L153 4H430L438 44':'M244 30H80L160 78V175L245 222')
- $('signal').style.display=simulation&&!replaying&&(sim.request||sim.action)?'':'none'
- $('signal').firstChild.style.animationPlayState=sim?.request&&sim.playing?'running':'paused'
+ $('signal').style.display=(path?.blocked||simulation&&!replaying&&(sim.request||sim.action))?'':'none'
+ $('signal').firstChild.style.animationPlayState=(path?.blocked||sim?.request&&sim.playing)?'running':'paused'
  const action=replaying?recordedCases[replayCase].steps[replayStep].action:simulation?sim.action:r4()?live.defense?.[0]?.[2]:r5()&&r5View().blocked?'drop':null
  for(let k in nodes){
  $('vm'+k).classList.toggle('picked',k===selected)
@@ -479,12 +533,23 @@ function paint(){
   if(k==='5.3'&&action)c='#ff7886'
  }else if(type!==2)c=origin&&(action==='drop'||sim.risk>=55)?'#ff7886':route&&action==='meter'?'#ffba67':'#54ead0'
  }
- anim.style.display=amount>0?'':'none'
- anim.style.animationPlayState=simulation&&!sim.playing?'paused':'running'
+ if(meterDemo){
+  const incoming=k==='2.4',outgoing=['2.1','1.2','3.4'].includes(k)
+  amount=incoming?meterDemo.sent:outgoing?meterDemo.passed:0
+  forward=true
+  c=outgoing&&action==='meter'?'#ffba67':'#54ead0'
+ }
+ if(path){
+  amount=null
+  c=path.paths.get(k)||c
+  forward=!r5()||type===2
+ }
+ anim.style.display=(path?path.paths.has(k):amount>0)?'':'none'
+ anim.style.animationPlayState=!replaying&&simulation&&!sim.playing?'paused':'running'
  anim.style.animationDirection=forward?'normal':'reverse'
- anim.style.animationDuration=amount>1?'.85s':amount>.003?'1.2s':'2.5s'
- anim.style.opacity=amount>.003?'1':'.34'
- anim.setAttribute('stroke',c);anim.setAttribute('stroke-width',amount>1?5:3)
+ anim.style.animationDuration=path?(type===2?'1.2s':'.85s'):meterDemo?(amount===15?'.48s':amount===5?'1.44s':'2.5s'):amount>1?'.85s':amount>.003?'1.2s':'2.5s'
+ anim.style.opacity=path||amount>.003?'1':'.34'
+ anim.setAttribute('stroke',c);anim.setAttribute('stroke-width',path?(type===2?3:5):amount>1?5:3)
  g.children[1].style.stroke=link===i?'white':''
  let text=g.querySelector('text');text.textContent=amount>=.004&&!type&&k!=='1.3'?rate(amount).replace(' Mb/s','M').replace(' kb/s','k'):''
  text.style.fill=c
@@ -639,7 +704,75 @@ function plot(){
  const active=simulation||net.ports
  $('caption').innerHTML='<small>Escala 0 – '+rate(max)+'</small><span class="mono">'+(active&&n?rate(data[n-1][1])+'  /  '+rate(data[n-1][2]):'Sin muestra')+'</span>'
 }
+let mobileData={},portTrail=[]
+function pulseSeries(rows,now){
+ return rows.filter(([t,x,y])=>t>=now-60&&t<=now+3&&Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&y>=0)
+   .map(([t,x,y])=>[t,x*8e-6,y*8e-6])
+}
+function pulsePlot(rows,now,top){
+ const curves=[1,2].map(i=>{
+  let path=''
+  rows.forEach(([t,x,y],j)=>{
+   const px=Math.min(300,300-(now-t)*5),py=37-34*(i===1?x:y)/top
+   path+=(!j||t-rows[j-1][0]>8?'M':'L')+px.toFixed(1)+' '+py.toFixed(1)+' '
+  })
+  return '<path d="'+path+'" fill="none" stroke="'+(i===1?'#54ead0':'#83b7ff')+'" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+ })
+ return '<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path stroke="#263f56" d="M0 3H300M0 20H300M0 37H300M75 0V40M150 0V40M225 0V40"/>'+curves.join('')+'</svg>'
+}
+function pulseNote(h,now){
+ const fresh=t=>Number.isFinite(t)&&now-t>=-4&&now-t<20
+ const title=h.toUpperCase()
+ const rules=fresh(net.flows?.at)?net.flows?.rules:null
+ const sw=(type,dst)=>Array.isArray(rules)&&rules.some(r=>r[0]===h&&r[2]===type&&(!dst||r[1]===dst))
+ if(r5())return ['R5 · Teléfono exterior','TLS por el hotspot','Solo bytes reenviados. El puerto de SW5 incluye también otros equipos.']
+ if(!fresh(live.at))return [title,'Sin lectura reciente','Esperando al VNRT.']
+ if(r4()){
+  const active=(live.defense||[]).filter(([c,d,m,s])=>c===h&&['h4','h5'].includes(d)&&['meter','drop'].includes(m)&&s>Math.max(0,now-live.at))
+  if(active.length){
+   const [c,d,m,s]=active.sort((a,b)=>b[3]-a[3])[0],act=m.toUpperCase()
+   return [title+' → '+d.toUpperCase()+' · R4',act+' · '+Math.ceil(s-Math.max(0,now-live.at))+' s',
+    (sw(act,d)?'Regla observada en SW2. ':'Sin confirmar en SW2. ')+(m==='meter'?'Límite de referencia del flujo: 5 Mb/s. ':'Bloqueo temporal. ')+
+    'Total hacia '+d.toUpperCase()+' en SW3: '+rate(values()[keyFor(d)]?.[1]==null?null:values()[keyFor(d)][1]*8e-6)+(active.length>1?' · Más medidas activas':'')]
+  }
+  const srv=['h4','h5'].map(k=>k.toUpperCase()+' '+rate(values()[keyFor(k)]?.[1]==null?null:values()[keyFor(k)][1]*8e-6))
+  return [title+' · R4',Array.isArray(live.defense)?'Sin medida activa':'Estado no disponible','Total hacia servidores en SW3 · '+srv.join(' / ')]
+ }
+ const event=live.r3?.find(r=>r[3]===h&&now-r[0]>=-4&&now-r[0]<=900)
+ if(!event)return [title+' · R3',Array.isArray(live.r3)?'Sin incidentes recientes':'Estado no disponible','Ventana de 15 minutos · SW2']
+ const [at,kind,action,,,,ttl]=event, left=Math.ceil(at+ttl-now)
+ return [title+' · R3 · '+tm(at),incidentNames[kind]||'Evento interno',(verdicts[action]||'Sin datos')+' al decidir.'+(action===1&&left>0?' Plazo estimado restante: '+left+' s.':'')+(sw('DROP')?' SW2 registra DROP para este origen.':'')]
+}
+function drawPulse(){
+ const box=$('pulse')
+ box.hidden=simulation||replaying||!r5()
+ if(box.hidden)return
+ const now=Date.now()/1000
+ const items=['tls','gw'].map(k=>{
+  const id=keyFor(k),phone=k==='tls'
+  const rows=pulseSeries(phone?(mobileData.tls||[]):portTrail.map(([t,p])=>[t,p[id]?.[0],p[id]?.[1]]),now)
+  const last=rows.at(-1),ok=last&&now-last[0]<(phone?5:13)
+  const name=phone?'Celular exterior':'SW5 · Puerto 3'
+  const badge=phone?'TLS':'Todo el borde'
+  return {k,rows,last,ok,name,badge}
+ })
+ const peak=Math.max(0,...items.flatMap(o=>o.rows.flatMap(r=>r.slice(1))))
+ $('pulseTitle').textContent='Tráfico exterior · '+(items.some(o=>o.rows.length)?'Pico '+rate(peak):'Esperando muestras')
+ const grid=$('pulseGrid'),layout='edge'
+ if(grid.dataset.mode!==layout){
+  grid.dataset.mode=layout
+  grid.innerHTML=items.map(()=>'<button type="button" onclick="choose(\'gw\')"></button>').join('')+'<div id="pulseNote"></div>'
+ }
+ items.forEach(({k,rows,last,ok,name,badge},i)=>{
+  const btn=grid.children[i]
+  btn.innerHTML='<div class="row"><b>'+name+'</b><small>'+badge+'</small></div>'+pulsePlot(rows,now,peak||1)+
+    (ok?'<div class="row"><b class="up">↑ '+rate(last[1])+'</b><b class="down">↓ '+rate(last[2])+'</b></div>':'<small>Sin muestra reciente</small>')
+ })
+ const [head,act,detail]=pulseNote('gw',now)
+ $('pulseNote').innerHTML='<small>'+head+'</small><b>'+act+'</b>'+detail
+}
 function draw(){
+ drawPulse()
  drawR5()
  if(replaying){drawReplay();return}
  const k=selected,s=sim
@@ -649,6 +782,10 @@ function draw(){
  $('delay').disabled=!!s.wait
  $('delay').textContent=s.until?'Ir al vencimiento':r5()?'+61 s':'+10 min 1 s'
  $('inspect').innerHTML='<h2>'+label(k)+' · '+(k==='app'?'Políticas '+requirement.toUpperCase():nodes[k][3])+'</h2>'+(simulation?showSim(k):showLive(k))
+ if(!simulation&&!r5()&&['h1','h2','h3'].includes(k)){
+  const [head,act,detail]=pulseNote(k,Date.now()/1000)
+  $('inspect').innerHTML+=line(head,act)+tip(detail)
+ }
  if(simulation){
  $('summary').innerHTML=pill('+'+s.t+' s','b')+(r4()?pill('Riesgo '+s.risk+'/100',s.risk>=55?'o':'a'):'')+pill(s.until?'DROP · '+(s.until-s.t)+' / '+s.ttl+' s':s.action.toUpperCase()||s.phase,s.action==='drop'?'r':'b')
  $('badge').textContent='Simulación local · '+s.phase
@@ -685,7 +822,7 @@ function hasTelemetry(data){
   Array.isArray(pair)&&pair.length>=2&&pair.slice(0,2).every(value=>Number.isFinite(value)&&value>=0))
 }
 async function poll(epoch){
- const [n,l,status,perimeter]=await Promise.all([get('/api/map'),get('/api/live'),get('/lab/status'),r5()&&!replaying?get('/api/r5'):Promise.resolve({})])
+ const [n,l,status,perimeter,phones]=await Promise.all([get('/api/map'),get('/api/live'),get('/lab/status'),r5()&&!replaying?get('/api/r5'):Promise.resolve({}),get('/api/mobile-traffic')])
  if(epoch!==gen)return
  if(perimeter.at)r5Data=perimeter
  $('live').disabled=false
@@ -696,6 +833,8 @@ async function poll(epoch){
   return
  }
  net=n;live=l;labStatus=status
+ mobileData=phones
+ if(portTrail.at(-1)?.[0]!==n.ports.at)portTrail=[...portTrail.slice(-59),[n.ports.at,n.ports.values]]
  try{
   if(simulation)showMode(false)
   else{collect();draw()}
@@ -703,7 +842,7 @@ async function poll(epoch){
 }
 function showMode(on){
  simulation=on;lastSample=0;tracked.clear()
- if(on){net={};live={};labStatus={}}
+ if(on){net={};live={};labStatus={};mobileData={};portTrail=[]}
  document.body.classList.toggle('simulated',on)
  document.body.classList.toggle('replaying',replaying)
  $('sim').classList.toggle('on',on&&!replaying);$('live').classList.toggle('on',!on)
