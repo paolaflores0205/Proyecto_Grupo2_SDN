@@ -97,6 +97,20 @@ Comprueba bajo las dos cuentas que se pueda escribir en el proyecto, que se
 rechace escribir fuera de él y que la red esté en otro namespace. Registra
 el resultado en `/etc/sdn-codex-dev/sandbox.json` sólo si todo pasa.
 
+La primera versión de la comprobación omitía `-P :workspace`: el comando de
+diagnóstico usaba sólo lectura y fallaba con `Read-only file system` al crear
+su archivo de prueba, después de cargar correctamente el perfil. La versión
+corregida selecciona el perfil integrado `:workspace` explícitamente. Ese error
+de comprobación no deshace la carga del perfil ni indica que se modificara la
+red. Se puede verificar sin sudo desde la cuenta personal:
+
+```sh
+cd /srv/sdn-codex/proyecto
+codex sandbox -P :workspace -- python3 -c 'from pathlib import Path; import tempfile; f=tempfile.NamedTemporaryFile(dir="."); f.write(b"ok"); f.close(); print("escritura OK")'
+# Comprueba también la protección exterior y el namespace de red:
+python3 h3-desarrollo/fix_sandbox_h3.py --check
+```
+
 Referencia: [requisitos de sandbox de Codex para Ubuntu](https://learn.chatgpt.com/docs/sandboxing#prerequisites).
 
 ## Conectarse desde las dos laptops

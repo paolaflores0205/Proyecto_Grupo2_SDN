@@ -6,13 +6,14 @@ import io
 import json
 import os
 from pathlib import Path
+import pwd
 import re
 import socket
 import subprocess
 import tarfile
 import uuid
 
-from install_h3 import BASE,SETTINGS,STATE,network_state,run,write
+from install_h3 import BASE,SETTINGS,STATE,USERS,network_state,run,write
 
 MATERIAL=Path('/home/ubuntu/sdn-codex-preparacion/apparmor-material')
 HELPER=BASE/'runtime/codex-resources/bwrap'
@@ -47,6 +48,12 @@ def from_deb(package):
         return scoped_profile(archive.extractfile(member).read().decode('utf-8'))
 
 
+def sandbox_command(code):
+    # The diagnostic CLI defaults to read-only independently of sandbox_mode.
+    # Select the built-in workspace policy explicitly for this write probe.
+    return [str(BASE/'runtime/bin/codex'),'sandbox','-P',':workspace','--','/usr/bin/python3','-c',code]
+
+
 def prepare():
     MATERIAL.mkdir(mode=0o700,parents=True,exist_ok=True)
     metadata=run(['apt-cache','show','--no-all-versions','apparmor-profiles']).split('\n\n')[0]
@@ -63,7 +70,7 @@ def prepare():
     print('Perfil compilado sin cargarlo en el kernel. '+json.dumps(manifest),flush=True)
 
 
-def verify_sandbox(accounts):
+def verify_sandbox(accounts,*,systemd=True):
     host_network=os.readlink('/proc/self/ns/net')
     for account in accounts:
         unique=uuid.uuid4().hex
@@ -86,8 +93,9 @@ print('Carpeta escribible, exterior protegido y namespace de red separado')
                 '--slice=user-'+str(account['uid'])+'.slice','-p','User='+account['name'],
                 '-p','WorkingDirectory='+str(BASE/'proyecto'),
                 '-p','Environment=PATH='+str(BASE/'runtime/bin')+':'+str(BASE/'runtime/codex-path')+':/usr/bin:/bin']
+        if not systemd:prefix=[]
         try:
-            result=run(prefix+[str(BASE/'runtime/bin/codex'),'sandbox','--','/usr/bin/python3','-c',code])
+            result=run(prefix+sandbox_command(code),cwd=BASE/'proyecto')
             print(account['name']+': '+result.strip(),flush=True)
         finally:
             inside.unlink(missing_ok=True);outside.unlink(missing_ok=True)
@@ -122,9 +130,17 @@ def apply():
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--apply',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__)
+    actions=parser.add_mutually_exclusive_group()
+    actions.add_argument('--apply',action='store_true')
+    actions.add_argument('--check',action='store_true',help='Comprueba el sandbox de la cuenta actual, sin sudo ni cambios de política.')
+    args=parser.parse_args()
     if socket.gethostname().split('.')[0]!='h3':raise SystemExit('Sólo corresponde a H3.')
     if args.apply:apply()
+    elif args.check:
+        user=pwd.getpwuid(os.geteuid())
+        if user.pw_name not in {name for name,_ in USERS}:raise SystemExit('Ejecuta --check desde tu cuenta sdn-luis o sdn-companero.')
+        verify_sandbox([{'name':user.pw_name,'uid':user.pw_uid,'home':user.pw_dir}],systemd=False)
     else:prepare()
 
 

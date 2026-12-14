@@ -16,6 +16,12 @@ profile unpriv_bwrap flags=(attach_disconnected) {
 
 
 class ScopedSandbox(unittest.TestCase):
+    def test_write_probe_explicitly_selects_builtin_workspace_policy(self):
+        command=fix.sandbox_command('print(1)')
+        self.assertEqual(command[1:5],['sandbox','-P',':workspace','--'])
+        self.assertNotIn(':danger-full-access',command)
+        self.assertEqual(command[-1],'print(1)')
+
     def test_only_private_helper_attachment_and_private_profile_names(self):
         result=fix.scoped_profile(SAMPLE)
         self.assertIn('profile sdn_codex_bwrap '+str(fix.HELPER),result)
