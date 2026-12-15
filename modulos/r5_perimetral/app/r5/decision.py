@@ -128,6 +128,22 @@ def classify_alert(alert: Alert, intel: ThreatIntel, policy: Policy,
         return Decision(Action.BLOCK, f"Consulta a dominio malicioso {alert.domain}", 3,
                         block_ips=tuple(ips), duration=policy.base_seconds,
                         internal_host=host, external_ip=ext)
+    if alert.domain and policy.is_brand_impersonation(alert.domain):  # regla 9
+        ips = [ip for ip in alert.resolved_ips
+               if not policy.is_internal(ip) and not intel.is_whitelisted(ip)]
+        if (alert.event_type in ("tls", "http", "alert") and ext not in ips
+                and not intel.is_whitelisted(ext)):
+            ips.append(ext)
+        if not ips:
+            return Decision(Action.LOG, f"Posible phishing (suplantacion {alert.domain}) sin IP externa", 9,
+                            internal_host=host, external_ip=ext)
+        duration = tracker.block_duration(ext, alert.timestamp)
+        return Decision(
+            Action.BLOCK,
+            f"Phishing sin lista negra (suplantacion de marca): {alert.domain}",
+            9, block_ips=tuple(ips), duration=duration,
+            internal_host=host, external_ip=ext,
+        )
     if alert.event_type == "http" and alert.http_status in (401, 403, 404):
         err_count = tracker.http_error_count(ext, alert.timestamp)
         if err_count >= policy.http_error_threshold:

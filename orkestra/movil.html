@@ -76,6 +76,12 @@ input::placeholder{color:#7e99b7}
 #history strong{font-size:18px;color:var(--sea)}
 #history p{font-size:13px}
 footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
+.mail-card{margin:12px 0 4px;padding:12px 13px;border-radius:12px;border:1px solid #35526a;background:#091a2a;font-size:13px;line-height:1.45}
+.mail-card .mail-head{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#93b4ce;border-bottom:1px solid #1e3b52;padding-bottom:7px;margin-bottom:8px}
+.mail-card .mail-subj{font-weight:700;color:#f1f7fd;margin-bottom:5px;font-size:13.5px}
+.mail-card .mail-from{font-family:var(--mono,Consolas,monospace);font-size:11.5px;color:#fca5a5;word-break:break-all}
+.mail-card .mail-url{display:inline-block;margin-top:7px;padding:5px 9px;border-radius:6px;background:#132a40;border:1px dashed #4a789c;color:#7dd3fc;font-family:var(--mono,Consolas,monospace);font-size:11.5px;word-break:break-all;cursor:pointer;text-align:left;text-decoration:underline;width:auto;min-height:0}
+.mail-card .mail-url:hover{background:#1a3a57;border-color:#7dd3fc}
 @media(max-width:359px){main{padding-inline:13px}.choice{padding:12px 10px;gap:10px}.choice .ico{width:39px;height:42px}.choice strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 </style>
@@ -130,9 +136,18 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
    <dl id="result-verification" class="verification" hidden></dl>
   </div>
   <div id="intro" class="box" hidden>
-   <small id="intro-type" class="green">Tu próximo reto</small><h2 id="intro-name"></h2>
-   <p class="intro-label">🎯 Qué se busca mostrar</p><p id="intro-que"></p>
-   <p class="intro-label">🛡️ Cómo se defiende la red</p><p id="intro-defensa"></p>
+   <small id="intro-type" class="green">Tu próximo reto</small>
+   <small class="green" id="intro-tag">Escenario seleccionado</small>
+   <h2 id="intro-name"></h2>
+   <div id="intro-mail" class="mail-card" hidden>
+    <div class="mail-head"><span>Bandeja universitaria</span><span>Hace 2 min</span></div>
+    <div class="mail-subj">Aviso urgente: resguarda tu cuenta institucional</div>
+    <div class="mail-from">De: soporte@resguarda-cuenta-pucp.xyz</div>
+    <p style="margin:6px 0 0;color:#cfe2f2">Detectamos un inicio de sesión inusual. Confirma tus credenciales hoy para evitar la suspensión de tu correo y Paideia:</p>
+    <button type="button" id="intro-mail-link" class="mail-url">http://resguarda-cuenta-pucp.xyz/resguardar-cuenta</button>
+   </div>
+   <p class="intro-label">Qué ocurre en el campus</p><p id="intro-que"></p>
+   <p class="intro-label">Cómo se defiende la red</p><p id="intro-defensa"></p>
    <button id="intro-start" class="primary">Empezar ataque</button>
   </div>
   <div id="chooser">
@@ -188,9 +203,17 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
      <span><strong>Ataques externos</strong><span>R5 · Desde Internet</span></span>
     </button>
     <div id="g-externos" class="submenu" hidden>
+     <button class="choice" data-case="r5phish">
+      <span class="ico gate"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+      <span><strong>Correo de phishing al campus</strong><span>Enlace falso que imita a la universidad</span></span>
+     </button>
+     <button class="choice" data-case="r5nosig">
+      <span class="ico gate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 4 3 7 8 9 5-2 8-5 8-9V6z"/><path d="M12 8v4m0 3h.01"/></svg></span>
+      <span><strong>Intruso buscando fallas ocultas</strong><span>Ataque silencioso sin firma conocida</span></span>
+     </button>
      <button class="choice" data-case="r5">
       <span class="ico gate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>
-      <span><strong>El guardia de la entrada</strong><span>Un atacante desde Internet</span></span>
+      <span><strong>El guardia de la entrada</strong><span>Herramienta de ataque desde Internet</span></span>
      </button>
     </div>
    </div>
@@ -263,7 +286,7 @@ for(const g of groups)g.onclick=()=>{
 }
 let hadSeat=false,hadPair=false // para abrir una seccion solo cuando algo cambia, sin pelear con el usuario
 let last=null,dismiss='',pendingCase='' // ultimo estado, vista cerrada y ataque elegido pendiente de empezar
-const NAMES={r4normal:'Navegación normal',r4mix:'Dos clientes, un servicio',r4repeat:'Reincidencia',r3:'Exploración interna',r3sweep:'Barrido de equipos',r3group:'En equipo',r4meter:'Carga pesada',r4:'Ráfaga de tráfico',r5:'El guardia de la entrada'}
+const NAMES={r4normal:'Navegación normal',r4mix:'Dos clientes, un servicio',r4repeat:'Reincidencia',r3:'Exploración interna',r3sweep:'Barrido de equipos',r3group:'En equipo',r4meter:'Carga pesada',r4:'Ráfaga de tráfico',r5:'El guardia de la entrada',r5phish:'Correo de phishing al campus',r5nosig:'Intruso buscando fallas ocultas'}
 const INFO={
  r4normal:{que:'H1 consulta el aula virtual.',defensa:'El tráfico autorizado sigue su ruta sin limitaciones.'},
  r4mix:{que:'H1 estudia mientras H2 realiza una transferencia grande.',defensa:'El límite de 5 Mb/s se aplica solo a H2. H1 conserva sus 2 Mb/s.'},
@@ -273,7 +296,9 @@ const INFO={
  r3group:{que:'Dos personas atacan el mismo servicio a la vez, como una multitud empujando una sola puerta.',defensa:'R3 descubre que varios se pusieron de acuerdo contra un mismo destino y corta ese tráfico coordinado.'},
  r4meter:{que:'Un equipo manda muchísimo tráfico al LMS para saturarlo, como abrir todos los caños a la vez.',defensa:'R4 lo detecta y lo frena para que no tape el paso a los demás.'},
  r4:{que:'Un equipo dispara ráfagas de paquetes muy pequeños para ahogar la red.',defensa:'R4 detecta la ráfaga y descarta ese tráfico abusivo, dejando pasar el normal.'},
- r5:{que:'Un atacante desde Internet intenta colarse a nuestros servicios desde afuera.',defensa:'El guardia de la entrada (R5) reconoce la herramienta de ataque en la puerta y la bloquea antes de que entre.'},
+ r5:{que:'Un atacante desde Internet usa una herramienta conocida (Nmap) para escanear los servicios del campus.',defensa:'Suricata reconoce la firma de ataque en el borde y R5 bloquea al atacante en SW5 antes de que avance.'},
+ r5phish:{que:'Llega un correo falso urgente con un dominio nuevo (resguarda-cuenta-pucp.xyz) que todavía no figura en ninguna lista negra.',defensa:'R5 detecta la suplantación de la marca universitaria fuera del dominio oficial (pucp.edu.pe) y corta la conexión en SW5 antes del robo de clave.',btn:'Hacer clic en el enlace falso',tag:'Simulación de correo recibido'},
+ r5nosig:{que:'Un atacante se disfraza de navegador normal sin usar herramientas famosas ni dominios conocidos, probando rutas ocultas del servidor.',defensa:'Aunque no coincide ninguna firma ni lista negra, R5 detecta las 8 puertas cerradas (HTTP 404) en 30 s y bloquea al intruso en SW5.',btn:'Probar puertas ocultas',tag:'Escenario sin firma conocida'},
 }
 const archive={"r4v01": ["Sobrecarga legítima", "¿Una descarga grande tiene que cortar el servicio?", "H2 hizo una transferencia pesada al aula virtual. H1 siguió consultando el servicio."], "r4v02": ["Ataque de paquetes pequeños", "¿Puede haber riesgo con poco caudal?", "El volumen en Mb/s era bajo, pero el número de paquetes por segundo era elevado."], "r4v03": ["El rol cambia la decisión", "¿Qué cambia si quien transfiere es visitante?", "H2 repitió la transferencia del primer caso con una sesión de visitante."], "r4v04": ["Alerta de aplicación L7", "¿Qué pasa si Suricata alerta con la gráfica en cero?", "La prueba controlada introdujo una alerta de aplicación en el registro EVE de Suricata."], "r4v05": ["Recuperación de la red", "¿Qué queda cuando termina el bloqueo?", "Se revisaron la expiración y la limpieza de las reglas de la campaña."]}
 const explanation={
@@ -299,6 +324,7 @@ for(const button of choices){
  button.onclick=()=>{pendingCase=button.dataset.case;if(last)render(last)} // muestra la explicacion antes de empezar
 }
 $('intro-start').onclick=()=>{const c=pendingCase;if(!c)return;pendingCase='';request('elegir',{case:c})}
+$('intro-mail-link').onclick=()=>{if(!$('intro-start').disabled)$('intro-start').click()}
 $('cancel').onclick=()=>request('cancelar',{})
 $('back').onclick=()=>{
  if(pendingCase){pendingCase='';if(last)render(last);return}                          // sale de la explicacion
@@ -320,7 +346,7 @@ function render(s){
  $('history').hidden=!s.history
  if(s.history)for(const k of ['r3','r4','r5'])text('h-'+k,String(s.history[k]??'—'))
  text('total',s.played===1?'1 reto completado':s.played+' retos completados')
- text('help','R4 ofrece consultas reales y cinco casos históricos, con hasta tres turnos a la vez. '+(s.live?'R3 está en modo real. El resultado distingue ejecución, detección y bloqueo.':'Las reproducciones y simulaciones no generan tráfico de prueba.'))
+ text('help','R4 ofrece consultas reales y cinco casos históricos, con hasta tres turnos a la vez. '+(s.live?'R3, R4 y R5 están en modo real: la red detecta y bloquea el ataque de verdad en el switch. El resultado distingue ejecución, detección y bloqueo.':'Las reproducciones y simulaciones no generan tráfico de prueba.'))
  const ready=s.state==='ready', round=s.round
  verification('turn-verification',s.state==='play'&&round?.phase==='review'?round.result:null)
  verification('result-verification',s.result)
@@ -369,9 +395,11 @@ function render(s){
   text('intro-type',r4Live[pendingCase]?'R4 · Consulta real sobre el VNRT':archive[pendingCase]?'Evidencia histórica · 09/12/2026':'Tu próximo reto')
   text('intro-name',NAMES[pendingCase]||'Ataque')
   const info=INFO[pendingCase]||{}
+  text('intro-tag',info.tag||'Escenario seleccionado')
+  $('intro-mail').hidden=(pendingCase!=='r5phish')
   text('intro-que',info.que||'');text('intro-defensa',info.defensa||'')
   $('intro-start').disabled=!!s.wait
-  text('intro-start',s.wait?'Disponible en '+time(s.wait):r4Live[pendingCase]?'Solicitar consulta real':archive[pendingCase]?'Ver reproducción':'Empezar reto')
+  text('intro-start',s.wait?'Disponible en '+time(s.wait):r4Live[pendingCase]?'Solicitar consulta real':archive[pendingCase]?'Ver reproducción':(info.btn||'Empezar reto'))
   $('back').hidden=false;text('back','← Volver')
   return
  }

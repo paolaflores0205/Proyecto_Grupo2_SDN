@@ -102,8 +102,9 @@
  <div class="sala-info" id="sala-status" hidden>
   <h2 id="sala-title" aria-live="polite"></h2>
   <p id="sala-info"></p><p id="sala-next" hidden style="color:#54ead0;font-weight:600"></p><div id="sala-rounds" aria-label="Elegir turno en el mapa"></div><p id="sala-count"></p>
-  <label id="sala-live-wrap" hidden style="display:flex;gap:.5rem;align-items:center;margin-top:.4rem;font-weight:600;color:#fca5a5">
-   <input type="checkbox" id="sala-live"> Retos de R3 con ataque real sobre el VNRT
+  <label id="sala-live-wrap" hidden style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.4rem;font-weight:600;color:#fca5a5">
+   <input type="checkbox" id="sala-live"> Retos de R3, R4 y R5 con ataque real sobre el VNRT
+   <button type="button" id="sala-r5-reset" style="margin-left:.4rem;padding:3px 9px;font-size:12px;border-color:#2a6b70;color:#8eead8;background:#0c2d38" title="Desbloquea 203.0.113.2 y renueva el camino exterior de R5">Restaurar R5</button>
   </label>
  </div>
  <div id="sala-guidance" hidden style="display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%">
@@ -410,6 +411,14 @@
    const data=await res.json()
    if(res.ok)render(data);else{by('live').checked=!by('live').checked;by('error').textContent=data.error;by('error').hidden=false}
   }catch{by('live').checked=!by('live').checked}
+ }
+ if(by('r5-reset'))by('r5-reset').onclick=async(e)=>{
+  e.preventDefault();e.stopPropagation()
+  const btn=by('r5-reset');btn.disabled=true;btn.textContent='Restaurando…'
+  try{
+   await fetch('/lab/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'r5_reset'})})
+  }catch{}
+  setTimeout(()=>{btn.disabled=false;btn.textContent='Restaurar R5'},2000)
  }
  refresh()
 })()

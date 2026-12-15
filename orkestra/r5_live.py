@@ -121,9 +121,17 @@ def project_app(raw,now):
         if not isinstance(row,dict):continue
         at=timestamp(row.get('decided_at'));src=ipv4(row.get('src_ip'));dst=ipv4(row.get('dest_ip'))
         if at is None or not -5<=now-at<=900 or not perimeter(src,dst) or row.get('action') not in ('LOG','WATCH','BLOCK'):continue
-        result['decisions'].append({'id':text(row.get('incident_id'),40),'at':at,'event_at':timestamp(row.get('event_at')),
-            'installed_at':timestamp(row.get('installed_at')),'src':src,'dst':dst,'ip':ipv4(row.get('external_ip')),
+        ev_at=timestamp(row.get('event_at'));inst_at=timestamp(row.get('installed_at'))
+        det_ms=row.get('detection_to_decision_ms')
+        if not isinstance(det_ms,(int,float)) and ev_at is not None:det_ms=max(0.0,round((at-ev_at)*1000,1))
+        ins_ms=row.get('decision_to_install_ms')
+        if not isinstance(ins_ms,(int,float)) and inst_at is not None:ins_ms=max(0.0,round((inst_at-at)*1000,1))
+        result['decisions'].append({'id':text(row.get('incident_id'),40),'at':at,'event_at':ev_at,
+            'installed_at':inst_at,'src':src,'dst':dst,'ip':ipv4(row.get('external_ip')),
             'action':row['action'],'sid':number(row.get('signature_id')),'severity':number(row.get('severity')),
+            'policy_rule':number(row.get('policy_rule')),
+            'detect_ms':round(float(det_ms),1) if isinstance(det_ms,(int,float)) else None,
+            'install_ms':round(float(ins_ms),1) if isinstance(ins_ms,(int,float)) else None,
             'signature':text(row.get('signature')),'reason':text(row.get('reason'),220),'duration':number(row.get('duration_s')),
             'rules':len(row.get('rules') or []),'errors':bool(row.get('errors'))})
     for row in flows if isinstance(flows,list) else []:
