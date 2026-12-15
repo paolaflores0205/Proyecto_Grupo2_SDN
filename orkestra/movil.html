@@ -173,8 +173,8 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
      <button class="choice" data-case="r4readlms"><span class="ico">H5</span><span><strong>Lectura breve del aula virtual</strong><span>Tres consultas espaciadas · hasta 192 KiB</span></span></button>
      <button class="choice" data-case="r4readnotas"><span class="ico">H4</span><span><strong>Lectura breve de Notas</strong><span>Tres consultas espaciadas · hasta 192 KiB</span></span></button>
      <p class="subhead">R4 · Sobrecarga real del VNRT</p>
-     <button class="choice" data-case="r4meter"><span class="ico">H5</span><span><strong>Carga pesada</strong><span>Muchos datos a la vez · R4 limita el caudal (METER)</span></span></button>
-     <button class="choice" data-case="r4"><span class="ico">H5</span><span><strong>Ráfaga de tráfico</strong><span>Muchos paquetes pequeños · R4 bloquea (DROP)</span></span></button>
+     <button class="choice" data-case="r4meter"><span class="ico">H5</span><span><strong>Carga pesada</strong><span>Mucho tráfico al LMS · R4 detecta y frena a H2</span></span></button>
+     <button class="choice" data-case="r4"><span class="ico">H5</span><span><strong>Ráfaga de tráfico</strong><span>Golpe intenso al LMS · R4 bloquea a H2</span></span></button>
      <details class="r4-archives"><summary>R4 · Cinco casos históricos de sobrecarga</summary>
      <button class="choice" data-case="r4v01"><span class="ico">01</span><span><strong>Sobrecarga legítima</strong><span>¿Una descarga grande tiene que cortar el servicio?</span></span></button>
      <button class="choice" data-case="r4v02"><span class="ico">02</span><span><strong>Ataque de paquetes pequeños</strong><span>¿Puede haber riesgo con poco caudal?</span></span></button>
@@ -271,7 +271,7 @@ const INFO={
  r3:{que:'Un equipo de adentro "toca muchas puertas" de otra máquina para ver cuáles están abiertas.',defensa:'Las cámaras internas (R3) detectan el sondeo y la red bloquea a ese equipo por unos segundos, sin afectar a los demás.'},
  r3sweep:{que:'Un equipo revisa varias máquinas de la red una tras otra, como probando todas las puertas de un pasillo.',defensa:'R3 nota que un mismo equipo toca demasiados vecinos en poco tiempo y lo aísla temporalmente.'},
  r3group:{que:'Dos personas atacan el mismo servicio a la vez, como una multitud empujando una sola puerta.',defensa:'R3 descubre que varios se pusieron de acuerdo contra un mismo destino y corta ese tráfico coordinado.'},
- r4meter:{que:'Un equipo manda muchísimos datos para saturar la red, como abrir todos los caños a la vez.',defensa:'R4 le pone un límite de velocidad para que no tape el paso a los demás.'},
+ r4meter:{que:'Un equipo manda muchísimo tráfico al LMS para saturarlo, como abrir todos los caños a la vez.',defensa:'R4 lo detecta y lo frena para que no tape el paso a los demás.'},
  r4:{que:'Un equipo dispara ráfagas de paquetes muy pequeños para ahogar la red.',defensa:'R4 detecta la ráfaga y descarta ese tráfico abusivo, dejando pasar el normal.'},
  r5:{que:'Un atacante desde Internet intenta colarse a nuestros servicios desde afuera.',defensa:'El guardia de la entrada (R5) reconoce la herramienta de ataque en la puerta y la bloquea antes de que entre.'},
 }

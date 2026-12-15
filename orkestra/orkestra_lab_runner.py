@@ -424,64 +424,128 @@ def _execute_r3_group():
     _record_result("r3_group", started, ok, summary, {"hosts": results})
 
 
-def _execute_r4_bulk():
-    """Sobrecarga volumetrica real: iperf3 ~18 Mb/s (UDP) desde H2 a h5. R4 debe LIMITAR (METER 5 Mb/s).
-    Primero autentica a H2 en el portal (auto-login) para abrir el camino al LMS."""
+# Controlador Floodlight (para leer la reaccion de R4). Solo lectura.
+FLOODLIGHT_MGMT = "192.168.0.10"
+
+# NOTA (verificado en vivo 2026-12-15): en el VNRT solo se reenvia TCP/443 al LMS
+# (flujo g2-mt-lms-shared -> tabla 30); los puertos iperf (5201/5202) se descartan
+# en SW2 y nunca llegan a h5. Por eso la sobrecarga real de R4 es una tormenta de
+# conexiones TCP/443 desde H2 (ya autenticado). Los SYN se cierran antes del
+# handshake: cruzan SW3 hacia h5 (los cuenta R4) pero casi no tocan la app del LMS.
+_R4_FLOOD_SRC = """
+import socket, threading, time
+TARGET = ("{ip}", 443)
+SRC = "{src}"
+DUR = {dur}
+W = {workers}
+PPS = {pps}
+interval = float(W) / float(PPS)
+stop = time.time() + DUR
+syn = [0]
+err = [0]
+lk = threading.Lock()
+def work():
+    c = 0
+    e = 0
+    nxt = time.time()
+    while time.time() < stop:
+        try:
+            s = socket.socket()
+            s.setblocking(False)
+            s.bind((SRC, 0))
+            s.connect_ex(TARGET)
+            s.close()
+            c += 1
+        except OSError:
+            e += 1
+        nxt += interval
+        delay = nxt - time.time()
+        if delay > 0:
+            time.sleep(delay)
+    with lk:
+        syn[0] += c
+        err[0] += e
+ts = []
+for _ in range(W):
+    ts.append(threading.Thread(target=work))
+t0 = time.time()
+for t in ts:
+    t.start()
+for t in ts:
+    t.join()
+el = time.time() - t0
+print("syns=%d errs=%d dur=%.1f rate=%.0f/s" % (syn[0], err[0], el, syn[0] / el))
+"""
+
+
+def _r4_active_rules():
+    """Reglas g2-r4-* instaladas en Floodlight (via el controlador). Solo lectura."""
+    try:
+        rc, out, _ = _ssh_run(
+            FLOODLIGHT_MGMT,
+            "curl -s --max-time 6 http://127.0.0.1:8080/wm/staticflowpusher/list/all/json",
+            timeout=18,
+        )
+        data = json.loads(out)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return []
+    names = []
+    for _dpid, entries in (data.items() if isinstance(data, dict) else []):
+        for e in (entries if isinstance(entries, list) else [entries]):
+            if isinstance(e, dict):
+                names += [k for k in e if k.startswith("g2-r4-")]
+    return names
+
+
+def _r4_overload(action, duration, workers, target_pps, label):
+    """Sobrecarga real de R4: auto-login de H2 + tormenta TCP/443 acotada, y luego
+    reporta la mitigacion que instalo R4. No deja nada permanente (las reglas de R4
+    se autoexpiran: meter 30 s / drop 60 s)."""
     started = time.monotonic()
     opened, note = _r4_open_path()
     if not opened:
-        _record_result("r4_bulk", started, False, note, {"stage": "login"})
+        _record_result(action, started, False, note, {"stage": "login"})
         return
-    ok = False
-    summary = ""
-    details = {}
+    before = _r4_active_rules()
+    script = _R4_FLOOD_SRC.format(
+        ip=LMS_DATA_IP, src=H2_DATA_IP, dur=duration, workers=workers, pps=target_pps
+    )
     try:
         rc, out, err = _ssh_run(
-            HOST_MAP["h2"]["mgmt"],
-            f"iperf3 -c {LMS_DATA_IP} -B {H2_DATA_IP} -p 5201 -u -b 18M -t 10 -f m",
-            timeout=30,
+            HOST_MAP["h2"]["mgmt"], "python3 -", timeout=duration + 30, stdin_text=script
         )
-        tail = (out.strip().splitlines() or [""])[-1]
-        ok = (rc == 0)
-        summary = (
-            f"R4 sobrecarga H2 -> h5 ({LMS_DATA_IP}): {tail}. Mira el panel R4 y SW2: "
-            "R4 debe LIMITAR el caudal (METER a 5 Mb/s)."
-        ) if ok else f"No se pudo lanzar la sobrecarga en H2: {(err or out).strip()[:120]}"
-        details = {"host": "h2", "target": "h5", "rc": rc, "mode": "meter"}
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
-        summary = f"Error en la sobrecarga de R4: {exc}"
-    finally:
-        _record_result("r4_bulk", started, ok, summary, details)
+        _record_result(action, started, False,
+                       f"No se pudo generar la carga desde H2: {exc}", {"stage": "flood"})
+        return
+    gen = (out.strip().splitlines() or [""])[-1]
+    rules = _r4_active_rules()
+    nuevas = [r for r in rules if r not in before]
+    if nuevas:
+        ok = True
+        summary = (f"{label}: H2 sobrecargó el LMS por TCP/443 ({gen}). "
+                   f"R4 lo detectó y mitigó a H2 → {', '.join(nuevas)}. Míralo en el panel R4 y SW2.")
+    elif rules:
+        ok = True
+        summary = (f"{label}: H2 sobrecargó el LMS por TCP/443 ({gen}). "
+                   f"R4 ya tenía mitigación activa sobre H2 ({', '.join(rules)}).")
+    else:
+        ok = False
+        summary = (f"{label}: H2 generó carga ({gen}) pero R4 no instaló regla. "
+                   "Revisa el daemon sdn-r4 o el umbral.")
+    _record_result(action, started, ok, summary,
+                   {"host": "h2", "target": "h5", "destino": f"{LMS_DATA_IP}:443",
+                    "generador": gen, "reglas_r4": nuevas or rules})
+
+
+def _execute_r4_bulk():
+    """R4 'carga pesada': sobrecarga TCP/443 sostenida H2 -> LMS tras auto-login; R4 mitiga a H2."""
+    _r4_overload("r4_bulk", duration=7, workers=8, target_pps=5000, label="Carga pesada")
 
 
 def _execute_r4_flood():
-    """Inundacion de paquetes pequenos (UDP 64 B) desde H2 a h5. R4 debe BLOQUEAR (DROP) por pps alto.
-    Primero autentica a H2 en el portal (auto-login) para abrir el camino al LMS."""
-    started = time.monotonic()
-    opened, note = _r4_open_path()
-    if not opened:
-        _record_result("r4_flood", started, False, note, {"stage": "login"})
-        return
-    ok = False
-    summary = ""
-    details = {}
-    try:
-        rc, out, err = _ssh_run(
-            HOST_MAP["h2"]["mgmt"],
-            f"iperf3 -c {LMS_DATA_IP} -B {H2_DATA_IP} -p 5202 -u -l 64 -b 6M -t 10 -f m",
-            timeout=30,
-        )
-        tail = (out.strip().splitlines() or [""])[-1]
-        ok = (rc == 0)
-        summary = (
-            f"R4 inundacion de paquetes H2 -> h5 ({LMS_DATA_IP}): {tail}. Mira el panel R4 y SW2: "
-            "R4 debe BLOQUEAR (DROP) por paquetes/s altos."
-        ) if ok else f"No se pudo lanzar la inundacion en H2: {(err or out).strip()[:120]}"
-        details = {"host": "h2", "target": "h5", "rc": rc, "mode": "drop"}
-    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
-        summary = f"Error en la inundacion de R4: {exc}"
-    finally:
-        _record_result("r4_flood", started, ok, summary, details)
+    """R4 'ráfaga': sobrecarga TCP/443 intensa H2 -> LMS tras auto-login; R4 corta a H2."""
+    _r4_overload("r4_flood", duration=8, workers=12, target_pps=8000, label="Ráfaga de tráfico")
 
 
 LAB_ACTIONS = {
