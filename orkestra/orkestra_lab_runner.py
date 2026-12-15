@@ -275,6 +275,118 @@ def _execute_access_check():
             _state["last_result"] = result
 
 
+PORTAL_IP = "192.168.10.10"
+
+
+def _record_result(action, started, ok, summary, details=None):
+    with _lock:
+        _state["running"] = False
+        _state["action"] = None
+        _state["last_result"] = {
+            "ts": time.strftime("%H:%M:%S"),
+            "action": action,
+            "ok": ok,
+            "elapsed_s": round(time.monotonic() - started, 1),
+            "summary": summary,
+            "details": details or {},
+        }
+
+
+def _execute_r3_scan():
+    """Escaneo de puertos real desde H3 al portal. R3 debe bloquear a H3 en SW2."""
+    started = time.monotonic()
+    ok = False
+    summary = ""
+    details = {}
+    try:
+        rc, out, err = _ssh_run(
+            HOST_MAP["h3"]["mgmt"],
+            f"python3 ~/r3_demo/escaneo.py {PORTAL_IP} 9000",
+            timeout=25,
+        )
+        tail = (out.strip().splitlines() or [""])[-1]
+        ok = (rc == 0)
+        summary = (
+            f"R3 escaneo desde H3 a {PORTAL_IP}: {tail}. Mira el panel R3 y SW2: "
+            "R3 debe bloquear a H3."
+        ) if ok else f"No se pudo lanzar el escaneo en H3: {(err or out).strip()[:120]}"
+        details = {"host": "h3", "rc": rc}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        summary = f"Error en el escaneo de R3: {exc}"
+    finally:
+        _record_result("r3_scan", started, ok, summary, details)
+
+
+def _execute_r3_sweep():
+    """Barrido de equipos real desde H3. R3 debe clasificarlo como barrido_hosts y bloquear a H3."""
+    started = time.monotonic()
+    ok = False
+    summary = ""
+    details = {}
+    try:
+        rc, out, err = _ssh_run(
+            HOST_MAP["h3"]["mgmt"],
+            "python3 ~/r3_demo/barrido.py 443",
+            timeout=25,
+        )
+        tail = (out.strip().splitlines() or [""])[-1]
+        ok = (rc == 0)
+        summary = (
+            f"R3 barrido desde H3: {tail}. Mira el panel R3 y SW2: "
+            "R3 debe bloquear a H3 por barrido de equipos."
+        ) if ok else f"No se pudo lanzar el barrido en H3: {(err or out).strip()[:120]}"
+        details = {"host": "h3", "rc": rc}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        summary = f"Error en el barrido de R3: {exc}"
+    finally:
+        _record_result("r3_sweep", started, ok, summary, details)
+
+
+def _execute_r3_group():
+    """Ataque coordinado 'todos a uno': bots.py en H2 y H3 a la vez. R3 bloquea a ambos."""
+    started = time.monotonic()
+    results = {}
+
+    def _fire(host_key):
+        try:
+            rc, out, err = _ssh_run(
+                HOST_MAP[host_key]["mgmt"],
+                f"python3 ~/r3_demo/bots.py {PORTAL_IP}",
+                timeout=45,
+            )
+            results[host_key] = (rc, (out.strip().splitlines() or [""])[-1], err.strip())
+        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            results[host_key] = (255, "", str(exc))
+
+    threads = [threading.Thread(target=_fire, args=(h,), daemon=True) for h in ("h2", "h3")]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=60)
+
+    ok = all(results.get(h, (255,))[0] == 0 for h in ("h2", "h3"))
+    if ok:
+        summary = (
+            f"R3 ataque coordinado H2 + H3 a {PORTAL_IP}. R3 debe marcar "
+            "'ataque coordinado' y bloquear a H2 y H3 en SW2."
+        )
+    else:
+        fallos = ", ".join(
+            f"{h}:{results.get(h, (255, '', 'sin dato'))[2][:60]}"
+            for h in ("h2", "h3") if results.get(h, (255,))[0] != 0
+        )
+        summary = f"El ataque coordinado no se completo ({fallos})"
+    _record_result("r3_group", started, ok, summary, {"hosts": results})
+
+
+LAB_ACTIONS = {
+    "r1_check": _execute_access_check,
+    "r3_scan": _execute_r3_scan,
+    "r3_sweep": _execute_r3_sweep,
+    "r3_group": _execute_r3_group,
+}
+
+
 MINI_BROWSER_HTML = r"""<!doctype html>
 <html lang="es">
 <head>
@@ -503,6 +615,8 @@ body.simulated #xl-bar{display:none}
 #xl-bar button:hover:not(:disabled){background:#1f3f69;border-color:#50e8cc}
 #xl-bar button:disabled{opacity:.45;cursor:not-allowed}
 #xl-bar button.xl-nav{border-color:#38bdf8;background:#0c314d;color:#bae6fd}
+#xl-bar button.xl-attack{border-color:#dc2626;background:#3f151d;color:#fca5a5}
+#xl-bar button.xl-attack:hover:not(:disabled){background:#5a1a24;border-color:#f87171}
 #xl-status{width:100%;font-size:12px;color:#b8d0eb;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:4px;border-top:1px solid #1d3554}
 #xl-status b{color:#50e8cc}
 #tele .chart{height:215px!important;margin-top:8px!important;background:linear-gradient(180deg,#091426 0%,#0b1a30 100%);border:1px solid #1e3654;border-radius:12px}
@@ -720,6 +834,9 @@ body.simulated #xl-bar{display:none}
       '<details id="xl-extra"><summary>Más herramientas</summary><div class="inline">' +
       '<button id="xl-open-browser" class="xl-nav">Navegador H1 / H2 / H3</button>' +
       '<button data-act="r1_check">R1/R2 · Probar acceso (H1)</button>' +
+      '<button data-act="r3_scan" class="xl-attack">R3 · Escaneo de puertos (H3)</button>' +
+      '<button data-act="r3_sweep" class="xl-attack">R3 · Barrido de equipos (H3)</button>' +
+      '<button data-act="r3_group" class="xl-attack">R3 · Ataque coordinado (H2+H3)</button>' +
       '<div id="xl-status"><b id="xl-msg">Listo para comprobar el acceso desde H1</b></div></div></details>';
     bar.parentNode.insertBefore(box, bar.nextSibling);
 
@@ -941,6 +1058,15 @@ class LabHandler(BaseHTTPRequestHandler):
                 return self._send_json(400, {"error": "Solicitud inválida."})
             return self._send_json(*EXPO.control(req["mode"]))
 
+        if self.path == "/expo/live":
+            if (self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
+                    or self.headers.get_content_type() != "application/json"):
+                return self.send_error(403)
+            req = self._read_json()
+            if not req or set(req) != {"on"} or not isinstance(req["on"], bool):
+                return self._send_json(400, {"error": "Solicitud inválida."})
+            return self._send_json(*EXPO.set_live(req["on"]))
+
         if self.path == "/lab/visit":
             if (self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
                     or self.headers.get_content_type() != "application/json"):
@@ -1001,7 +1127,8 @@ class LabHandler(BaseHTTPRequestHandler):
             return self._send_json(400, {"error": "JSON invalido"})
         action = str(req.get("action", "")).strip()
 
-        if action != "r1_check":
+        worker = LAB_ACTIONS.get(action)
+        if worker is None:
             return self._send_json(400, {"error": "Accion no autorizada"})
 
         with _lock:
@@ -1011,7 +1138,7 @@ class LabHandler(BaseHTTPRequestHandler):
             _state["action"] = action
             _state["started_at"] = time.monotonic()
 
-        threading.Thread(target=_execute_access_check, daemon=True).start()
+        threading.Thread(target=worker, daemon=True).start()
         return self._send_json(202, {"status": "started", "action": action})
 
 

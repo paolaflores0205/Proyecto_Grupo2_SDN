@@ -51,6 +51,9 @@
  <div class="sala-info" id="sala-status" hidden>
   <h2 id="sala-title" aria-live="polite"></h2>
   <p id="sala-info"></p><p id="sala-next" hidden style="color:#54ead0;font-weight:600"></p><p id="sala-count"></p>
+  <label id="sala-live-wrap" hidden style="display:flex;gap:.5rem;align-items:center;margin-top:.4rem;font-weight:600;color:#fca5a5">
+   <input type="checkbox" id="sala-live"> Retos de R3 con ataque real sobre el VNRT
+  </label>
  </div>
  <a id="sala-link" target="_blank" rel="noopener noreferrer" hidden>Abrir celular de prueba ↗</a>
  <button id="sala-minimize" hidden>Minimizar</button>
@@ -163,6 +166,8 @@
   by('count').textContent=data.online+' en sala  ·  '+data.queued+' en cola  ·  '+(data.played===1?'1 reto completado':data.played+' retos completados')+'  ·  '+
    (data.switches?data.switches+'/5 switches con datos del VNRT':'Sin lectura reciente del VNRT')+
    ' · Navegador: tres equipos compartidos entre las laptops'
+  by('live-wrap').hidden=false
+  if(by('live')!==document.activeElement)by('live').checked=!!data.live
  }
  async function refresh(mode){
   if(busy)return
@@ -197,6 +202,13 @@
  by('test').onclick=()=>refresh('preview')
  by('host').onclick=()=>refresh('hotspot')
  by('stop').onclick=()=>refresh('off')
+ by('live').onchange=async()=>{
+  try{
+   const res=await fetch('/expo/live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:by('live').checked})})
+   const data=await res.json()
+   if(res.ok)render(data);else{by('live').checked=!by('live').checked;by('error').textContent=data.error;by('error').hidden=false}
+  }catch{by('live').checked=!by('live').checked}
+ }
  refresh()
 })()
 </script>

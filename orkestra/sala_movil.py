@@ -12,6 +12,7 @@ import socket
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.request
 from collections import deque
 from dataclasses import dataclass
@@ -24,10 +25,16 @@ ROOT = Path(__file__).resolve().parent
 PORT = 8767
 LOCAL = "127.0.0.1"
 DEFAULT_HOTSPOT = "192.168.137.1"
-CASES = ("r3", "r3group", "r4meter", "r4", "r5")
+CASES = ("r3", "r3sweep", "r3group", "r4meter", "r4", "r5")
 CODE_TTL, PAIR_TTL, ROUND_TTL = 120, 25, 12
 IDLE_TTL, SESSION_TTL = 180, 900
-VERSION = "orkestra-sala-5"
+# En modo live, los retos de R3 lanzan ataques reales sobre el VNRT a traves del
+# runner (/lab/run). El turno dura mas porque el ataque real tarda (bots.py ~35 s).
+LIVE_ROUND_TTL = 75
+# La reproduccion de evidencia dura mas que antes para que se pueda seguir paso a paso.
+REPLAY_TTL = 21
+CASE_ACTIONS = {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group"}
+VERSION = "orkestra-sala-6"
 
 
 def load_cases():
@@ -52,6 +59,10 @@ class Ticket:
     case: str
     players: tuple[str, ...]
     started: float = 0
+    live: bool = False
+    launched: bool = False
+    outcome: dict | None = None
+    uid: int = 0
 
 
 class Room:
@@ -67,6 +78,8 @@ class Room:
         self.attempts = {}
         self.visitors = 0
         self.personal = {}
+        self.live = False
+        self._uid = 0
         self.waiter = self.active = None
         self.queue = deque()
         self.played = 0
@@ -103,11 +116,13 @@ class Room:
         if self.waiter and now >= self.waiter.started + PAIR_TTL:
             self.players[self.waiter.players[0]].notice = "Se acabó el tiempo para formar equipo. Vuelve a intentarlo."
             self.waiter = None
-        if self.active and now >= self.active.started + ROUND_TTL:
+        if self.active and (now >= self.active.started + self._span(self.active)
+                            or (self.active.live and self.active.outcome is not None)):
             case = self.active.case
             data = self.records[case]
+            outcome = self.active.outcome
             for token in self.active.players:
-                self.players[token].result = {
+                self.players[token].result = outcome or {
                     "name": data["name"], "outcome": data["outcome"],
                     "reaction": data["reaction"], "date": data.get("date"),
                 }
@@ -141,16 +156,19 @@ class Room:
         if self.active:
             case = self.active.case
             data = self.records[case]
+            span = self._span(self.active)
             age = now - self.active.started
-            step = min(len(data["steps"]) - 1, int(age * len(data["steps"]) / ROUND_TTL))
+            step = min(len(data["steps"]) - 1, int(age * len(data["steps"]) / span))
             current = {
                 "visitor": self._aliases(self.active),
                 "id": f"{self.serial}-{self.played}", "case": case, "name": data["name"],
                 "step": step, "steps": len(data["steps"]), "title": data["steps"][step]["title"],
-                "left": math.ceil(ROUND_TTL - age), "simulated": bool(data.get("simulated")),
+                "detail": data["steps"][step].get("detail", ""),
+                "left": math.ceil(span - age), "live": self.active.live,
+                "simulated": bool(data.get("simulated")) and not self.active.live,
             }
         return {
-            "round": current, "queued": len(self.queue), "played": self.played,
+            "round": current, "queued": len(self.queue), "played": self.played, "live": self.live,
             "pair": math.ceil(self.waiter.started + PAIR_TTL - now) if self.waiter else 0,
             "switches": self.switches if now < self.sampled + 20 else None,
             "history": self.history if now < min(self.sampled, self.history_at) + 20 else None,
@@ -201,14 +219,48 @@ class Room:
         player.result, player.notice = None, ""
         if case == "r3group":
             if not self.waiter:
-                self.waiter = Ticket(case, (token,), now)
+                self.waiter = self._make(case, (token,), now)
                 return None
-            self.queue.append(Ticket(case, (*self.waiter.players, token)))
+            self.queue.append(self._make(case, (*self.waiter.players, token)))
             self.waiter = None
         else:
-            self.queue.append(Ticket(case, (token,)))
+            self.queue.append(self._make(case, (token,)))
         self._advance(now)
         return None
+
+    def _make(self, case, players, started=0):
+        self._uid += 1
+        return Ticket(case, players, started,
+                      live=self.live and case in CASE_ACTIONS, uid=self._uid)
+
+    def _span(self, ticket):
+        if ticket and ticket.live:
+            return LIVE_ROUND_TTL
+        return REPLAY_TTL
+
+    def set_live(self, flag):
+        """El expositor decide si los retos de R3 lanzan ataques reales sobre el VNRT."""
+        with self.lock:
+            self.live = bool(flag)
+
+    def claim_launch(self):
+        """Devuelve (uid, accion) si hay un turno live sin lanzar aun; lo marca lanzado."""
+        with self.lock:
+            t = self.active
+            if t and t.live and not t.launched and not self.closed:
+                action = CASE_ACTIONS.get(t.case)
+                if action:
+                    t.launched = True
+                    return t.uid, action
+        return None
+
+    def complete_launch(self, uid, outcome):
+        """El lanzador entrega el resultado real del ataque y cierra el turno."""
+        with self.lock:
+            t = self.active
+            if t and t.uid == uid:
+                t.outcome = outcome or {}
+                self._advance(self.clock())
 
     def request(self, ip, token, path, body):
         with self.lock:
@@ -252,8 +304,8 @@ class Room:
                 **self._common(now), "state": state, "position": position,
                 "choice": self.records[ticket.case]["name"] if ticket else None,
                 "visitor": player.alias,
-                "eta": (max(0, math.ceil(self.active.started+ROUND_TTL-now))+
-                        (position-1)*ROUND_TTL) if position and self.active else 0,
+                "eta": (max(0, math.ceil(self.active.started+self._span(self.active)-now))+
+                        (position-1)*REPLAY_TTL) if position and self.active else 0,
                 "pending": [],
                 "wait": max(0, math.ceil(self.personal.get(ip, 0) - now)),
                 "cooldowns": {},
@@ -434,8 +486,10 @@ class Manager:
         self.upstream = upstream
         self.lock = threading.Lock()
         self.server = self.qr = None
+        self.live = False
         self.browsers = Browsers()
         threading.Thread(target=self._maintain_browsers, daemon=True).start()
+        threading.Thread(target=self._run_attacks, daemon=True).start()
 
     def _maintain_browsers(self):
         while True:
@@ -445,11 +499,69 @@ class Manager:
     def _status(self):
         status = self.server.room.presenter() if self.server else {"mode": "off"}
         return {**status, "qr": self.qr is not None, "version": VERSION,
-                "browser": self.browsers.status()}
+                "live": self.live, "browser": self.browsers.status()}
 
     def status(self):
         with self.lock:
             return self._status()
+
+    def set_live(self, flag):
+        """Interruptor del expositor: los retos de R3 lanzan ataques reales o solo reproducen."""
+        with self.lock:
+            self.live = bool(flag)
+            if self.server:
+                self.server.room.set_live(self.live)
+            return 200, self._status()
+
+    def _run_attacks(self):
+        """Unico lanzador: toma el turno live activo y pide el ataque real al runner."""
+        http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        while True:
+            server = self.server
+            room = server.room if server else None
+            job = room.claim_launch() if room else None
+            if not job:
+                time.sleep(0.5)
+                continue
+            uid, action = job
+            room.complete_launch(uid, self._launch(http, action))
+
+    def _launch(self, http, action):
+        payload = json.dumps({"action": action}).encode()
+        for _ in range(6):  # reintenta si el runner esta ocupado (409)
+            try:
+                request = urllib.request.Request(
+                    self.upstream + "/lab/run", data=payload,
+                    headers={"Content-Type": "application/json"}, method="POST")
+                with http.open(request, timeout=10) as response:
+                    json.loads(response.read(100_000))
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code == 409:
+                    time.sleep(3)
+                    continue
+                return {"name": "Ataque real", "live": True, "outcome": "El laboratorio rechazó la prueba.", "reaction": "—"}
+            except (OSError, HTTPException, ValueError):
+                return {"name": "Ataque real", "live": True, "outcome": "No se pudo contactar al laboratorio.", "reaction": "—"}
+        else:
+            return {"name": "Ataque real", "live": True, "outcome": "El laboratorio sigue ocupado. Inténtalo luego.", "reaction": "—"}
+        deadline = time.monotonic() + 70
+        while time.monotonic() < deadline:
+            time.sleep(1.2)
+            try:
+                with http.open(self.upstream + "/lab/status", timeout=4) as response:
+                    status = json.loads(response.read(100_000))
+            except (OSError, HTTPException, ValueError):
+                continue
+            if not status.get("running"):
+                last = status.get("last_result") or {}
+                if last.get("action") == action:
+                    return {"name": "Ataque real en el VNRT", "live": True, "date": last.get("ts"),
+                            "outcome": last.get("summary", "Prueba terminada."),
+                            "reaction": f'{last.get("elapsed_s", "?")} s de principio a fin'}
+                break
+        return {"name": "Ataque real en el VNRT", "live": True,
+                "outcome": "La prueba terminó. Mira el panel R3 y el mapa.", "reaction": "—"}
 
     def _stop(self):
         if self.server:

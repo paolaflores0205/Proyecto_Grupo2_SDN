@@ -48,8 +48,16 @@ input::placeholder{color:#7e99b7}
 .choice:disabled span span{color:var(--amber)}
 .choice[data-ready=true]{border-color:var(--violet)}
 .choice[data-ready=true] span span{color:var(--violet)}
-#traffic{display:grid;gap:7px;border-left:2px solid #91663b;padding-left:10px;margin:0 0 3px 14px}
-#traffic button{padding:11px 14px}
+.submenu{display:grid;gap:7px;border-left:2px solid #2a4660;padding-left:12px;margin:2px 0 4px 16px}
+.submenu button{padding:11px 14px}
+.subhead{margin:4px 0 1px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.subhead:first-child{margin-top:0}
+.back{display:inline-block;width:auto;background:none;border:0;color:var(--muted);font-size:14px;font-weight:600;padding:8px 4px;margin:2px 0 6px}
+.back:hover{color:#eaf2ff}
+.intro-label{margin:14px 0 2px;font-weight:700;font-size:14px;color:#cfe3ff}
+#intro p{line-height:1.4}
+.choice.group::after{transition:transform .18s ease}
+.choice.group[aria-expanded=true]::after{transform:rotate(90deg)}
 .box{border-color:#32636c;background:linear-gradient(140deg,#10383f,#101e34 83%)}
 .box p{color:#c7d8e7;margin-top:9px}
 .box button{margin-top:19px}
@@ -98,7 +106,7 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
  </section>
  <section id="game" hidden>
   <div class="row"><small class="green" id="visitor">Tu turno</small><span id="telemetry"></span></div>
-  <!--NAVEGADOR_MOVIL-->
+  <button id="back" class="back" hidden>← Volver al menú</button>
   <div id="turn" class="box" aria-live="polite" hidden>
    <small class="green" id="kind"></small><h2 id="turn-title"></h2>
    <div id="progress" hidden></div><p id="turn-body"></p>
@@ -108,31 +116,56 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
    <small id="result-kind" class="green"></small><h2 id="result-name"></h2>
    <div id="metric"></div><p id="outcome"></p><p id="source"></p>
   </div>
+  <div id="intro" class="box" hidden>
+   <small class="green">Vas a lanzar este ataque</small><h2 id="intro-name"></h2>
+   <p class="intro-label">🎯 Qué se busca mostrar</p><p id="intro-que"></p>
+   <p class="intro-label">🛡️ Cómo se defiende la red</p><p id="intro-defensa"></p>
+   <button id="intro-start" class="primary">Empezar ataque</button>
+  </div>
   <div id="chooser">
-   <h1 id="question">Elige un reto</h1>
+   <h1 id="question">Elige qué hacer</h1>
    <p id="lead">Mira la pantalla grande cuando empiece tu turno.</p>
    <div id="current" hidden></div>
    <div id="options">
-    <button class="choice" data-case="r3">
-     <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></svg></span>
-     <span><strong>Exploración interna</strong><span>R3 · Un equipo busca accesos</span></span>
+    <button class="choice group" data-group="user" aria-expanded="false" aria-controls="g-user">
+     <span class="ico duo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 6 0 0 1 14 0v1"/></svg></span>
+     <span><strong>Sé un usuario de la red</strong><span>R1 + R2 · Usa un equipo del campus</span></span>
     </button>
-    <button class="choice" data-case="r3group">
-     <span class="ico duo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 5 0 0 1 12 0v2m0-15a3 3 0 0 1 0 6m3 3q4 1 4 6"/></svg></span>
-     <span><strong>En equipo</strong><span>R3 · Juega con otra persona</span></span>
-    </button>
-    <button class="choice" id="more" aria-expanded="false" aria-controls="traffic">
-     <span class="ico traffic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-9 2 2h3"/></svg></span>
-     <span><strong>Sobrecarga de la red</strong><span>R4 · Carga pesada o ráfaga</span></span>
-    </button>
-    <div id="traffic" hidden>
-     <button class="choice" data-case="r4meter"><span><strong>Carga pesada</strong><span>Simulación · Limitar la velocidad</span></span></button>
-     <button class="choice" data-case="r4"><span><strong>Ráfaga de tráfico</strong><span>Registro del VNRT · Bloquear</span></span></button>
+    <div id="g-user" class="submenu" hidden>
+     <!--NAVEGADOR_MOVIL-->
     </div>
-    <button class="choice" data-case="r5">
-     <span class="ico gate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>
-     <span><strong>Desde Internet</strong><span>R5 · El guardia de la entrada</span></span>
+    <button class="choice group" data-group="internos" aria-expanded="false" aria-controls="g-internos">
+     <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 4 3 7 8 9 5-2 8-5 8-9V6z"/><path d="M9.5 11.5 11 13l3.5-3.5"/></svg></span>
+     <span><strong>Ataques internos</strong><span>R3 + R4 · Desde un equipo de adentro</span></span>
     </button>
+    <div id="g-internos" class="submenu" hidden>
+     <p class="subhead">R3 · Dentro de la red</p>
+     <button class="choice" data-case="r3">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></svg></span>
+      <span><strong>Exploración interna</strong><span>Un equipo busca accesos</span></span>
+     </button>
+     <button class="choice" data-case="r3sweep">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><path d="M5 10v4h14v-4M12 14v4"/></svg></span>
+      <span><strong>Barrido de equipos</strong><span>Un equipo toca varios a la vez</span></span>
+     </button>
+     <button class="choice" data-case="r3group">
+      <span class="ico duo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 5 0 0 1 12 0v2m0-15a3 3 0 0 1 0 6m3 3q4 1 4 6"/></svg></span>
+      <span><strong>En equipo</strong><span>Juega con otra persona</span></span>
+     </button>
+     <p class="subhead">R4 · Sobrecarga de la red</p>
+     <button class="choice" data-case="r4meter"><span class="ico traffic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-9 2 2h3"/></svg></span><span><strong>Carga pesada</strong><span>Simulación · Limitar la velocidad</span></span></button>
+     <button class="choice" data-case="r4"><span class="ico traffic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-9 2 2h3"/></svg></span><span><strong>Ráfaga de tráfico</strong><span>Registro del VNRT · Bloquear</span></span></button>
+    </div>
+    <button class="choice group" data-group="externos" aria-expanded="false" aria-controls="g-externos">
+     <span class="ico gate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>
+     <span><strong>Ataques externos</strong><span>R5 · Desde Internet</span></span>
+    </button>
+    <div id="g-externos" class="submenu" hidden>
+     <button class="choice" data-case="r5">
+      <span class="ico gate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>
+      <span><strong>El guardia de la entrada</strong><span>Un atacante desde Internet</span></span>
+     </button>
+    </div>
    </div>
   </div>
   <p id="help">Los retos reproducen registros del laboratorio o una simulación señalada. No generan tráfico de prueba.</p>
@@ -160,20 +193,53 @@ function message(value){
  $('error').hidden=!value
  text('error',value||'')
 }
-function expand(show){
- $('traffic').hidden=!show
- $('more').setAttribute('aria-expanded',String(show))
+const groups=[...document.querySelectorAll('.group')]
+function setGroup(g,open){
+ document.getElementById(g.getAttribute('aria-controls')).hidden=!open
+ g.setAttribute('aria-expanded',String(open))
+}
+function expand(){for(const g of groups)setGroup(g,false)} // colapsa todas las secciones
+function openGroup(name){ // abre una seccion (y cierra las demas)
+ const g=groups.find(x=>x.dataset.group===name)
+ if(g){for(const other of groups)setGroup(other,false);setGroup(g,true)}
+}
+for(const g of groups)g.onclick=()=>{
+ const open=g.getAttribute('aria-expanded')!=='true'
+ for(const other of groups)setGroup(other,false)
+ if(open)setGroup(g,true)
+ const any=groups.some(x=>x.getAttribute('aria-expanded')==='true')
+ $('back').hidden=!any; if(any)text('back','← Volver')
+}
+let hadSeat=false,hadPair=false // para abrir una seccion solo cuando algo cambia, sin pelear con el usuario
+let last=null,dismiss='',pendingCase='' // ultimo estado, vista cerrada y ataque elegido pendiente de empezar
+const NAMES={r3:'Exploración interna',r3sweep:'Barrido de equipos',r3group:'En equipo',r4meter:'Carga pesada',r4:'Ráfaga de tráfico',r5:'El guardia de la entrada'}
+const INFO={
+ r3:{que:'Un equipo de adentro "toca muchas puertas" de otra máquina para ver cuáles están abiertas.',defensa:'Las cámaras internas (R3) detectan el sondeo y la red bloquea a ese equipo por unos segundos, sin afectar a los demás.'},
+ r3sweep:{que:'Un equipo revisa varias máquinas de la red una tras otra, como probando todas las puertas de un pasillo.',defensa:'R3 nota que un mismo equipo toca demasiados vecinos en poco tiempo y lo aísla temporalmente.'},
+ r3group:{que:'Dos personas atacan el mismo servicio a la vez, como una multitud empujando una sola puerta.',defensa:'R3 descubre que varios se pusieron de acuerdo contra un mismo destino y corta ese tráfico coordinado.'},
+ r4meter:{que:'Un equipo manda muchísimos datos para saturar la red, como abrir todos los caños a la vez.',defensa:'R4 le pone un límite de velocidad para que no tape el paso a los demás.'},
+ r4:{que:'Un equipo dispara ráfagas de paquetes muy pequeños para ahogar la red.',defensa:'R4 detecta la ráfaga y descarta ese tráfico abusivo, dejando pasar el normal.'},
+ r5:{que:'Un atacante desde Internet intenta colarse a nuestros servicios desde afuera.',defensa:'El guardia de la entrada (R5) reconoce la herramienta de ataque en la puerta y la bloquea antes de que entre.'},
 }
 const choices=[...document.querySelectorAll('[data-case]')]
 for(const button of choices){
  button.dataset.label=button.querySelector('span span').textContent
- button.onclick=()=>request('elegir',{case:button.dataset.case})
+ button.onclick=()=>{pendingCase=button.dataset.case;if(last)render(last)} // muestra la explicacion antes de empezar
 }
-$('more').onclick=()=>expand($('traffic').hidden)
+$('intro-start').onclick=()=>{const c=pendingCase;if(!c)return;pendingCase='';request('elegir',{case:c})}
 $('cancel').onclick=()=>request('cancelar',{})
+$('back').onclick=()=>{
+ if(pendingCase){pendingCase='';if(last)render(last);return}                          // sale de la explicacion
+ if(!last)return
+ const s=last, round=s.round
+ if(s.state==='play'){dismiss='turn:'+(round?round.id:'play');render(s);return}      // sale de una reproduccion en curso
+ if(groups.some(g=>g.getAttribute('aria-expanded')==='true')){expand();render(s);return} // cierra la seccion abierta
+ if(s.result){dismiss='result:'+s.played;render(s)}                                   // descarta el resultado
+}
 $('pin').onsubmit=event=>{event.preventDefault();request('entrar',{code:$('code').value})}
 $('code').oninput=()=>{$('code').value=$('code').value.replace(/[^0-9]/g,'').slice(0,4);message('')}
 function render(s){
+ last=s
  $('join').hidden=true;$('game').hidden=false
  if(window.renderMobileBrowser)window.renderMobileBrowser(s.browser)
  text('badge',s.preview?'Ensayo local':'Sala del stand')
@@ -182,14 +248,20 @@ function render(s){
  $('history').hidden=!s.history
  if(s.history)for(const k of ['r3','r4','r5'])text('h-'+k,String(s.history[k]??'—'))
  text('total',s.played===1?'1 reto completado':s.played+' retos completados')
+ text('help',s.live?'En este stand, los retos de R3 lanzan tráfico real sobre la red del laboratorio: la red lo detecta y lo bloquea de verdad por unos segundos.':'Los retos reproducen registros del laboratorio o una simulación señalada. No generan tráfico de prueba.')
  const ready=s.state==='ready', round=s.round
+ const turnToken='turn:'+(round?round.id:s.state)
+ const showTurn=!ready && dismiss!==turnToken
  text('visitor',s.visitor||'Tu turno')
- $('turn').hidden=ready;$('chooser').hidden=!ready;$('result').hidden=!s.result||!ready
- if(!ready){
+ $('turn').hidden=!showTurn;$('chooser').hidden=showTurn
+ if(showTurn){
+  $('result').hidden=true;$('intro').hidden=true;pendingCase=''
   expand(false)
   $('progress').hidden=s.state!=='play'
   $('cancel').hidden=s.state==='play'
   text('cancel',s.state==='pair'?'Dejar de esperar':'Salir de la cola')
+  $('back').hidden=s.state!=='play' // en cola/espera se usa Cancelar; en reproducción, Volver
+  text('back','← Volver al menú')
   if(s.state==='pair'){
    text('kind','En equipo · 1 de 2');text('turn-title','¡Busca un compañero!')
    text('turn-body','Otra persona debe elegir «En equipo» en los próximos '+s.pair+' s.')
@@ -197,20 +269,33 @@ function render(s){
    text('kind','En cola · Puesto '+s.position);text('turn-title',s.choice)
    text('turn-body','Faltan aproximadamente '+time(s.eta)+' para tu turno. Mantén esta página abierta.')
   }else{
-   text('kind','¡Tu turno! · '+(round.simulated?'Simulación local':'Repetición del VNRT'));text('turn-title',round.title)
-   text('turn-body',round.name+' · Paso '+(round.step+1)+' de '+round.steps+' · '+round.left+' s')
+   text('kind','¡Tu turno! · '+(round.live?'Ataque real sobre el VNRT':round.simulated?'Simulación local':'Repetición del VNRT'));text('turn-title',round.title)
+   text('turn-body',(round.detail?round.detail+'  ·  ':'')+'Paso '+(round.step+1)+' de '+round.steps)
    $('progress').replaceChildren(...Array.from({length:round.steps},(_,i)=>{
     const part=document.createElement('i');if(i<=round.step)part.className='lit';return part
    }))
   }
   return
  }
- if(s.result){
-  text('result-kind',s.result.date?'Resultado registrado':'Resultado simulado')
-  text('result-name',s.result.name);text('outcome',s.result.outcome);text('metric',s.result.reaction)
-  text('source',s.result.date?'Evidencia del '+s.result.date:'Ejemplo didáctico sin medición real')
+ if(pendingCase){ // pantalla de explicacion antes de empezar el ataque
+  $('intro').hidden=false;$('chooser').hidden=true;$('result').hidden=true
+  text('intro-name',NAMES[pendingCase]||'Ataque')
+  const info=INFO[pendingCase]||{}
+  text('intro-que',info.que||'');text('intro-defensa',info.defensa||'')
+  $('intro-start').disabled=!!s.wait
+  text('intro-start',s.wait?'Disponible en '+time(s.wait):'Empezar ataque')
+  $('back').hidden=false;text('back','← Volver')
+  return
  }
- $('question').hidden=!!s.result
+ $('intro').hidden=true
+ const showResult=s.result && dismiss!=='result:'+s.played
+ $('result').hidden=!showResult
+ if(showResult){
+  text('result-kind',s.result.live?'Resultado real':s.result.date?'Resultado registrado':'Resultado simulado')
+  text('result-name',s.result.name);text('outcome',s.result.outcome);text('metric',s.result.reaction)
+  text('source',s.result.live?'Ataque ejecutado ahora sobre el VNRT':s.result.date?'Evidencia del '+s.result.date:'Ejemplo didáctico sin medición real')
+ }
+ $('question').hidden=!!showResult
  text('lead',s.wait?'Tu siguiente turno en '+time(s.wait):s.notice||'Mira la pantalla grande cuando empiece tu turno.')
  $('current').hidden=!round
  if(round)text('current','En pantalla · '+round.name+' · '+round.left+' s · '+s.queued+' en cola')
@@ -223,6 +308,15 @@ function render(s){
   button.querySelector('span span').textContent=delay?'Disponible en '+time(delay):
    match?'¡Únete! Falta uno · '+s.pair+' s':button.dataset.label
  }
+ const seat=!!(s.browser&&s.browser.host)
+ if(seat&&!hadSeat)openGroup('user')   // acaba de tomar un equipo: muestra el navegador
+ hadSeat=seat
+ const pairing=!!s.pair
+ if(pairing&&!hadPair)openGroup('internos')  // alguien espera companero: muestra los retos de R3
+ hadPair=pairing
+ const anyOpen=groups.some(g=>g.getAttribute('aria-expanded')==='true')
+ $('back').hidden=!(anyOpen||showResult)
+ text('back',anyOpen?'← Volver':'← Volver al menú')
 }
 async function request(path,body){
  if(pending)return

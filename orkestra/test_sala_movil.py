@@ -56,7 +56,7 @@ class RoomTests(unittest.TestCase):
         second = self.join(other)
         self.assertEqual(self.choose(second, "r3group", other)[1]["state"], "play")
         self.assertEqual(self.state(first)["round"], self.room.presenter()["round"])
-        self.now += 12
+        self.now += mobile.REPLAY_TTL
         a, b = self.state(first), self.state(second, other)
         self.assertEqual(a["result"], b["result"])
         self.assertIn("mediana", b["result"]["reaction"])
@@ -78,16 +78,16 @@ class RoomTests(unittest.TestCase):
         self.assertTrue(self.room.presenter()["round"]["simulated"])
         self.assertEqual(self.choose(second, "r5")[1]["position"], 1)
         self.assertEqual(self.choose(third, "r5")[1]["position"], 2)
-        self.assertEqual(self.state(third)["eta"], 24)
+        self.assertEqual(self.state(third)["eta"], 2*mobile.REPLAY_TTL)
         self.assertEqual(len(self.room.presenter()["upcoming"]), 2)
-        self.now += 12
+        self.now += mobile.REPLAY_TTL
         self.assertIsNone(self.state(first)["result"]["date"])
         self.assertEqual(self.state(second)["round"]["visitor"], "Visitante 02")
         self.assertEqual(self.state(third)["position"], 1)
-        self.now += 12
+        self.now += mobile.REPLAY_TTL
         self.assertEqual(self.state(third)["round"]["case"], "r5")
         self.assertEqual(self.state(third)["state"], "play")
-        self.now += 12
+        self.now += mobile.REPLAY_TTL
         self.assertEqual(self.state(first)["played"], 3)
         self.assertEqual(self.choose(first, "r5")[0], 200)
         self.now += 110
@@ -203,6 +203,85 @@ class GuestHTTPTests(unittest.TestCase):
         self.assertEqual(result, 200)
         self.assertEqual(json.loads(data)["round"]["case"], "r4")
         self.assertNotIn("code", json.loads(data))
+
+
+class LiveTests(unittest.TestCase):
+    """Modo live: los retos de R3 lanzan ataques reales sobre el VNRT via el runner."""
+
+    def setUp(self):
+        self.now = 0
+        self.room = mobile.Room(mobile.DEFAULT_HOTSPOT, mobile.load_cases(), lambda: self.now)
+        self.room.set_live(True)
+        self.ip = "192.168.137.2"
+
+    def join(self, ip=None):
+        pin = self.room.presenter()["code"]
+        code, data = self.room.request(ip or self.ip, "", "/movil/entrar", {"code": pin})
+        self.assertEqual(code, 200)
+        return data["token"]
+
+    def choose(self, token, case, ip=None):
+        return self.room.request(ip or self.ip, token, "/movil/elegir", {"case": case})
+
+    def state(self, token, ip=None):
+        return self.room.request(ip or self.ip, token, "/movil/estado", {})[1]
+
+    def test_r3_case_is_live_and_waits_for_real_result(self):
+        token = self.join()
+        self.assertTrue(self.state(token)["live"])
+        round_ = self.choose(token, "r3")[1]["round"]
+        self.assertTrue(round_["live"])
+        self.assertFalse(round_["simulated"])
+        self.assertEqual(round_["left"], mobile.LIVE_ROUND_TTL)
+        # No termina al vencer ROUND_TTL normal: el turno live dura mas y espera el resultado real.
+        self.now += mobile.ROUND_TTL + 1
+        self.assertEqual(self.state(token)["state"], "play")
+        self.assertIsNone(self.state(token)["result"])
+
+    def test_claim_once_then_complete_closes_the_round(self):
+        token = self.join()
+        self.choose(token, "r3")
+        self.assertEqual(self.room.claim_launch(), (self.room.active.uid, "r3_scan"))
+        self.assertIsNone(self.room.claim_launch())  # no se lanza dos veces
+        uid = self.room.active.uid
+        self.room.complete_launch(uid, {"name": "Ataque real en el VNRT",
+                                        "live": True, "outcome": "Bloqueado", "reaction": "1 s"})
+        result = self.state(token)["result"]
+        self.assertEqual(result["outcome"], "Bloqueado")
+        self.assertTrue(result["live"])
+        self.assertEqual(self.state(token)["played"], 1)
+
+    def test_case_action_mapping(self):
+        self.assertEqual(mobile.CASE_ACTIONS,
+                         {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group"})
+        token = self.join()
+        self.choose(token, "r3sweep")
+        self.assertEqual(self.room.claim_launch()[1], "r3_sweep")
+
+    def test_non_r3_case_is_not_live(self):
+        token = self.join()
+        round_ = self.choose(token, "r4meter")[1]["round"]
+        self.assertFalse(round_["live"])
+        self.assertEqual(round_["left"], mobile.REPLAY_TTL)
+        self.assertIsNone(self.room.claim_launch())
+
+    def test_live_off_keeps_replay_behaviour(self):
+        self.room.set_live(False)
+        token = self.join()
+        round_ = self.choose(token, "r3")[1]["round"]
+        self.assertFalse(round_["live"])
+        self.assertIsNone(self.room.claim_launch())
+        self.now += mobile.REPLAY_TTL
+        self.assertIsNotNone(self.state(token)["result"])
+
+
+class ManagerLiveTests(unittest.TestCase):
+    def test_set_live_reports_state(self):
+        mgr = mobile.Manager("http://127.0.0.1:8765")
+        self.assertFalse(mgr.status()["live"])
+        code, status = mgr.set_live(True)
+        self.assertEqual(code, 200)
+        self.assertTrue(status["live"])
 
 
 if __name__ == "__main__":
