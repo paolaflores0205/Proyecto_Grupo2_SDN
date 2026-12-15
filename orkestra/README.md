@@ -58,22 +58,14 @@ Validación de esta vista: 38 pruebas de Orkestra, incluidas proyecciones de ale
 | --- | --- |
 | R3 · Exploración interna | Registro de bloqueo y recuperación. El tiempo corresponde a la alerta y la verificación de la regla. |
 | R3 · En equipo | Dos participantes comparten el registro de una campaña. Se muestra la mediana y se informa de los fallos del portal. |
-| R4 · Consulta real | Portal como referencia, Aula virtual (H5) y Notas (H4). Se muestran respuesta HTTPS, tiempo de consulta y estado R4 cuando hay datos. |
+| R4 sobrecarga | Cinco reproducciones de sobrecarga, bloqueo, identidad, alertas de aplicación y recuperación. |
 | R5 · Desde Internet | Registro de instalación en el perímetro. La vigencia era de 300 s. |
 
 Los bloqueos nuevos de hosts de R3, R4 y R5 duran **60 segundos** en el perfil de exposición y en el simulador de escritorio, incluso si el equipo reincide. El límite de velocidad de R4 se gestiona por separado.
 
-### Motor adaptativo durante los turnos R4
+### Turnos de R4 sobrecarga
 
-Al elegir Aula virtual o Notas se abre un panel junto a la topología. El indicador 0–100 y la recomendación corresponden a todo H5 o H4. La fila inferior muestra el par cliente–servidor, el rol y la medida activa. El texto SW2 indica si se observó una regla explícita coincidente. Los contadores del mapa incluyen otras sesiones. Portal se presenta como control de conectividad.
-
-La laptop usa una lectura SSH compartida de los campos del motor en app, con la misma ruta del túnel de telemetría. Las muestras detalladas caducan a los 12 segundos. Si esa lectura falla se muestran los campos disponibles de la API. La ausencia de datos se indica con un guion. La vista no calcula puntajes ni instala medidas. Los relojes de eventos se comparan con la referencia de la API del VNRT.
-
-Los celulares usan el navegador remoto del VNRT incluso en **Ensayar aquí**. En **Ataques internos → R4**, elige Portal, Aula virtual o Notas. Para probar recursos protegidos, primero reserva un equipo e inicia sesión con el rol correspondiente. El reto conserva esa reserva. Sin equipo propio se reserva uno temporal sin sesión, se verifica su estado y se libera al terminar. R2 puede denegar acceso. La consulta usa el transporte existente del laboratorio sin verificar certificados TLS. El tiempo registrado por la VM incluye redirecciones y, para el portal, la hoja de estilos. Excluye la reserva y el transporte SSH.
-
-La lectura de SW2 corresponde al tráfico total de la interfaz. El estado de R4 proviene del último informe para ese origen y servicio. Las muestras caducan a los 20 segundos. Un timeout no acredita un bloqueo. No se fuerza METER ni DROP. Los cinco ejemplos anteriores quedan disponibles en la repetición de escritorio.
-
-La sala admite hasta tres rondas R4 simultáneas por laptop. R3 y R5 requieren un turno exclusivo. El primero de la cola conserva la prioridad aunque quede un espacio libre. Varias personas pueden elegir el mismo reto y esperar por orden de llegada. Cada celular ve su número, su puesto y el tiempo estimado. Puede cancelar mientras espera. Al llegar su turno se libera la reserva si algún participante lleva más de 45 segundos sin consultar la sala. En el hotspot cada visitante puede volver a elegir a los 24 segundos del inicio de su ronda. El ensayo local permite varias pestañas sin esa espera. El turno R4 dura al menos 21 segundos y se prolonga si la reserva, la consulta o la liberación tardan más. La espera es orientativa y depende de la disponibilidad de H1, H2 y H3.
+La sala admite hasta tres rondas R4 simultáneas por laptop. R3 y R5 requieren un turno exclusivo. El primero de la cola conserva la prioridad aunque quede un espacio libre. Varias personas pueden elegir el mismo reto y esperar por orden de llegada. Cada celular ve su número, su puesto y el tiempo estimado. Puede cancelar mientras espera. Al llegar su turno se libera la reserva si algún participante lleva más de 45 segundos sin consultar la sala. En el hotspot cada visitante puede volver a elegir a los 24 segundos del inicio de su ronda. El ensayo local permite varias pestañas sin esa espera. Cada reproducción de R4 dura 21 segundos.
 
 Los indicadores de switches y el historial provienen del túnel del laboratorio y caducan tras 20 segundos sin muestras recientes. El historial puede incluir medidas ya vencidas. Sin conexión al VNRT, los retos siguen disponibles.
 
@@ -96,4 +88,4 @@ Las pruebas automáticas funcionan sin VPN. En esta carpeta ejecuta `py -3 -B -m
 
 ### Casos históricos de R4 desde el celular
 
-En Ataques internos, debajo de las tres consultas reales, los casos R4-V01 a R4-V05 presentan los resultados de la tabla 9.9 del informe final (9 de diciembre). Cada secuencia resume tres momentos con tiempos ilustrativos. No reproduce una captura de paquetes ni ejecuta tráfico. Las cifras de riesgo y latencia corresponden al ensayo documentado. Cada turno ocupa un cupo de la misma cola y no reserva una VM.
+En **Ataques internos → R4 sobrecarga**, los casos R4-V01 a R4-V05 presentan los resultados de la tabla 9.9 del informe final (9 de diciembre). Cada secuencia resume tres momentos con tiempos ilustrativos. No reproduce una captura de paquetes ni ejecuta tráfico. Las cifras de riesgo y latencia corresponden al ensayo documentado. Cada turno ocupa un cupo de la misma cola y no reserva una VM.

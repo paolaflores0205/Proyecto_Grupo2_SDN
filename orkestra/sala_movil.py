@@ -548,6 +548,8 @@ class GuestHandler(BaseHTTPRequestHandler):
         if self.path in browser_routes:
             return self._reply(*self.server.room.browser_request(
                 self.client_address[0], token, self.path.rsplit("/", 1)[1], body))
+        if self.path == "/movil/elegir" and isinstance(body, dict) and body.get("case") in tuple(PROBES):
+            return self._reply(400, {"error": "Actualiza la página y elige un caso de R4 sobrecarga."})
         self._reply(*self.server.room.request(self.client_address[0], token, self.path, body))
 
     do_GET = do_POST = _serve
