@@ -682,6 +682,8 @@ class GuestHandler(BaseHTTPRequestHandler):
             return self._reply(403, {})
         if not post and self.path in ("/movil", "/movil/"):
             return self._reply(200, self.server.page)
+        if not post and self.path == "/movil/portal":
+            return self._reply(200, self.server.portal_page)
         browser_routes = tuple("/movil/navegador/" + action for action in
                                ("claim", "release", "fetch", "login", "logout", "touch"))
         valid = ("/movil/entrar", "/movil/elegir", "/movil/cancelar", *browser_routes) if post else ("/movil/estado",)
@@ -714,8 +716,8 @@ class GuestServer(ThreadingHTTPServer):
     allow_reuse_address = False
     request_queue_size = 32
 
-    def __init__(self, interface, room, page, port=PORT):
-        self.network, self.room, self.page = interface.network, room, page
+    def __init__(self, interface, room, page, portal_page=b"", port=PORT):
+        self.network, self.room, self.page, self.portal_page = interface.network, room, page, portal_page
         self.slots = threading.BoundedSemaphore(32)
         super().__init__((str(interface.ip), port), GuestHandler)
 
@@ -944,8 +946,9 @@ class Manager:
                 page = (ROOT / "movil.html").read_text(encoding="utf-8").replace(
                     "<!--NAVEGADOR_MOVIL-->", (ROOT / "navegador_panel_movil.html").read_text(encoding="utf-8")).replace(
                     "<!--R4_VISTA-->", "<script>" + (ROOT / "r4_view.js").read_text(encoding="utf-8") + "</script>").encode()
+                portal_page = (ROOT / "portal_movil.html").read_text(encoding="utf-8").encode()
                 qr = qr_for(room.host)
-                server = GuestServer(interface, room, page)
+                server = GuestServer(interface, room, page, portal_page)
             except OSError:
                 return 503, {"error": "No pude abrir la sala. Comprueba los archivos y si otra ventana ya usa el puerto 8767."}
             self.server, self.qr = server, qr

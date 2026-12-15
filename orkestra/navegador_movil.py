@@ -54,7 +54,8 @@ class Browsers:
             return {"host": seat.host.upper() if seat else None,
                     "phase": seat.phase if seat else "none",
                     "left": max(0, math.ceil(seat.end - now)) if seat else 0,
-                    "available": sum(s.phase == "free" for s in self.seats), "shared": True}
+                    "available": sum(s.phase == "free" for s in self.seats), "shared": True,
+                    "hosts": [{"name": s.host.upper(), "free": s.phase == "free"} for s in self.seats]}
 
     @contextmanager
     def desktop(self, host):
@@ -87,7 +88,7 @@ class Browsers:
                 with self.lock:
                     self._free(seat)
 
-    def _claim(self, token):
+    def _claim(self, token, host=None):
         attempted = set()
         while True:
             with self.lock:
@@ -97,8 +98,13 @@ class Browsers:
                     return 410, {"error": "La sala se cerró."}
                 if self._owned(token):
                     return 409, {"error": "Ya tienes un turno. Termínalo antes de pedir otro."}
-                seat = next((s for s in self.seats if s.phase == "free" and s.host not in attempted), None)
+                free = [s for s in self.seats if s.phase == "free" and s.host not in attempted]
+                if host is not None:
+                    free = [s for s in free if s.host == host]
+                seat = free[0] if free else None
                 if not seat:
+                    if host is not None:
+                        return 409, {"error": f"El equipo {host.upper()} está ocupado o cerrándose. Elige otro."}
                     return 409, {"error": "Los tres equipos están ocupados o cerrándose. Las laptops comparten los mismos puestos; vuelve a intentar cuando se libere uno."}
                 attempted.add(seat.host)
                 seat.owner, seat.lease = token, secrets.token_hex(16)
@@ -116,7 +122,14 @@ class Browsers:
             return self._finish(seat, "claim", data, token)
 
     def request(self, token, action, body):
-        schemas = {"claim": set(), "release": set(), "logout": set(), "touch": set(),
+        if action == "claim":
+            host = body.get("host")
+            if isinstance(host, str):
+                host = host.lower()
+            if set(body) - {"host"} or (host is not None and host not in HOSTS):
+                return 400, {"error": "Elige un equipo disponible (h1, h2 o h3)."}
+            return self._claim(token, host)
+        schemas = {"release": set(), "logout": set(), "touch": set(),
                    "fetch": {"target"}, "login": {"username", "password"},
                    "r4_probe": {"target", "profile"}}
         if action not in schemas or set(body) != schemas[action]:
@@ -131,8 +144,6 @@ class Browsers:
                                   or not 1 <= len(body["username"]) <= 64
                                   or not 1 <= len(body["password"]) <= 256):
             return 400, {"error": "Revisa el usuario y la contraseña de demostración."}
-        if action == "claim":
-            return self._claim(token)
         with self.lock:
             now = self.clock()
             if self.closed:

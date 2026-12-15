@@ -27,15 +27,29 @@ class PoolTests(unittest.TestCase):
             return {"clean": True} if operation in ("prepare", "release") else {"http_code": 200, "html": "<p>Portal</p>"}
         self.pool = Browsers(remote, clock=lambda: self.now)
 
-    def test_three_exclusive_hosts_and_no_host_selected_by_guest(self):
+    def test_three_exclusive_hosts_and_auto_claim_takes_first_free(self):
         for owner, host in zip(("a", "b", "c"), ("H1", "H2", "H3")):
             status, data = self.pool.request(owner, "claim", {})
             self.assertEqual(status, 200)
             self.assertEqual(data["browser"]["host"], host)
         self.assertEqual(self.pool.request("d", "claim", {})[0], 409)
         self.assertEqual(self.pool.request("a", "claim", {})[0], 409)
-        self.assertEqual(self.pool.request("d", "claim", {"host": "h1"})[0], 400)
+        # Un host ocupado, pedido por nombre, responde 409 (ya no 400).
+        self.assertEqual(self.pool.request("d", "claim", {"host": "h1"})[0], 409)
+        # Un host inexistente o un cuerpo con campos de más sí es 400.
+        self.assertEqual(self.pool.request("d", "claim", {"host": "h9"})[0], 400)
+        self.assertEqual(self.pool.request("d", "claim", {"host": "h1", "x": 1})[0], 400)
         self.assertEqual(len(self.calls), 3)
+
+    def test_guest_can_pick_a_specific_free_host(self):
+        status, data = self.pool.request("a", "claim", {"host": "h2"})
+        self.assertEqual(status, 200)
+        self.assertEqual(data["browser"]["host"], "H2")
+        self.assertEqual(self.calls[0][0], "h2")
+        # El mismo host, ya ocupado y pedido por nombre -> 409.
+        self.assertEqual(self.pool.request("b", "claim", {"host": "h2"})[0], 409)
+        # Otro host libre, elegido por nombre -> 200 y es ese host.
+        self.assertEqual(self.pool.request("b", "claim", {"host": "h3"})[1]["browser"]["host"], "H3")
 
     def test_input_cannot_choose_management_urls_or_commands(self):
         self.pool.request("a", "claim", {})

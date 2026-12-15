@@ -1,41 +1,27 @@
 <style>
 #mobile-browser{margin:18px 0 24px;padding:17px;border:1px solid #377565;border-radius:20px;background:#0c2530}
 #mobile-browser .row{flex-wrap:wrap;margin:10px 0}
-#mobile-browser .row button{flex:1;width:auto;min-width:105px;font-size:14px}
-#mobile-browser .row button[aria-current=page]{border-color:#55ebcd;background:#16483f}
-#mobile-browser input{font:16px system-ui;letter-spacing:normal;text-align:left;padding:12px;margin:5px 0 12px;color:#f2f7ff}
-#mobile-browser form{padding:0;border:0;background:none;margin:12px 0}
-#web-account{border:1px solid #377565;border-radius:14px;padding:14px;margin:14px 0}
-#web-account h3{font-size:17px;margin:0 0 8px;color:#f2f7ff}
-#mobile-browser iframe{width:100%;height:65vh;min-height:360px;background:white;border:0;border-radius:10px;margin-top:12px}
-#web-status{display:block;font-size:13px;color:#cae9e2;margin:10px 0;overflow-wrap:anywhere}
+#mobile-browser .row button{flex:1;width:auto;min-width:92px;font-size:14px}
+#mobile-browser .web-host[aria-current=page]{border-color:#55ebcd;background:#16483f}
+#web-seat{display:block;font-size:14px;color:#cae9e2;margin:8px 0}
 #web-error{color:#ffd0c7;margin:10px 0}
-#web-end{border-color:#976870}
+#web-open{margin:4px 0}
+#web-openhint{font-size:12.5px;color:#9eb8d6;margin-bottom:6px}
+#web-end{border-color:#976870;margin-top:8px}
 </style>
 <section id="mobile-browser" aria-label="Navegador real del laboratorio" hidden>
  <small class="green">Acceso real a la red SDN</small>
- <h2>Usa un equipo del campus</h2>
+ <h2>Sé un usuario del campus</h2>
  <p id="web-seat" aria-live="polite"></p>
- <button id="web-claim" class="primary">Usar un equipo</button>
+ <div id="web-pick">
+  <p id="web-pick-lead">Elige qué equipo del campus quieres ser:</p>
+  <nav class="row" aria-label="Elegir equipo del campus"><button class="web-host" data-host="h1">H1</button><button class="web-host" data-host="h2">H2</button><button class="web-host" data-host="h3">H3</button></nav>
+ </div>
  <p id="web-error" role="alert" hidden></p>
  <div id="web-controls" hidden>
-  <nav class="row" aria-label="Servicios del campus"><button data-web-target="portal">Portal</button><button data-web-target="lms">LMS</button><button data-web-target="notas">Notas</button><button data-web-target="administracion">Sistema administrativo</button><button id="web-reload">Recargar</button></nav>
-  <section id="web-account" aria-label="Acceso al Portal">
-   <h3>Iniciar sesión en el Portal</h3>
-   <p>Escribe aquí la cuenta de demostración del stand.</p>
-   <form id="web-login">
-    <label for="web-user">Usuario de demostración</label>
-    <input id="web-user" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-    <label for="web-password">Contraseña de demostración</label>
-    <input id="web-password" type="password" maxlength="256" autocomplete="off" required>
-    <button type="submit">Iniciar sesión en el Portal</button>
-   </form>
-   <button id="web-logout">Cerrar sesión del Portal</button>
-   <p>Usa solo la cuenta de prueba del stand. La conexión Wi-Fi con la laptop usa HTTP local.</p>
-  </section>
-  <span id="web-status" role="status">Elige un servicio del campus.</span>
-  <p>Puedes usar los enlaces, las pestañas y los botones de la página. Los permisos dependen de tu cuenta.</p>
-  <iframe id="web-page" title="Página recibida desde el host SDN" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+  <p>Tu equipo está listo. Abre el portal del campus para iniciar sesión y usar los servicios.</p>
+  <button id="web-open" class="primary">Abrir el portal del campus</button>
+  <p id="web-openhint">Se abre en una pestaña nueva, solo con el portal web.</p>
   <button id="web-end">Terminar mi turno</button>
  </div>
  <p>Hasta tres visitantes a la vez. Turnos de cinco minutos; se cierra tras 90 segundos sin navegar.</p>
@@ -43,89 +29,48 @@
 <script>
 (()=>{
  const el=id=>document.getElementById('web-'+id)
- const labels={portal:'Portal',lms:'LMS',notas:'Notas',administracion:'Sistema administrativo'}
- let busy=false,current=null,target='portal',nextTouch=0,bridgeKey=''
- function pageNotice(message){
-  if(bridgeKey)el('page').contentWindow.postMessage({kind:'orkestra-notice',key:bridgeKey,message},'*')
- }
- function clear(){bridgeKey='';el('page').srcdoc='';el('user').value=el('password').value=''}
+ let busy=false,current=null
  window.renderMobileBrowser=s=>{
   document.getElementById('mobile-browser').hidden=!s
-  if(!s){clear();current=null;return}
-  if(current?.host!==s.host){clear();target='portal'}
+  if(!s){current=null;return}
   current=s
   const assigned=!!s.host,closing=s.phase==='cleaning'
-  el('claim').hidden=assigned
+  el('pick').hidden=assigned||closing
   el('controls').hidden=!assigned||closing
   el('seat').textContent=closing?'Cerrando la sesión antes de liberar el equipo…':assigned?
-   s.host+' reservado para ti · '+Math.floor(s.left/60)+':'+String(s.left%60).padStart(2,'0'):
-   'Solicita uno de los tres equipos compartidos del laboratorio. Se comprobará cuál está libre.'
-  if(!assigned||closing)clear()
+   s.host+' reservado para ti · '+Math.floor(s.left/60)+':'+String(s.left%60).padStart(2,'0'):''
   for(const button of document.querySelectorAll('#mobile-browser button'))
-   button.disabled=busy||s.phase==='busy'||closing||(!assigned&&!s.available)
+   button.disabled=busy||s.phase==='busy'||closing
+  const hosts=s.hosts||[]
+  for(const b of document.querySelectorAll('.web-host')){
+   const info=hosts.find(h=>h.name.toLowerCase()===b.dataset.host)
+   const free=info?info.free:false
+   b.disabled=busy||s.phase==='busy'||closing||assigned||!free
+   b.textContent=b.dataset.host.toUpperCase()+(free?'':' · ocupado')
+  }
  }
  async function send(action,body={}){
   if(busy||!token)return
   busy=true;el('error').hidden=true
   if(current)renderMobileBrowser(current)
-  el('status').textContent='Conectando con tu equipo del laboratorio…'
-  let success=false
   const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),action==='claim'?125000:45000)
   try{
    const response=await fetch('/movil/navegador/'+action,{method:'POST',
     headers:{'Content-Type':'application/json','X-Sala':token},body:JSON.stringify(body),signal:abort.signal})
    const data=await response.json()
    if(!response.ok)throw new Error(data.error||'No se pudo completar la solicitud.')
-   success=true
    renderMobileBrowser(data.browser)
-   if(data.html!==undefined){
-    target=data.target||target
-    bridgeKey=data.bridge_key||''
-    el('page').srcdoc=data.html
-    el('status').textContent=labels[target]+' · '+(data.http_code?'HTTP '+data.http_code:'Sin respuesta')+' · '+data.latency_ms+' ms'
-    for(const button of document.querySelectorAll('[data-web-target]'))
-     button.setAttribute('aria-current',button.dataset.webTarget===target?'page':'false')
-   }
   }catch(error){
-   if(action==='fetch'){bridgeKey='';el('page').srcdoc=''}
    el('error').hidden=false
    el('error').textContent=error.name==='AbortError'?'La conexión tardó demasiado. Revisa el estado del equipo antes de reintentar.':error.message
-   if(action==='login'||action==='logout')pageNotice(el('error').textContent)
-   el('status').textContent='No se pudo cargar la página. Un fallo de conexión puede deberse a la VPN, al servicio o a las reglas de la SDN.'
   }finally{
    clearTimeout(timeout);busy=false
-   if(action==='login')el('password').value=''
    if(current)renderMobileBrowser(current)
   }
-  if(success&&action==='claim')await send('fetch',{target:'portal'})
  }
- el('claim').onclick=()=>send('claim')
+ for(const b of document.querySelectorAll('.web-host'))
+  b.onclick=()=>send('claim',{host:b.dataset.host})
+ el('open').onclick=()=>window.open('/movil/portal','orkestra_portal')
  el('end').onclick=()=>send('release')
- function navigate(next){if(!busy&&labels[next]){target=next;send('fetch',{target})}}
- for(const button of document.querySelectorAll('[data-web-target]'))
-  button.onclick=()=>navigate(button.dataset.webTarget)
- el('reload').onclick=()=>send('fetch',{target})
- el('logout').onclick=()=>{target='portal';send('logout')}
- el('login').onsubmit=event=>{event.preventDefault();target='portal';send('login',{
-  username:el('user').value.trim(),password:el('password').value})}
- function interact(){
-  if(!token||!current?.host||Date.now()<nextTouch)return
-  nextTouch=Date.now()+15000
-  fetch('/movil/navegador/touch',{method:'POST',headers:{'Content-Type':'application/json','X-Sala':token},
-   body:'{}',signal:AbortSignal.timeout(4500)}).catch(()=>{})
- }
- window.addEventListener('message',event=>{
-  const data=event.data
-  if(event.source!==el('page').contentWindow||event.origin!=='null'||!bridgeKey||
-     !data||data.kind!=='orkestra-campus'||data.key!==bridgeKey)return
-  if(data.action==='touch'){interact();return}
-  if(busy){pageNotice('Hay una solicitud en curso. Espera a que termine.');return}
-  if(data.action==='fetch'&&data.body&&labels[data.body.target])navigate(data.body.target)
-  else if(data.action==='logout'){target='portal';send('logout')}
-  else if(data.action==='login'&&data.body&&typeof data.body.username==='string'&&
-          typeof data.body.password==='string'){
-   target='portal';send('login',{username:data.body.username,password:data.body.password})
-  }
- })
 })()
 </script>

@@ -402,7 +402,7 @@ class ManagerLiveTests(unittest.TestCase):
     def test_reopened_room_reports_replay_instead_of_a_cached_real_flag(self):
         from unittest.mock import Mock
         mgr = self.make_manager()
-        def server(interface, room, page):
+        def server(interface, room, page, portal_page=b""):
             result = Mock()
             result.room = room
             return result

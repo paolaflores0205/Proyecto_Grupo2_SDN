@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal del campus · VNRT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#071a22;color:#eef6ff;min-height:100vh;display:flex;flex-direction:column}
+header{background:#0c2530;border-bottom:1px solid #377565;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.brand{font-weight:700;color:#55ebcd;margin-right:4px}
+.seat{font-size:12.5px;color:#cae9e2}
+button{cursor:pointer;padding:9px 12px;border-radius:10px;border:1px solid #2c4a70;background:#10233d;color:#eef6ff;font-size:14px;font-weight:600}
+button[aria-current=page]{border-color:#55ebcd;background:#16483f}
+button:disabled{opacity:.55;cursor:default}
+nav.bar button{flex:1;min-width:92px}
+#error{color:#ffd0c7;font-size:13px}
+#account{border:1px solid #377565;border-radius:12px;padding:12px;margin:10px 12px;background:#0c2530}
+#account h3{font-size:15px;margin-bottom:6px}
+#account input{width:100%;font:16px system-ui;padding:11px;margin:5px 0 10px;border-radius:9px;border:1px solid #2c4a70;background:#07101d;color:#f2f7ff}
+#account .inline{display:flex;gap:8px;flex-wrap:wrap}
+#status{display:block;font-size:12.5px;color:#cae9e2;padding:6px 12px;overflow-wrap:anywhere}
+iframe{flex:1;width:100%;min-height:58vh;background:white;border:0}
+#gone{margin:auto;max-width:360px;text-align:center;padding:28px;color:#cae9e2}
+#gone h2{color:#f2f7ff;margin-bottom:8px}
+.end{background:#3b1219;border-color:#976870}
+small.hint{color:#9eb8d6;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar"><span class="brand">Portal del campus</span><span class="seat" id="seat"></span></div>
+ <nav class="bar" aria-label="Servicios del campus">
+  <button data-target="portal" aria-current="page">Portal</button>
+  <button data-target="lms">LMS</button>
+  <button data-target="notas">Notas</button>
+  <button data-target="administracion">Sistema administrativo</button>
+  <button id="reload">Recargar</button>
+  <button id="end" class="end">Terminar turno</button>
+ </nav>
+ <span id="error" role="alert" hidden></span>
+</header>
+<section id="account" aria-label="Acceso al Portal">
+ <h3>Iniciar sesión en el Portal</h3>
+ <form id="login">
+  <input id="user" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Usuario de demostración" required>
+  <input id="password" type="password" maxlength="256" autocomplete="off" placeholder="Contraseña de demostración" required>
+  <div class="inline"><button type="submit">Iniciar sesión</button><button type="button" id="logout">Cerrar sesión</button></div>
+ </form>
+ <small class="hint">Usa solo la cuenta de prueba del stand. Los permisos dependen de tu cuenta.</small>
+</section>
+<span id="status" role="status">Cargando el portal…</span>
+<iframe id="page" title="Portal del campus" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+<div id="gone" hidden><h2>Vuelve a la sala</h2><p>Abre esta ventana desde el reto «Sé un usuario de la red», después de elegir tu equipo.</p></div>
+<script>
+(()=>{
+ let token='';try{token=sessionStorage.getItem('sala')||''}catch{}
+ const el=id=>document.getElementById(id)
+ const labels={portal:'Portal',lms:'LMS',notas:'Notas',administracion:'Sistema administrativo'}
+ let busy=false,target='portal',bridgeKey='',left=0,nextTouch=0
+ function seatText(){el('seat').textContent=left>0?'Turno '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):''}
+ function showGone(message){
+  el('gone').hidden=false
+  if(message)el('gone').querySelector('p').textContent=message
+  el('page').hidden=el('account').hidden=el('status').hidden=true
+  for(const b of document.querySelectorAll('nav.bar button'))b.disabled=true
+ }
+ function setSeat(browser){
+  if(!browser)return
+  if(!browser.host){showGone('Tu equipo se liberó o el turno terminó. Vuelve a la sala y elige uno.');return}
+  left=browser.left||0;seatText()
+ }
+ function pageNotice(message){if(bridgeKey)el('page').contentWindow.postMessage({kind:'orkestra-notice',key:bridgeKey,message},'*')}
+ async function send(action,body={}){
+  if(busy||!token)return
+  busy=true;el('error').hidden=true
+  for(const b of document.querySelectorAll('button'))b.disabled=true
+  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),45000)
+  try{
+   const response=await fetch('/movil/navegador/'+action,{method:'POST',
+    headers:{'Content-Type':'application/json','X-Sala':token},body:JSON.stringify(body),signal:abort.signal})
+   const data=await response.json()
+   if(!response.ok)throw new Error(data.error||'No se pudo completar la solicitud.')
+   setSeat(data.browser)
+   if(action==='release'){showGone('Terminaste tu turno. Ya puedes cerrar esta pestaña.');return}
+   if(data.html!==undefined){
+    target=data.target||target;bridgeKey=data.bridge_key||''
+    el('page').srcdoc=data.html
+    el('status').textContent=labels[target]+' · '+(data.http_code?'HTTP '+data.http_code:'Sin respuesta')+' · '+data.latency_ms+' ms'
+    for(const b of document.querySelectorAll('[data-target]'))
+     b.setAttribute('aria-current',b.dataset.target===target?'page':'false')
+   }
+  }catch(error){
+   el('error').hidden=false
+   el('error').textContent=error.name==='AbortError'?'La conexión tardó demasiado. Reintenta.':error.message
+   if(action==='login'||action==='logout')pageNotice(el('error').textContent)
+   el('status').textContent='No se pudo cargar la página. Puede ser la VPN, el servicio o las reglas de la SDN.'
+   if(error.message&&/turno|equipo|sala|venció/i.test(error.message))showGone(error.message)
+  }finally{
+   clearTimeout(timeout);busy=false
+   if(el('gone').hidden)for(const b of document.querySelectorAll('button'))b.disabled=false
+   if(action==='login')el('password').value=''
+  }
+ }
+ function navigate(next){if(!busy&&labels[next]){target=next;send('fetch',{target})}}
+ for(const b of document.querySelectorAll('[data-target]'))b.onclick=()=>navigate(b.dataset.target)
+ el('reload').onclick=()=>send('fetch',{target})
+ el('logout').onclick=()=>{target='portal';send('logout')}
+ el('end').onclick=()=>{if(confirm('¿Terminar tu turno y liberar el equipo?'))send('release')}
+ el('login').onsubmit=event=>{event.preventDefault();target='portal';send('login',{
+  username:el('user').value.trim(),password:el('password').value})}
+ function touch(){
+  if(!token||busy||Date.now()<nextTouch)return
+  nextTouch=Date.now()+15000
+  fetch('/movil/navegador/touch',{method:'POST',headers:{'Content-Type':'application/json','X-Sala':token},
+   body:'{}',signal:AbortSignal.timeout(4500)}).then(r=>r.json()).then(d=>{if(d&&d.browser)setSeat(d.browser)}).catch(()=>{})
+ }
+ window.addEventListener('message',event=>{
+  const data=event.data
+  if(event.source!==el('page').contentWindow||event.origin!=='null'||!bridgeKey||
+     !data||data.kind!=='orkestra-campus'||data.key!==bridgeKey)return
+  if(data.action==='touch'){touch();return}
+  if(busy){pageNotice('Hay una solicitud en curso. Espera a que termine.');return}
+  if(data.action==='fetch'&&data.body&&labels[data.body.target])navigate(data.body.target)
+  else if(data.action==='logout'){target='portal';send('logout')}
+  else if(data.action==='login'&&data.body&&typeof data.body.username==='string'&&
+          typeof data.body.password==='string')
+   {target='portal';send('login',{username:data.body.username,password:data.body.password})}
+ })
+ document.addEventListener('click',touch,true)
+ setInterval(()=>{if(left>0){left--;seatText()}},1000)
+ if(!token)showGone()
+ else send('fetch',{target:'portal'})
+})()
+</script>
+</body>
+</html>
