@@ -25,15 +25,22 @@ ROOT = Path(__file__).resolve().parent
 PORT = 8767
 LOCAL = "127.0.0.1"
 DEFAULT_HOTSPOT = "192.168.137.1"
-CASES = ("r3", "r3sweep", "r3group", "r4meter", "r4", "r5")
+CASES = ("r3", "r3sweep", "r3group", "r4meter", "r4", "r5", "r5phish", "r5nosig")
 CODE_TTL, PAIR_TTL, ROUND_TTL = 120, 25, 12
 IDLE_TTL, SESSION_TTL = 180, 900
-# En modo live, los retos de R3 lanzan ataques reales sobre el VNRT a traves del
+# En modo live, los retos de R3 y R5 lanzan ataques reales sobre el VNRT a traves del
 # runner (/lab/run). El turno dura mas porque el ataque real tarda (bots.py ~35 s).
 LIVE_ROUND_TTL = 75
 # La reproduccion de evidencia dura mas que antes para que se pueda seguir paso a paso.
 REPLAY_TTL = 21
-CASE_ACTIONS = {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group"}
+CASE_ACTIONS = {
+    "r3": "r3_scan",
+    "r3sweep": "r3_sweep",
+    "r3group": "r3_group",
+    "r5": "r5_attack",
+    "r5phish": "r5_phishing",
+    "r5nosig": "r5_nosig",
+}
 VERSION = "orkestra-sala-6"
 
 

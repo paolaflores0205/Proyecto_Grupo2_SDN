@@ -252,8 +252,17 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(self.state(token)["played"], 1)
 
     def test_case_action_mapping(self):
-        self.assertEqual(mobile.CASE_ACTIONS,
-                         {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group"})
+        self.assertEqual(
+            mobile.CASE_ACTIONS,
+            {
+                "r3": "r3_scan",
+                "r3sweep": "r3_sweep",
+                "r3group": "r3_group",
+                "r5": "r5_attack",
+                "r5phish": "r5_phishing",
+                "r5nosig": "r5_nosig",
+            },
+        )
         token = self.join()
         self.choose(token, "r3sweep")
         self.assertEqual(self.room.claim_launch()[1], "r3_sweep")

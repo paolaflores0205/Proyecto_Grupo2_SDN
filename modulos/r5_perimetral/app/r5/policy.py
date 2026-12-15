@@ -50,6 +50,20 @@ class Policy:
     http_error_window_seconds: int = 30
     http_error_threshold: int = 8
     dns_tunnel_label_length: int = 45
+    # Deteccion anti-phishing por suplantacion de marca sin lista negra (Regla 9)
+    protected_brands: Tuple[str, ...] = ("pucp", "paideia", "campus-pucp", "intranet-pucp")
+    official_domains: Tuple[str, ...] = ("pucp.edu.pe", "pucp.pe")
+
+    def is_brand_impersonation(self, domain: Optional[str]) -> bool:
+        """Detecta dominios externos que suplantan la marca institucional fuera del dominio oficial."""
+        if not domain:
+            return False
+        clean = domain.strip().lower().rstrip(".")
+        if not clean or "." not in clean:
+            return False
+        if any(clean == d or clean.endswith("." + d) for d in self.official_domains):
+            return False
+        return any(brand in clean for brand in self.protected_brands)
 
     def effective_severity(self, sid: Optional[int], severity: Optional[int]) -> Optional[int]:
         for s, sev in self.severity_overrides:

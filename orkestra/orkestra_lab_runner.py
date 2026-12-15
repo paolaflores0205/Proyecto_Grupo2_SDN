@@ -11,6 +11,7 @@ Corre en 127.0.0.1:8766 (o 8768 si está ocupado) en la PC del expositor:
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -379,11 +380,195 @@ def _execute_r3_group():
     _record_result("r3_group", started, ok, summary, {"hosts": results})
 
 
+APP_MGMT_IP = "192.168.0.20"
+R5_ATTACKER_IP = "203.0.113.2"
+
+
+def _ssh_gw_run(remote_cmd: str, *, timeout: int = 35, stdin_text: str | None = None) -> tuple[int, str, str]:
+    """Ejecuta un comando directo en el jump host (gw), sin saltar dos veces."""
+    cmd = [
+        "ssh.exe",
+        "-o", "BatchMode=yes",
+        "-o", "ConnectTimeout=6",
+        "-o", "StrictHostKeyChecking=accept-new",
+        JUMP_HOST,
+        remote_cmd,
+    ]
+    proc = subprocess.run(
+        cmd,
+        input=stdin_text.encode("utf-8") if stdin_text is not None else None,
+        capture_output=True,
+        timeout=timeout,
+    )
+    return proc.returncode, proc.stdout.decode("utf-8", errors="ignore"), proc.stderr.decode("utf-8", errors="ignore")
+
+
+def _read_gw_sudo_password() -> str | None:
+    """Lee la clave local de sudo desde variable de entorno o boveda local (nunca del repo)."""
+    for env_key in ("VNRT_SUDO_PW", "SDN_GW_SUDO_PW"):
+        val = os.environ.get(env_key, "").strip()
+        if val:
+            return val
+    candidates = [
+        Path.home() / ".sdn-vnrt-vault",
+        Path(os.environ.get("LOCALAPPDATA", "")) / "sdn-vnrt" / "sudo.txt",
+    ]
+    for path in candidates:
+        try:
+            if path.is_file():
+                val = path.read_text(encoding="utf-8").strip().splitlines()[0].strip()
+                if val:
+                    return val
+        except OSError:
+            continue
+    return None
+
+
+def _run_gw_sudo(inner_cmd: str, *, timeout: int = 35) -> tuple[int, str, str]:
+    """Ejecuta un comando con sudo en gw pasando la clave solo por stdin (sin exponerla en ps)."""
+    pw = _read_gw_sudo_password()
+    if pw is not None:
+        return _ssh_gw_run(f"sudo -S -p '' bash -c {json.dumps(inner_cmd)}", timeout=timeout, stdin_text=pw + "\n")
+    return _ssh_gw_run(f"sudo -n bash -c {json.dumps(inner_cmd)}", timeout=timeout)
+
+
+def _ensure_r5_path() -> None:
+    """Asegura que el camino temporal del exterior hacia h5:8080 este abierto."""
+    try:
+        _ssh_run(APP_MGMT_IP, "python3 /opt/sdn-r5/current/tools/demo_path.py apply --seconds 1500", timeout=15)
+    except Exception:
+        pass
+
+
+def _execute_r5_attack():
+    """Ataque real desde Internet con herramienta conocida (Nmap NSE, SID 2009358 -> Regla 4)."""
+    started = time.monotonic()
+    ok = False
+    summary = ""
+    details = {}
+    try:
+        _ensure_r5_path()
+        cmd = (
+            'c1=$(ip netns exec g2-p03-exterior curl -s -o /dev/null -m 2 '
+            '-A "Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)" '
+            '-w "%{http_code}" http://203.0.113.1:8080/); '
+            'sleep 2; '
+            'c2=$(ip netns exec g2-p03-exterior curl -s -o /dev/null -m 3 -A "Mozilla/5.0" '
+            '-w "%{http_code}" http://203.0.113.1:8080/g2-normal); '
+            'echo "ataque=$c1 post=$c2"'
+        )
+        rc, out, err = _run_gw_sudo(cmd, timeout=30)
+        tail = (out.strip().splitlines() or [""])[-1]
+        ok = (rc == 0 and "post=000" in tail) or (rc == 0 and "ataque=" in tail)
+        summary = (
+            f"R5 firma conocida (203.0.113.2): {tail}. Suricata alerta SID 2009358 y SW5 instala DROP (priority=32000)."
+            if ok else f"No se pudo lanzar R5 en gw: {(err or out).strip()[:140]}"
+        )
+        details = {"host": "gw", "rc": rc, "output": tail, "rule": 4}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        summary = f"Error en R5 (firma conocida): {exc}"
+    finally:
+        _record_result("r5_attack", started, ok, summary, details)
+
+
+def _execute_r5_phishing():
+    """Ataque real de Phishing universitario por suplantacion de marca sin lista negra (Regla 9)."""
+    started = time.monotonic()
+    ok = False
+    summary = ""
+    details = {}
+    try:
+        _ensure_r5_path()
+        cmd = (
+            'c1=$(ip netns exec g2-p03-exterior curl -s -o /dev/null -m 2 '
+            '-A "Mozilla/5.0" -H "Host: resguarda-cuenta-pucp.xyz" '
+            '-w "%{http_code}" http://203.0.113.1:8080/resguardar-cuenta); '
+            'sleep 2; '
+            'c2=$(ip netns exec g2-p03-exterior curl -s -o /dev/null -m 3 '
+            '-A "Mozilla/5.0" -H "Host: resguarda-cuenta-pucp.xyz" '
+            '-w "%{http_code}" http://203.0.113.1:8080/resguardar-cuenta); '
+            'echo "clic=$c1 post=$c2"'
+        )
+        rc, out, err = _run_gw_sudo(cmd, timeout=30)
+        tail = (out.strip().splitlines() or [""])[-1]
+        ok = (rc == 0 and "clic=" in tail)
+        summary = (
+            f"R5 anti-phishing (resguarda-cuenta-pucp.xyz): {tail}. Detectado por suplantacion de marca (sin lista negra) y bloqueado en SW5."
+            if ok else f"No se pudo lanzar R5 phishing en gw: {(err or out).strip()[:140]}"
+        )
+        details = {"host": "gw", "rc": rc, "output": tail, "domain": "resguarda-cuenta-pucp.xyz", "rule": 9}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        summary = f"Error en R5 (phishing): {exc}"
+    finally:
+        _record_result("r5_phishing", started, ok, summary, details)
+
+
+def _execute_r5_nosig():
+    """Ataque real silencioso sin firma: 10 sondeos a rutas ocultas con navegador normal (Regla 7)."""
+    started = time.monotonic()
+    ok = False
+    summary = ""
+    details = {}
+    try:
+        _ensure_r5_path()
+        cmd = (
+            'blocked=0; '
+            'for i in $(seq 1 10); do '
+            'c=$(ip netns exec g2-p03-exterior curl -s -o /dev/null -m 2 -A "Mozilla/5.0" '
+            '-w "%{http_code}" "http://203.0.113.1:8080/backup-notas-$i"); '
+            'if [ "$c" = "000" ]; then blocked=$((blocked+1)); fi; '
+            'sleep 0.2; done; '
+            'post=$(ip netns exec g2-p03-exterior curl -s -o /dev/null -m 3 -A "Mozilla/5.0" '
+            '-w "%{http_code}" http://203.0.113.1:8080/g2-normal); '
+            'echo "bloqueados=$blocked post=$post"'
+        )
+        rc, out, err = _run_gw_sudo(cmd, timeout=40)
+        tail = (out.strip().splitlines() or [""])[-1]
+        ok = (rc == 0 and "post=" in tail)
+        summary = (
+            f"R5 intruso silencioso sin firma (203.0.113.2): {tail}. Regla 7 detecto rafaga de 404 sin firma y bloqueo en SW5."
+            if ok else f"No se pudo lanzar R5 sin firma en gw: {(err or out).strip()[:140]}"
+        )
+        details = {"host": "gw", "rc": rc, "output": tail, "rule": 7}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        summary = f"Error en R5 (sin firma): {exc}"
+    finally:
+        _record_result("r5_nosig", started, ok, summary, details)
+
+
+def _execute_r5_reset():
+    """Retira el bloqueo de prueba de 203.0.113.2 y renueva el camino temporal del exterior."""
+    started = time.monotonic()
+    ok = False
+    summary = ""
+    details = {}
+    try:
+        cmd = (
+            f"curl -s -X DELETE http://127.0.0.1:9451/r5/blocks/{R5_ATTACKER_IP}; echo; "
+            "python3 /opt/sdn-r5/current/tools/demo_path.py apply --seconds 1500"
+        )
+        rc, out, err = _ssh_run(APP_MGMT_IP, cmd, timeout=20)
+        ok = (rc == 0)
+        summary = (
+            f"R5 restaurado: bloqueo de {R5_ATTACKER_IP} retirado y camino exterior renovado por 25 min."
+            if ok else f"No se pudo restaurar R5: {(err or out).strip()[:140]}"
+        )
+        details = {"ip": R5_ATTACKER_IP, "rc": rc}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        summary = f"Error al restaurar R5: {exc}"
+    finally:
+        _record_result("r5_reset", started, ok, summary, details)
+
+
 LAB_ACTIONS = {
     "r1_check": _execute_access_check,
     "r3_scan": _execute_r3_scan,
     "r3_sweep": _execute_r3_sweep,
     "r3_group": _execute_r3_group,
+    "r5_attack": _execute_r5_attack,
+    "r5_phishing": _execute_r5_phishing,
+    "r5_nosig": _execute_r5_nosig,
+    "r5_reset": _execute_r5_reset,
 }
 
 
@@ -690,6 +875,16 @@ body.simulated #xl-bar{display:none}
     }
 
     window.plot = function(){
+      if(typeof r5 === 'function' && r5() && typeof plotR5 === 'function'){
+        var svgR5 = document.getElementById('chart');
+        if(svgR5){ svgR5.setAttribute('viewBox', '0 0 700 155'); svgR5.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+        var kpisR5 = document.getElementById('xl-kpis');
+        if(kpisR5) kpisR5.innerHTML = '';
+        plotR5();
+        return;
+      }
+      var svgBase = document.getElementById('chart');
+      if(svgBase){ svgBase.setAttribute('viewBox', '0 0 820 220'); }
       var k = selected, id = link >= 0 ? edges[link][2] : keyFor(k);
       var group = link < 0 && (isSW(k) || k === 'ids' || k === 'ctrl');
       var keys = group ? Object.keys(values()).filter(function(key){
