@@ -136,8 +136,9 @@ def mobile_result(last, evidence):
     return {
         "name": "Resultado del VNRT", "live": True, "date": last.get("ts"),
         "outcome": evidence.get("summary", "Ejecución terminada. Detección y mitigación sin confirmar."),
-        "reaction": f"{reaction:g} s de la alerta a la regla verificada" if number(reaction)
-                    else "Sin tiempo de mitigación confirmado",
+        "reaction": evidence.get("reaction")
+                    or (f"{reaction:g} s de la alerta a la regla verificada" if number(reaction)
+                        else "Sin tiempo de mitigación confirmado"),
         "execution_time": f"{duration:g} s de ejecución" if number(duration) else "Tiempo de ejecución no disponible",
         "verification": {"checked_at": evidence.get("checked_at"), "checks": evidence.get("checks", {
             "execution": "Completada" if last.get("ok") is True else "Terminó con error",

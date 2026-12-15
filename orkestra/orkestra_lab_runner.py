@@ -319,7 +319,7 @@ def _r4_open_path():
     return True, "H2 autenticado en el portal; el camino al LMS quedó abierto."
 
 
-def _record_result(action, started, ok, summary, details=None):
+def _record_result(action, started, ok, summary, details=None, defense=None):
     finished_at = time.time()
     elapsed = max(0.0, time.monotonic() - started)
     with _lock:
@@ -334,6 +334,7 @@ def _record_result(action, started, ok, summary, details=None):
             "finished_at": finished_at,
             "summary": summary,
             "details": details or {},
+            "defense": defense,
         }
 
 
@@ -497,6 +498,52 @@ def _r4_active_rules():
     return names
 
 
+def _r4_defense(ok, summary, nuevas, rules):
+    """Evidencia defensiva de R4 para la tarjeta del visitante (misma forma que R3).
+
+    Solo afirma mitigación cuando hay una regla g2-r4-* instalada por R4. No inventa
+    un tiempo numérico: R4 no emite una alerta discreta como Suricata, así que se
+    describe la reacción en texto en vez de un cronómetro.
+    """
+    if nuevas:
+        detection = "Confirmada en R4"
+        mitigation = f"R4 instaló {', '.join(nuevas)} en SW2"
+        reaction = "R4 detectó la sobrecarga y bloqueó a H2 en SW2"
+        state = "active"
+    elif rules:
+        detection = "Confirmada en R4"
+        mitigation = f"R4 mantiene {', '.join(rules)} sobre H2"
+        reaction = "R4 ya tenía el bloqueo activo sobre H2"
+        state = "active"
+    else:
+        detection = "Sin confirmar"
+        mitigation = "Sin confirmar"
+        reaction = "R4 no instaló bloqueo en el plazo"
+        state = "unconfirmed"
+    return {
+        "state": state,
+        "checked_at": time.time(),
+        "reaction": reaction,
+        "reaction_s": None,
+        "summary": summary,
+        "checks": {
+            "execution": "Completada" if ok else "Terminó con error",
+            "detection": detection,
+            "mitigation": mitigation,
+        },
+    }
+
+
+def _r4_defense_error(note):
+    """Evidencia cuando la prueba no llegó a ejecutarse (login/flood fallido)."""
+    return {
+        "state": "unavailable", "checked_at": time.time(),
+        "reaction": "No se pudo iniciar la carga", "reaction_s": None, "summary": note,
+        "checks": {"execution": "Terminó con error",
+                   "detection": "No ejecutado", "mitigation": "No ejecutado"},
+    }
+
+
 def _r4_overload(action, duration, workers, target_pps, label):
     """Sobrecarga real de R4: auto-login de H2 + tormenta TCP/443 acotada, y luego
     reporta la mitigacion que instalo R4. No deja nada permanente (las reglas de R4
@@ -504,7 +551,8 @@ def _r4_overload(action, duration, workers, target_pps, label):
     started = time.monotonic()
     opened, note = _r4_open_path()
     if not opened:
-        _record_result(action, started, False, note, {"stage": "login"})
+        _record_result(action, started, False, note, {"stage": "login"},
+                       defense=_r4_defense_error(note))
         return
     before = _r4_active_rules()
     script = _R4_FLOOD_SRC.format(
@@ -515,8 +563,9 @@ def _r4_overload(action, duration, workers, target_pps, label):
             HOST_MAP["h2"]["mgmt"], "python3 -", timeout=duration + 30, stdin_text=script
         )
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
-        _record_result(action, started, False,
-                       f"No se pudo generar la carga desde H2: {exc}", {"stage": "flood"})
+        note = f"No se pudo generar la carga desde H2: {exc}"
+        _record_result(action, started, False, note, {"stage": "flood"},
+                       defense=_r4_defense_error(note))
         return
     gen = (out.strip().splitlines() or [""])[-1]
     rules = _r4_active_rules()
@@ -535,7 +584,8 @@ def _r4_overload(action, duration, workers, target_pps, label):
                    "Revisa el daemon sdn-r4 o el umbral.")
     _record_result(action, started, ok, summary,
                    {"host": "h2", "target": "h5", "destino": f"{LMS_DATA_IP}:443",
-                    "generador": gen, "reglas_r4": nuevas or rules})
+                    "generador": gen, "reglas_r4": nuevas or rules},
+                   defense=_r4_defense(ok, summary, nuevas, rules))
 
 
 def _execute_r4_bulk():
@@ -1201,6 +1251,11 @@ class LabHandler(BaseHTTPRequestHandler):
                         snapshot = dict(R3_MONITOR.cache)
                 if not payload["running"]:
                     payload["defense"] = assess_r3_result(last, snapshot)
+            elif str(payload.get("action") or last.get("action", "")).startswith("r4_"):
+                # La sobrecarga de R4 ya dejó su evidencia (la regla que instaló R4)
+                # en el resultado; se expone sin volver a consultar al controlador.
+                if not payload["running"] and isinstance(last.get("defense"), dict):
+                    payload["defense"] = last["defense"]
             return self._send_json(200, payload)
 
         if self.path in ("/", "/index.html"):

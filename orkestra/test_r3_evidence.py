@@ -168,6 +168,39 @@ class ReadOnlyStatusTests(unittest.TestCase):
         self.assertNotIn("detalles internos", json.dumps(result))
         self.assertIn("Sin tiempo", result["reaction"])
 
+    def test_live_r4_result_confirms_mitigation_from_defense(self):
+        # La sobrecarga de R4 trae su propia evidencia (la regla que instaló R4).
+        # La tarjeta debe confirmar detección y mitigación, con el texto de R4.
+        import sala_movil as mobile
+        with patch.object(mobile.threading, "Thread"):
+            manager = mobile.Manager("http://fixture.invalid")
+        http = Mock()
+        resumen = "Carga pesada: H2 sobrecargó el LMS. R4 lo detectó y mitigó a H2."
+        status = {"running": False, "last_result": {
+            "action": "r4_bulk", "ok": True, "elapsed_s": 15.8, "summary": resumen},
+            "defense": {"state": "active", "checked_at": 123, "reaction_s": None,
+                        "reaction": "R4 detectó la sobrecarga y bloqueó a H2 en SW2",
+                        "summary": resumen,
+                        "checks": {"execution": "Completada", "detection": "Confirmada en R4",
+                                   "mitigation": "R4 instaló g2-r4-drop-h2-h5-all en SW2"}}}
+        http.open.side_effect = [io.BytesIO(b"{}"), io.BytesIO(json.dumps(status).encode())]
+        with patch.object(mobile.time, "sleep"):
+            result = manager._launch(http, "r4_bulk")
+        self.assertEqual(result["reaction"], "R4 detectó la sobrecarga y bloqueó a H2 en SW2")
+        self.assertEqual(result["verification"]["checks"]["detection"], "Confirmada en R4")
+        self.assertIn("g2-r4-drop-h2-h5-all", result["verification"]["checks"]["mitigation"])
+
+    def test_r4_defense_depends_on_an_installed_rule(self):
+        import orkestra_lab_runner as runner
+        con = runner._r4_defense(True, "resumen", ["g2-r4-drop-h2-h5-all"], ["g2-r4-drop-h2-h5-all"])
+        self.assertEqual(con["state"], "active")
+        self.assertEqual(con["checks"]["detection"], "Confirmada en R4")
+        self.assertIn("g2-r4-drop-h2-h5-all", con["checks"]["mitigation"])
+        sin = runner._r4_defense(False, "resumen", [], [])
+        self.assertEqual(sin["state"], "unconfirmed")
+        self.assertEqual(sin["checks"]["detection"], "Sin confirmar")
+        self.assertEqual(sin["checks"]["mitigation"], "Sin confirmar")
+
     def test_recorded_execution_has_full_timestamps(self):
         import orkestra_lab_runner as runner
         state = copy.deepcopy(runner._state)
