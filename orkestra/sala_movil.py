@@ -383,7 +383,9 @@ class Room:
 
     @staticmethod
     def _manual_start(ticket):
-        return ticket.live and ticket.case in CASE_ACTIONS
+        # El ataque real arranca solo cuando el visitante elige el reto;
+        # ya no requiere que el expositor lo confirme desde la laptop.
+        return False
 
     def _eta(self, target, now):
         ends = [max(0,t.started+self._span(t)-now) for t in self.running]

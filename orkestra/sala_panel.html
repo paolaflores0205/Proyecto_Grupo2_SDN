@@ -331,7 +331,7 @@
   }
   const automatic=automaticRound(round)
   by('guidance').hidden=!round?.guided||automatic&&(round.live||round.phase!=='running')
-  by('begin').hidden=automatic||round?.phase!=='preparation'
+  by('begin').hidden=true  // "Comenzar prueba" retirado: el ataque real arranca solo
   by('pause').hidden=by('next-step').hidden=!round||round.live||round.phase!=='running'
   by('pause').textContent=round?.paused?'Reanudar explicación':'Pausar explicación'
   by('finish').hidden=automatic||round?.phase!=='review'

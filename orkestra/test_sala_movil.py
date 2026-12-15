@@ -53,25 +53,23 @@ class GuidedPresentationTests(unittest.TestCase):
     def test_live_result_preserves_measurement_without_replay(self):
         self.room.set_live(True)
         self.choose()
-        self.assertIsNone(self.room.claim_launch())
-        self.control("begin")
-        uid, _ = self.room.claim_launch()
+        # El ataque real arranca solo: no hace falta que el expositor confirme.
+        uid, action = self.room.claim_launch()
+        self.assertEqual(action, "r3_scan")
         measured = {"name": "Resultado", "outcome": "Confirmado",
                     "reaction": "0.8 s", "live": True}
         self.room.complete_launch(uid, measured)
-        review = self.room.presenter()["round"]
-        self.assertEqual(review["phase"], "review")
-        self.assertEqual(review["result"], measured)
-        self.assertEqual(self.room.presentation(review["id"], "pause")[0], 409)
+        data = self.room.request(mobile.LOCAL, self.token, "/movil/estado", {})[1]
+        self.assertEqual(data["result"], measured)
+        self.assertEqual(self.room.played, 1)
 
     def test_live_timeout_does_not_claim_historical_success(self):
         self.room.set_live(True)
         self.choose()
-        self.control("begin")
+        self.room.claim_launch()  # arranca solo; nadie confirma el resultado real
         self.now = mobile.LIVE_ROUND_TTL
-        review = self.room.presenter()["round"]
-        self.assertEqual(review["phase"], "review")
-        self.assertIn("Sin resultado confirmado", review["result"]["outcome"])
+        data = self.room.request(mobile.LOCAL, self.token, "/movil/estado", {})[1]
+        self.assertIn("Sin resultado confirmado", data["result"]["outcome"])
 
     def test_two_visitors_share_one_guided_group_round_and_result(self):
         self.room.set_live(True)
@@ -86,9 +84,8 @@ class GuidedPresentationTests(unittest.TestCase):
                                           {"case": "r3group"})[0], 409)
         self.room.request(other_ip, second, "/movil/elegir", {"case": "r3group"})
         self.assertEqual(set(self.room.active.players), {self.token, second})
-        uid = self.room.presenter()["round"]["id"]
-        self.assertEqual(self.room.presenter()["round"]["phase"], "preparation")
-        self.control("begin")
+        # Con los dos equipos listos arranca solo, sin confirmacion del expositor.
+        self.assertEqual(self.room.presenter()["round"]["phase"], "running")
         self.assertEqual(self.room.claim_launch(), (self.room.active.uid, "r3_group"))
         self.assertIsNone(self.room.claim_launch())
         # Solo se inyecta un resultado de prueba en el estado local.
@@ -98,10 +95,7 @@ class GuidedPresentationTests(unittest.TestCase):
         for ip, token in ((mobile.LOCAL, self.token), (other_ip, second)):
             status, data = self.room.request(ip, token, "/movil/estado", {})
             self.assertEqual(status, 200)
-            self.assertEqual(data["round"]["id"], uid)
-            self.assertEqual(data["round"]["phase"], "review")
             self.assertEqual(data["result"], result)
-        self.control("finish")
         self.assertEqual(self.room.played, 1)
 
 
