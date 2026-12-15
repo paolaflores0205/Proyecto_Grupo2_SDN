@@ -31,6 +31,8 @@ LOCAL_LAB_HTML = BASE_DIR / "lab.html"
 UPSTREAM = "http://127.0.0.1:8765"
 LISTEN_HOST = "127.0.0.1"
 LISTEN_PORT = 8766
+from motor_stand import Engine
+R4_ENGINE = Engine()
 EXPO = Manager(UPSTREAM)
 R3_MONITOR = R3Monitor()
 R5_MONITOR = Monitor()
@@ -981,7 +983,10 @@ class LabHandler(BaseHTTPRequestHandler):
             return self._send_json(200, R5_MONITOR.read())
 
         if self.path == "/expo/status":
-            return self._send_json(200, EXPO.status())
+            status = EXPO.status()
+            if any(r.get("probe") and r.get("dest") in ("h4","h5") for r in status.get("rounds", [])):
+                status["engine"] = R4_ENGINE.current()
+            return self._send_json(200, status)
         if self.path == "/expo/qr.svg":
             body = EXPO.qr
             if not body:

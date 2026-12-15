@@ -25,7 +25,12 @@ ROOT = Path(__file__).resolve().parent
 PORT = 8767
 LOCAL = "127.0.0.1"
 DEFAULT_HOTSPOT = "192.168.137.1"
-CASES = ("r3", "r3sweep", "r3group", "r4meter", "r4", "r5")
+R4_LIMIT = 3
+PROBES = {"r4lms": ("lms", "Aula virtual", "h5"),
+          "r4notas": ("notas", "Notas", "h4"),
+          "r4portal": ("portal", "Portal", "app")}
+ARCHIVE = tuple(f"r4v0{i}" for i in range(1,6))
+CASES = ("r4normal", "r4mix", "r4repeat", "r3", "r3sweep", "r3group", "r4meter", "r4", "r5")
 CODE_TTL, PAIR_TTL, ROUND_TTL = 120, 25, 12
 IDLE_TTL, SESSION_TTL = 180, 900
 # En modo live, los retos de R3 lanzan ataques reales sobre el VNRT a traves del
@@ -42,7 +47,7 @@ def load_cases():
     html = (ROOT / "lab.html").read_text(encoding="utf-8")
     match = re.search(r'<script type="application/json" id="casos-orkestra">(.*?)</script>', html, re.S)
     records = json.loads(match[1])
-    return {key: records[key] for key in CASES}
+    return {key: records[key] for key in CASES + ARCHIVE}
 
 
 @dataclass
@@ -63,6 +68,13 @@ class Ticket:
     launched: bool = False
     outcome: dict | None = None
     uid: int = 0
+    origin: str = ""
+    query_at: float = 0
+    query_end: float = 0
+    prior: str = ""
+    evidence: str = ""
+    response: str = ""
+    finished: float | None = None
 
 
 class Room:
@@ -70,7 +82,14 @@ class Room:
 
     def __init__(self, host, records, clock=time.monotonic, browsers=None):
         self.clock = clock
-        self.host, self.records = host, records
+        self.host, self.records = host, dict(records)
+        self.samples = {}
+        self.clock_offset = 0.0
+        self.reserve_after = 0
+        if browsers:
+            for key, (_, name, _) in PROBES.items():
+                self.records[key] = {"name": name, "steps": [{"title": text} for text in
+                    ("Reservando equipo", "Consulta HTTPS", "Resultado del VNRT")]}
         self.preview = host == LOCAL
         self.lock = threading.Lock()
         self.closed = False
@@ -80,7 +99,8 @@ class Room:
         self.personal = {}
         self.live = False
         self._uid = 0
-        self.waiter = self.active = None
+        self.waiter = None
+        self.running = []
         self.queue = deque()
         self.played = 0
         self.serial = secrets.token_hex(6)
@@ -116,57 +136,220 @@ class Room:
         if self.waiter and now >= self.waiter.started + PAIR_TTL:
             self.players[self.waiter.players[0]].notice = "Se acabó el tiempo para formar equipo. Vuelve a intentarlo."
             self.waiter = None
-        if self.active and (now >= self.active.started + self._span(self.active)
-                            or (self.active.live and self.active.outcome is not None)):
-            case = self.active.case
-            data = self.records[case]
-            outcome = self.active.outcome
-            for token in self.active.players:
-                self.players[token].result = outcome or {
+        for ticket in self.running.copy():
+            if ticket.case in PROBES and (ticket.finished is None or now < ticket.finished+5):
+                continue
+            if now-ticket.started < self._span(ticket) and not (ticket.live and ticket.outcome is not None):
+                continue
+            data = self.records[ticket.case]
+            if ticket.case in PROBES:
+                ticket.outcome["outcome"] = self._observation(ticket)
+            for token in ticket.players:
+                self.players[token].result = ticket.outcome or {
                     "name": data["name"], "outcome": data["outcome"],
                     "reaction": data["reaction"], "date": data.get("date"),
                 }
+                self.players[token].result = dict(self.players[token].result, turn=ticket.uid)
             self.played += 1
-            self.active = None
-        while not self.active and self.queue:
-            self.active = self.queue.popleft()
-            if any(now-self.players[token].seen > 45 for token in self.active.players):
-                for token in self.active.players:
+            self.running.remove(ticket)
+        # Only independent R4 turns can overlap. Never skip the queue head.
+        while self.queue:
+            ticket = self.queue[0]
+            if self.running and (len(self.running)>=R4_LIMIT or
+                                 not self._parallel(ticket) or not self._parallel(self.active)):
+                break
+            if (ticket.case in PROBES and now-self.players[ticket.players[0]].seen <= 45
+                    and (now < self.reserve_after or not self.browsers.status()["available"])
+                    and not self.browsers.status(ticket.players[0])["host"]):
+                break
+            self.queue.popleft()
+            if any(now-self.players[token].seen > 45 for token in ticket.players):
+                for token in ticket.players:
                     self.players[token].notice = "Turno liberado por desconexión. Puedes volver a elegir."
-                self.active = None
                 continue
-            self.active.started = now
+            ticket.started = now
+            self.running.append(ticket)
+            if ticket.case in PROBES:
+                threading.Thread(target=self._probe, args=(ticket,), daemon=True).start()
             if not self.preview:
-                for token in self.active.players:
+                for token in ticket.players:
                     self.personal[self.players[token].ip] = now + 2*ROUND_TTL
         for token, player in list(self.players.items()):
             if now - player.seen > SESSION_TTL and not self._ticket(token):
                 del self.players[token]
         self.personal = {ip: end for ip, end in self.personal.items() if end > now}
 
+    def _probe(self, ticket):
+        target, name, _ = PROBES[ticket.case]
+        token = ticket.players[0]
+        temporary = retry = False
+        result = "No se pudo consultar el VNRT"
+        try:
+            state = self.browsers.status(token)
+            if not state["host"]:
+                token = "probe-" + secrets.token_hex(16)
+                status, data = self.browsers.request(token, "claim", {})
+                if status != 200:
+                    retry = status == 409
+                    result = "Reserva no confirmada"
+                    return
+                temporary = True
+                state = data["browser"]
+            with self.lock:
+                if self.closed or ticket not in self.running:
+                    return
+                ticket.origin = state["host"]
+                ticket.query_at = time.time()
+                ticket.prior = self._measure(ticket, ticket.query_at+self.clock_offset)
+            status, data = self.browsers.request(token, "fetch", {"target": target})
+            if status == 200:
+                code = data["http_code"]
+                result = (f"HTTP {code}" if code else "Sin respuesta HTTP") + f" · {data['latency_ms']} ms"
+            elif status == 409:
+                result = "Equipo ocupado o reserva vencida"
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError):
+            result = "Consulta interrumpida"
+        finally:
+            with self.lock:
+                ticket.query_end = time.time()
+                ticket.response = result
+            try:
+                if temporary:
+                    self.browsers.request(token, "release", {})
+            finally:
+                with self.lock:
+                    if retry and not self.closed and ticket in self.running:
+                        self.running.remove(ticket)
+                        ticket.response = ""
+                        self.reserve_after = self.clock()+5
+                        index = next((i for i,t in enumerate(self.queue) if t.uid > ticket.uid), len(self.queue))
+                        self.queue.insert(index, ticket)
+                        return
+                    ticket.finished = self.clock()
+                    ticket.outcome = {"name": name, "probe": True, "reaction": result,
+                                      "outcome": self._observation(ticket)}
+
+    def _observation(self, ticket):
+        host = ticket.origin.lower()
+        destination = PROBES[ticket.case][2]
+        text = (ticket.origin or "Sin equipo") + " → " + destination.upper()
+        stamp, ports = self.samples.get("ports", (0, {}))
+        port = {"h1":"2.3", "h2":"2.4", "h3":"2.5"}.get(host)
+        if port and -4 <= time.time()+self.clock_offset-stamp <= 20 and port in ports:
+            rx, tx = ports[port]
+            text += f" · SW2 P{port[-1]} total ↑ {rx*8/1e6:.3f} ↓ {tx*8/1e6:.3f} Mb/s"
+        if not host:
+            return "Buscando equipo disponible"
+        if destination == "app":
+            return text + " · Control de conectividad"
+        now = time.time()+self.clock_offset
+        current = self._measure(ticket, now)
+        text += " · R4 antes: " + ticket.prior + " · Ahora: " + current
+        stamp, events = self.samples.get("events", (0, None))
+        if events is not None and -4 <= now-stamp <= 20 and stamp >= ticket.query_at+self.clock_offset:
+            # Event times have second precision. Do not attribute a boundary event
+            # or a later visitor's activity to this HTTPS request.
+            end = min(now, ticket.query_end+self.clock_offset+4 if ticket.query_end else now)
+            matched = [r for r in events if r[2:4] == [host,destination]
+                       and int(ticket.query_at+self.clock_offset) <= r[0] <= end]
+            names = {"detect":"detección", "meter":"METER", "mitigate":"DROP",
+                     "mitigate_l7":"mitigación L7", "escalate":"escalamiento",
+                     "expire":"expiración", "manual_unblock":"retiro manual"}
+            labels = []
+            for ts, kind, _, _, verified, _ in sorted(matched, key=lambda r:r[0]):
+                label = names[kind]
+                if kind in ("meter", "mitigate", "mitigate_l7"):
+                    label += " verificado" if verified else " sin confirmar"
+                if ts == int(ticket.query_at+self.clock_offset):
+                    label += " (mismo segundo de inicio)"
+                if label not in labels:
+                    labels.append(label)
+            if labels:
+                ticket.evidence = "Eventos del par · " + " / ".join(labels)
+            elif not ticket.evidence and ticket.query_end and stamp >= ticket.query_end+self.clock_offset:
+                ticket.evidence = "Sin evento nuevo visible para este par"
+        return text + " · " + (ticket.evidence or "Sin historial actualizado para esta consulta")
+
+    def _measure(self, ticket, now):
+        at, rows = self.samples.get("defense", (0, None))
+        if rows is None or not -4 <= now-at <= 20:
+            return "sin lectura reciente"
+        return next((action.upper() for src, dst, action, left in rows
+                     if src == ticket.origin.lower() and dst == PROBES[ticket.case][2]
+                     and left > max(0,now-at)), "sin medida reportada")
+
+    def ingest_detector(self, detector):
+        if not isinstance(detector,dict) or not isinstance(detector.get("history"),list):
+            return
+        stamp = detector.get("at")
+        if not isinstance(stamp,(int,float)) or not math.isfinite(stamp):
+            return
+        events = [r for r in detector["history"][:60] if isinstance(r,list) and len(r)==6
+                  and type(r[0]) is int and type(r[4]) is bool and r[1] in
+                  ("detect","meter","mitigate","mitigate_l7","escalate","expire","manual_unblock")]
+        with self.lock:
+            self.samples["events"] = stamp, events
+
+    @property
+    def active(self):
+        return self.running[0] if self.running else None
+
+    @staticmethod
+    def _parallel(ticket):
+        return not ticket.live and ticket.case.startswith("r4")
+
+    def _eta(self, target, now):
+        ends = [max(0,t.started+self._span(t)-now) for t in self.running]
+        parallel = bool(self.running and self._parallel(self.active))
+        start = 0
+        for t in self.queue:
+            if ends and (not parallel or not self._parallel(t)):
+                start = max(ends)
+                ends.clear()
+            elif len(ends)>=R4_LIMIT:
+                start = min(ends)
+                ends = [end for end in ends if end>start]
+            if t is target:
+                return math.ceil(start)
+            ends.append(start+self._span(t))
+            parallel = self._parallel(t)
+        return 0
+
     def _ticket(self, token):
-        return next((t for t in (self.waiter, self.active, *self.queue)
+        return next((t for t in (self.waiter, *self.running, *self.queue)
                      if t and token in t.players), None)
 
     def _aliases(self, ticket):
         return " + ".join(self.players[t].alias for t in ticket.players)
 
-    def _common(self, now):
+    def _round(self, ticket, now):
         current = None
-        if self.active:
-            case = self.active.case
+        if ticket:
+            case = ticket.case
             data = self.records[case]
-            span = self._span(self.active)
-            age = now - self.active.started
+            span = self._span(ticket)
+            age = now - ticket.started
             step = min(len(data["steps"]) - 1, int(age * len(data["steps"]) / span))
             current = {
-                "visitor": self._aliases(self.active),
-                "id": f"{self.serial}-{self.played}", "case": case, "name": data["name"],
+                "visitor": self._aliases(ticket), "archive": data.get("archive"),
+                "id": f"{self.serial}-{ticket.uid}", "case": case, "name": data["name"],
                 "step": step, "steps": len(data["steps"]), "title": data["steps"][step]["title"],
                 "detail": data["steps"][step].get("detail", ""),
-                "left": math.ceil(span - age), "live": self.active.live,
-                "simulated": bool(data.get("simulated")) and not self.active.live,
+                "left": math.ceil(span - age), "live": ticket.live,
+                "simulated": bool(data.get("simulated")) and not ticket.live,
             }
+            if case in PROBES:
+                index = 2 if ticket.response else 1 if ticket.origin else 0
+                current.update(probe=True, step=index, title=ticket.response or data["steps"][index]["title"],
+                               detail=self._observation(ticket), origin=ticket.origin, dest=PROBES[case][2],
+                               left=max(0, math.ceil(max(ticket.started+span, (ticket.finished or 0)+5)-now)))
+            item = data["steps"][step]
+            if data.get("simulated") and "passed" in item:
+                current["rates"] = [item["h1"] + item["h2"], item["passed"]]
+        return current
+
+    def _common(self, now, ticket=None):
+        current = self._round(ticket if ticket in self.running else self.active, now)
         return {
             "round": current, "queued": len(self.queue), "played": self.played, "live": self.live,
             "pair": math.ceil(self.waiter.started + PAIR_TTL - now) if self.waiter else 0,
@@ -181,7 +364,8 @@ class Room:
             self.heartbeat = now
             self._advance(now)
             return {
-                **self._common(now), "mode": "preview" if self.preview else "hotspot",
+                **self._common(now), "rounds": [self._round(t,now) for t in self.running],
+                "limit": R4_LIMIT, "mode": "preview" if self.preview else "hotspot",
                 "upcoming": [self._aliases(t)+" · "+self.records[t.case]["name"] for t in list(self.queue)[:3]],
                 "url": f"http://{self.host}:{PORT}/movil", "code": self.code,
                 "rotate": math.ceil(self.next_code - now),
@@ -211,7 +395,8 @@ class Room:
         return 200, {"token": token}
 
     def _choose(self, token, case, now):
-        if case not in CASES:
+        if (not isinstance(case, str) or case not in self.records or
+                (self.browsers and case.startswith("r4") and case not in PROBES and case not in ARCHIVE)):
             return 400, {"error": "Elige uno de los retos de la pantalla."}
         player = self.players[token]
         if self._ticket(token) or self.personal.get(player.ip, 0) > now:
@@ -280,7 +465,7 @@ class Room:
                     return error
             elif path == "/movil/cancelar" and not body:
                 target = self._ticket(token)
-                if not target or target is self.active:
+                if not target or target in self.running:
                     return 409, {"error": "Este turno ya no está en espera."}
                 if target is self.waiter:
                     self.waiter = None
@@ -296,16 +481,15 @@ class Room:
             if ticket:
                 if ticket is self.waiter:
                     state = "pair"
-                elif ticket is self.active:
+                elif ticket in self.running:
                     state = "play"
                 else:
                     state, position = "queue", self.queue.index(ticket) + 1
             return 200, {
-                **self._common(now), "state": state, "position": position,
+                **self._common(now,ticket), "state": state, "position": position,
                 "choice": self.records[ticket.case]["name"] if ticket else None,
                 "visitor": player.alias,
-                "eta": (max(0, math.ceil(self.active.started+self._span(self.active)-now))+
-                        (position-1)*REPLAY_TTL) if position and self.active else 0,
+                "eta": self._eta(ticket,now) if position else 0,
                 "pending": [],
                 "wait": max(0, math.ceil(self.personal.get(ip, 0) - now)),
                 "cooldowns": {},
@@ -570,7 +754,8 @@ class Manager:
                 server.room.closed = True
                 server.room.players.clear()
                 server.room.queue.clear()
-                server.room.waiter = server.room.active = None
+                server.room.waiter = None
+                server.room.running.clear()
             self.browsers.close()
             server.shutdown()
             server.server_close()
@@ -625,11 +810,27 @@ class Manager:
                 return
             try:
                 net = read("/api/map")
-                count, age = switch_sample(net, time.time())
+                remote = net.get("now")
+                if isinstance(remote,(float,int)) and math.isfinite(remote):
+                    with room.lock:
+                        room.clock_offset = remote - time.time()
+                room.ingest_detector(net.get("detector"))
+                count, age = switch_sample(net, time.time()+room.clock_offset)
                 if count:
                     with room.lock:
                         room.switches, room.sampled = count, time.monotonic() - age
-                    history, age = history_sample(net, read("/api/live"), time.time())
+                        room.samples["ports"] = (net["ports"]["at"], {
+                            k: v[:2] for k,v in net["ports"]["values"].items()
+                            if k in ("2.3", "2.4", "2.5") and isinstance(v,list) and len(v)>=2
+                            and all(type(x) in (int,float) and math.isfinite(x) and x>=0 for x in v[:2])})
+                    live = read("/api/live")
+                    rows = live.get("defense")
+                    if isinstance(rows, list) and isinstance(live.get("at"), (int, float)):
+                        with room.lock:
+                            room.samples["defense"] = (live["at"], [row for row in rows
+                                if isinstance(row, list) and len(row)==4 and row[2] in ("meter","drop")
+                                and isinstance(row[3], (int, float))])
+                    history, age = history_sample(net, live, time.time()+room.clock_offset)
                     with room.lock:
                         room.history, room.history_at = history, time.monotonic() - age
             except (OSError, HTTPException, ValueError, AttributeError, TypeError, OverflowError):

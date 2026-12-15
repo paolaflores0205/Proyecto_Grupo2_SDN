@@ -109,7 +109,7 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
   <button id="back" class="back" hidden>← Volver al menú</button>
   <div id="turn" class="box" aria-live="polite" hidden>
    <small class="green" id="kind"></small><h2 id="turn-title"></h2>
-   <div id="progress" hidden></div><p id="turn-body"></p>
+   <div id="progress" hidden></div><p id="turn-body"></p><div id="turn-rates" class="green" hidden></div>
    <button id="cancel" hidden>Dejar de esperar</button>
   </div>
   <div id="result" class="box" aria-live="polite" hidden>
@@ -117,14 +117,14 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
    <div id="metric"></div><p id="outcome"></p><p id="source"></p>
   </div>
   <div id="intro" class="box" hidden>
-   <small class="green">Vas a lanzar este ataque</small><h2 id="intro-name"></h2>
+   <small id="intro-type" class="green">Tu próximo reto</small><h2 id="intro-name"></h2>
    <p class="intro-label">🎯 Qué se busca mostrar</p><p id="intro-que"></p>
    <p class="intro-label">🛡️ Cómo se defiende la red</p><p id="intro-defensa"></p>
-   <button id="intro-start" class="primary">Empezar ataque</button>
+   <p id="intro-host" hidden style="border-left:3px solid var(--sea);padding:8px 12px;background:#10293b"></p><button id="intro-start" class="primary">Empezar ataque</button>
   </div>
   <div id="chooser">
    <h1 id="question">Elige qué hacer</h1>
-   <p id="lead">Mira la pantalla grande cuando empiece tu turno.</p>
+   <p id="lead">Sigue tu reto aquí. El expositor puede mostrarlo en el mapa.</p>
    <div id="current" hidden></div>
    <div id="options">
     <button class="choice group" data-group="user" aria-expanded="false" aria-controls="g-user">
@@ -152,9 +152,16 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
       <span class="ico duo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 5 0 0 1 12 0v2m0-15a3 3 0 0 1 0 6m3 3q4 1 4 6"/></svg></span>
       <span><strong>En equipo</strong><span>Juega con otra persona</span></span>
      </button>
-     <p class="subhead">R4 · Sobrecarga de la red</p>
-     <button class="choice" data-case="r4meter"><span class="ico traffic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-9 2 2h3"/></svg></span><span><strong>Carga pesada</strong><span>Simulación · Limitar la velocidad</span></span></button>
-     <button class="choice" data-case="r4"><span class="ico traffic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-9 2 2h3"/></svg></span><span><strong>Ráfaga de tráfico</strong><span>Registro del VNRT · Bloquear</span></span></button>
+     <p class="subhead">R4 · Consultas reales del VNRT</p>
+     <button class="choice" data-case="r4portal"><span class="ico">↗</span><span><strong>Portal</strong><span>Control de conectividad · HTTPS</span></span></button>
+     <button class="choice" data-case="r4lms"><span class="ico">↗</span><span><strong>Aula virtual</strong><span>H5 · Consultar disponibilidad y estado R4</span></span></button>
+     <button class="choice" data-case="r4notas"><span class="ico">↗</span><span><strong>Notas</strong><span>H4 · Consultar disponibilidad y estado R4</span></span></button>
+     <p class="subhead">R4 · Pruebas anteriores del VNRT · 09/12/2026</p>
+     <button class="choice" data-case="r4v01"><span class="ico">01</span><span><strong>Sobrecarga legítima</strong><span>¿Una descarga grande tiene que cortar el servicio?</span></span></button>
+     <button class="choice" data-case="r4v02"><span class="ico">02</span><span><strong>Ataque de paquetes pequeños</strong><span>¿Puede haber riesgo con poco caudal?</span></span></button>
+     <button class="choice" data-case="r4v03"><span class="ico">03</span><span><strong>El rol cambia la decisión</strong><span>¿Qué cambia si quien transfiere es visitante?</span></span></button>
+     <button class="choice" data-case="r4v04"><span class="ico">04</span><span><strong>Alerta de aplicación L7</strong><span>¿Qué pasa si Suricata alerta con la gráfica en cero?</span></span></button>
+     <button class="choice" data-case="r4v05"><span class="ico">05</span><span><strong>Recuperación de la red</strong><span>¿Qué queda cuando termina el bloqueo?</span></span></button>
     </div>
     <button class="choice group" data-group="externos" aria-expanded="false" aria-controls="g-externos">
      <span class="ico gate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>
@@ -212,14 +219,32 @@ for(const g of groups)g.onclick=()=>{
 }
 let hadSeat=false,hadPair=false // para abrir una seccion solo cuando algo cambia, sin pelear con el usuario
 let last=null,dismiss='',pendingCase='' // ultimo estado, vista cerrada y ataque elegido pendiente de empezar
-const NAMES={r3:'Exploración interna',r3sweep:'Barrido de equipos',r3group:'En equipo',r4meter:'Carga pesada',r4:'Ráfaga de tráfico',r5:'El guardia de la entrada'}
+const NAMES={r4portal:'Portal',r4lms:'Aula virtual',r4notas:'Notas',r4normal:'Navegación normal',r4mix:'Dos clientes, un servicio',r4repeat:'Reincidencia',r3:'Exploración interna',r3sweep:'Barrido de equipos',r3group:'En equipo',r4meter:'Carga pesada',r4:'Ráfaga de tráfico',r5:'El guardia de la entrada'}
 const INFO={
+ r4normal:{que:'H1 consulta el aula virtual.',defensa:'El tráfico autorizado sigue su ruta sin limitaciones.'},
+ r4mix:{que:'H1 estudia mientras H2 realiza una transferencia grande.',defensa:'El límite de 5 Mb/s se aplica solo a H2. H1 conserva sus 2 Mb/s.'},
+ r4repeat:{que:'El mismo equipo vuelve a presentar actividad anómala.',defensa:'El perfil de exposición aplica de nuevo 60 s de bloqueo. La secuencia comprime el tiempo.'},
  r3:{que:'Un equipo de adentro "toca muchas puertas" de otra máquina para ver cuáles están abiertas.',defensa:'Las cámaras internas (R3) detectan el sondeo y la red bloquea a ese equipo por unos segundos, sin afectar a los demás.'},
  r3sweep:{que:'Un equipo revisa varias máquinas de la red una tras otra, como probando todas las puertas de un pasillo.',defensa:'R3 nota que un mismo equipo toca demasiados vecinos en poco tiempo y lo aísla temporalmente.'},
  r3group:{que:'Dos personas atacan el mismo servicio a la vez, como una multitud empujando una sola puerta.',defensa:'R3 descubre que varios se pusieron de acuerdo contra un mismo destino y corta ese tráfico coordinado.'},
  r4meter:{que:'Un equipo manda muchísimos datos para saturar la red, como abrir todos los caños a la vez.',defensa:'R4 le pone un límite de velocidad para que no tape el paso a los demás.'},
  r4:{que:'Un equipo dispara ráfagas de paquetes muy pequeños para ahogar la red.',defensa:'R4 detecta la ráfaga y descarta ese tráfico abusivo, dejando pasar el normal.'},
  r5:{que:'Un atacante desde Internet intenta colarse a nuestros servicios desde afuera.',defensa:'El guardia de la entrada (R5) reconoce la herramienta de ataque en la puerta y la bloquea antes de que entre.'},
+}
+INFO.r4portal={que:'El equipo del laboratorio abrirá la página de inicio del portal por HTTPS y medirá cuánto tarda en responder.',defensa:'Es una referencia de conectividad. R4 protege Aula virtual y Notas. El portal no tiene puntaje de R4.'}
+INFO.r4lms={que:'Tu equipo pedirá la página del Aula virtual (H5) por HTTPS. Verás el código de respuesta y el tiempo que tardó.',defensa:'Observa el riesgo de H5 en la laptop. R4 evalúa el tráfico de todos sus usuarios. Una consulta normal puede mantener el riesgo en cero.'}
+INFO.r4notas={que:'Tu equipo pedirá la página de Notas (H4) por HTTPS. Si tienes una sesión abierta, se mantienen los permisos de tu rol.',defensa:'La laptop muestra el riesgo de H4 y las medidas para tu equipo. Un acceso denegado por permisos no prueba que R4 haya bloqueado tráfico.'}
+const archive={"r4v01": ["Sobrecarga legítima", "¿Una descarga grande tiene que cortar el servicio?", "H2 hizo una transferencia pesada al aula virtual. H1 siguió consultando el servicio."], "r4v02": ["Ataque de paquetes pequeños", "¿Puede haber riesgo con poco caudal?", "El volumen en Mb/s era bajo, pero el número de paquetes por segundo era elevado."], "r4v03": ["El rol cambia la decisión", "¿Qué cambia si quien transfiere es visitante?", "H2 repitió la transferencia del primer caso con una sesión de visitante."], "r4v04": ["Alerta de aplicación L7", "¿Qué pasa si Suricata alerta con la gráfica en cero?", "La prueba controlada introdujo una alerta de aplicación en el registro EVE de Suricata."], "r4v05": ["Recuperación de la red", "¿Qué queda cuando termina el bloqueo?", "Se revisaron la expiración y la limpieza de las reglas de la campaña."]}
+const explanation={
+ r4v01:'H2 envió 18 Mb/s. Mira cómo la red limita el flujo a 5 Mb/s y permite que otro usuario siga navegando.',
+ r4v02:'H2 envió solo 2 Mb/s, pero en muchos paquetes pequeños. Fíjate en el caudal que llega al servidor después del bloqueo.',
+ r4v03:'H2 volvió a enviar 18 Mb/s. Esta vez tenía el rol de visitante. Compara la decisión con la de la primera prueba.',
+ r4v04:'El servidor registró 0 Mb/s. Descubre por qué una alerta de Suricata bastó para activar la protección.',
+ r4v05:'Observa qué reglas se retiraron y cuáles se conservaron para que la red volviera a funcionar con normalidad.'
+}
+for(const [id,[name,q,detail]] of Object.entries(archive)){
+ NAMES[id]=name
+ INFO[id]={que:q+' '+detail,defensa:explanation[id]}
 }
 const choices=[...document.querySelectorAll('[data-case]')]
 for(const button of choices){
@@ -234,7 +259,7 @@ $('back').onclick=()=>{
  const s=last, round=s.round
  if(s.state==='play'){dismiss='turn:'+(round?round.id:'play');render(s);return}      // sale de una reproduccion en curso
  if(groups.some(g=>g.getAttribute('aria-expanded')==='true')){expand();render(s);return} // cierra la seccion abierta
- if(s.result){dismiss='result:'+s.played;render(s)}                                   // descarta el resultado
+ if(s.result){dismiss='result:'+s.result.turn;render(s)}                                   // descarta el resultado
 }
 $('pin').onsubmit=event=>{event.preventDefault();request('entrar',{code:$('code').value})}
 $('code').oninput=()=>{$('code').value=$('code').value.replace(/[^0-9]/g,'').slice(0,4);message('')}
@@ -248,7 +273,7 @@ function render(s){
  $('history').hidden=!s.history
  if(s.history)for(const k of ['r3','r4','r5'])text('h-'+k,String(s.history[k]??'—'))
  text('total',s.played===1?'1 reto completado':s.played+' retos completados')
- text('help',s.live?'En este stand, los retos de R3 lanzan tráfico real sobre la red del laboratorio: la red lo detecta y lo bloquea de verdad por unos segundos.':'Los retos reproducen registros del laboratorio o una simulación señalada. No generan tráfico de prueba.')
+ text('help','R4 ofrece consultas en vivo y pruebas anteriores del VNRT. Hay tres turnos simultáneos.'+(s.live?' R3 está en modo real.':''))
  const ready=s.state==='ready', round=s.round
  const turnToken='turn:'+(round?round.id:s.state)
  const showTurn=!ready && dismiss!==turnToken
@@ -258,6 +283,8 @@ function render(s){
   $('result').hidden=true;$('intro').hidden=true;pendingCase=''
   expand(false)
   $('progress').hidden=s.state!=='play'
+  $('turn-rates').hidden=s.state!=='play'||!round?.rates
+  if(!$('turn-rates').hidden)text('turn-rates','Simulación · Envío '+round.rates[0]+' Mb/s → H5 recibe '+round.rates[1]+' Mb/s')
   $('cancel').hidden=s.state==='play'
   text('cancel',s.state==='pair'?'Dejar de esperar':'Salir de la cola')
   $('back').hidden=s.state!=='play' // en cola/espera se usa Cancelar; en reproducción, Volver
@@ -267,10 +294,10 @@ function render(s){
    text('turn-body','Otra persona debe elegir «En equipo» en los próximos '+s.pair+' s.')
   }else if(s.state==='queue'){
    text('kind','En cola · Puesto '+s.position);text('turn-title',s.choice)
-   text('turn-body','Faltan aproximadamente '+time(s.eta)+' para tu turno. Mantén esta página abierta.')
+   text('turn-body',s.eta?'Espera estimada de '+time(s.eta)+'. Mantén esta página abierta.':'Esperando un equipo libre. Mantén esta página abierta.')
   }else{
-   text('kind','¡Tu turno! · '+(round.live?'Ataque real sobre el VNRT':round.simulated?'Simulación local':'Repetición del VNRT'));text('turn-title',round.title)
-   text('turn-body',(round.detail?round.detail+'  ·  ':'')+'Paso '+(round.step+1)+' de '+round.steps)
+   text('kind','¡Tu turno! · '+(round.archive?round.archive+' · Histórico':round.probe?'Consulta real · '+round.name:round.live?'Ataque real sobre el VNRT':round.simulated?'Simulación local':'Repetición del VNRT'));text('turn-title',round.title)
+   text('turn-body',(round.left?round.left+' s · ':'')+(round.detail?round.detail+'  ·  ':'')+'Paso '+(round.step+1)+' de '+round.steps)
    $('progress').replaceChildren(...Array.from({length:round.steps},(_,i)=>{
     const part=document.createElement('i');if(i<=round.step)part.className='lit';return part
    }))
@@ -279,26 +306,30 @@ function render(s){
  }
  if(pendingCase){ // pantalla de explicacion antes de empezar el ataque
   $('intro').hidden=false;$('chooser').hidden=true;$('result').hidden=true
+  const probe=['r4lms','r4notas','r4portal'].includes(pendingCase)
+  text('intro-type',archive[pendingCase]?'Evidencia histórica · 09/12/2026':probe?'VNRT · Consulta real':'Tu próximo reto')
+  $('intro-host').hidden=!probe
+  if(probe)text('intro-host',(s.browser?.host?'Usarás '+s.browser.host+'.':'Se reservará un equipo libre sin sesión.')+(pendingCase==='r4portal'?'':' Para usar tu rol, inicia sesión primero en el navegador del stand. Si no hay respuesta, revisa también tus permisos.'))
   text('intro-name',NAMES[pendingCase]||'Ataque')
   const info=INFO[pendingCase]||{}
   text('intro-que',info.que||'');text('intro-defensa',info.defensa||'')
   $('intro-start').disabled=!!s.wait
-  text('intro-start',s.wait?'Disponible en '+time(s.wait):'Empezar ataque')
+  text('intro-start',s.wait?'Disponible en '+time(s.wait):archive[pendingCase]?'Ver reproducción':probe?'Hacer consulta real':'Empezar reto')
   $('back').hidden=false;text('back','← Volver')
   return
  }
  $('intro').hidden=true
- const showResult=s.result && dismiss!=='result:'+s.played
+ const showResult=s.result && dismiss!=='result:'+s.result.turn
  $('result').hidden=!showResult
  if(showResult){
-  text('result-kind',s.result.live?'Resultado real':s.result.date?'Resultado registrado':'Resultado simulado')
+  text('result-kind',s.result.probe?'Consulta real del VNRT':s.result.live?'Resultado real':s.result.date?'Resultado registrado':'Resultado simulado')
   text('result-name',s.result.name);text('outcome',s.result.outcome);text('metric',s.result.reaction)
-  text('source',s.result.live?'Ataque ejecutado ahora sobre el VNRT':s.result.date?'Evidencia del '+s.result.date:'Ejemplo didáctico sin medición real')
+  text('source',s.result.probe?'Los eventos coinciden en equipo y destino. Pueden incluir otro tráfico. Un timeout no demuestra un DROP.':s.result.live?'Ataque ejecutado ahora sobre el VNRT':s.result.date?'Evidencia del '+s.result.date:'Ejemplo didáctico sin medición real')
  }
  $('question').hidden=!!showResult
- text('lead',s.wait?'Tu siguiente turno en '+time(s.wait):s.notice||'Mira la pantalla grande cuando empiece tu turno.')
+ text('lead',s.wait?'Tu siguiente turno en '+time(s.wait):s.notice||'Sigue tu reto aquí. El expositor puede mostrarlo en el mapa.')
  $('current').hidden=!round
- if(round)text('current','En pantalla · '+round.name+' · '+round.left+' s · '+s.queued+' en cola')
+ if(round)text('current',(s.state==='play'?'Tu reto · ':'En curso · ')+round.name+' · '+round.left+' s · '+s.queued+' en cola')
  for(const button of choices){
   const id=button.dataset.case
   const delay=s.wait
