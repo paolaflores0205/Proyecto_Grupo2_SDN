@@ -71,6 +71,52 @@ class BehaviorNoSignatureTests(unittest.TestCase):
         self.assertEqual(d3.policy_rule, 8)
         self.assertEqual(d3.block_ips, ("203.0.113.77",))
 
+    def test_brand_impersonation_phishing_blocks_without_blacklist(self):
+        raw_http = {
+            "timestamp": self.t0.isoformat(),
+            "event_type": "http",
+            "src_ip": "203.0.113.88",
+            "dest_ip": "192.168.10.101",
+            "proto": "TCP",
+            "src_port": 44100,
+            "dest_port": 8080,
+            "http": {"hostname": "resguarda-cuenta-pucp.xyz", "status": 404, "url": "/resguardar"},
+        }
+        d_http = classify_alert(parse_ids_alert(json.dumps(raw_http)), self.intel, self.policy, self.tracker)
+        self.assertEqual(d_http.action, Action.BLOCK)
+        self.assertEqual(d_http.policy_rule, 9)
+        self.assertEqual(d_http.block_ips, ("203.0.113.88",))
+
+        raw_tls = {
+            "timestamp": (self.t0 + timedelta(seconds=1)).isoformat(),
+            "event_type": "tls",
+            "src_ip": "192.168.10.1",
+            "dest_ip": "203.0.113.89",
+            "proto": "TCP",
+            "src_port": 51200,
+            "dest_port": 443,
+            "tls": {"sni": "paideia-verificacion.site"},
+        }
+        d_tls = classify_alert(parse_ids_alert(json.dumps(raw_tls)), self.intel, self.policy, self.tracker)
+        self.assertEqual(d_tls.action, Action.BLOCK)
+        self.assertEqual(d_tls.policy_rule, 9)
+        self.assertEqual(d_tls.block_ips, ("203.0.113.89",))
+
+    def test_official_pucp_domain_never_blocked_by_phishing_rule(self):
+        for host in ("pucp.edu.pe", "paideia.pucp.edu.pe", "campusvirtual.pucp.pe"):
+            raw = {
+                "timestamp": self.t0.isoformat(),
+                "event_type": "http",
+                "src_ip": "203.0.113.90",
+                "dest_ip": "192.168.10.101",
+                "proto": "TCP",
+                "src_port": 44200,
+                "dest_port": 8080,
+                "http": {"hostname": host, "status": 200, "url": "/"},
+            }
+            d = classify_alert(parse_ids_alert(json.dumps(raw)), self.intel, self.policy, self.tracker)
+            self.assertEqual(d.action, Action.IGNORE)
+
 
 if __name__ == "__main__":
     unittest.main()

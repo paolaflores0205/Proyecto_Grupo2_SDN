@@ -43,7 +43,7 @@ class BlockState:
                     raise ValueError('Duracion fuera del limite OpenFlow')
                 if block.get('status') not in {'pending', 'submitted', 'partial', 'cleanup_pending'}:
                     raise ValueError('Estado invalido')
-                if type(block.get('policy_rule')) is not int or not 0 <= block['policy_rule'] <= 8:
+                if type(block.get('policy_rule')) is not int or not 0 <= block['policy_rule'] <= 9:
                     raise ValueError('Regla de politica invalida')
             except (KeyError, TypeError, ValueError) as exc:
                 raise RecoveryError(f'Registro de bloqueo invalido para {ip}: {exc}') from exc
