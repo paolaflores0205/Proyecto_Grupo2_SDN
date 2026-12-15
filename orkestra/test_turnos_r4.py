@@ -57,8 +57,9 @@ class Turnos(unittest.TestCase):
         self.calls = []
         def transport(host, lease, action, **kw):
             self.calls.append((host, action, kw))
-            if action == "fetch":
-                return {"http_code": 200, "latency_ms": 47, "html": "privado"}
+            if action == "r4_probe":
+                return {"requests": [{"http_code": 200, "bytes": 128, "elapsed_ms": 47}],
+                        "elapsed_ms": 47, "html": "privado"}
             return {}
         self.room.browsers = m.Browsers(transport)
         self.room = m.Room(m.DEFAULT_HOTSPOT, m.load_cases(), lambda: self.now, self.room.browsers)
@@ -80,12 +81,12 @@ class Turnos(unittest.TestCase):
             reply = self.send(i, "elegir", case="r4lms")
         self.assertEqual(reply["position"], 1)
         self.wait_done()
-        self.assertEqual(sum(a=="fetch" for _,a,_ in self.calls), 3)
+        self.assertEqual(sum(a=="r4_probe" for _,a,_ in self.calls), 3)
         self.assertEqual(sum(a=="release" for _,a,_ in self.calls), 3)
         self.now = m.REPLAY_TTL
         self.assertEqual(self.send(3)["state"], "play")
         self.wait_done()
-        self.assertEqual(sum(a=="fetch" for _,a,_ in self.calls), 4)
+        self.assertEqual(sum(a=="r4_probe" for _,a,_ in self.calls), 4)
         self.assertNotIn("privado", str(self.send(0)))
         self.assertIn("HTTP 200", self.send(0)["result"]["reaction"])
 
@@ -96,7 +97,7 @@ class Turnos(unittest.TestCase):
         self.send(0,"elegir",case="r4lms")
         self.wait_done()
         self.assertIn("METER",self.send(0)["round"]["detail"])
-        self.assertEqual([a for _,a,_ in self.calls],["prepare","fetch"])
+        self.assertEqual([a for _,a,_ in self.calls],["prepare","r4_probe"])
         self.assertEqual(self.send(0)["browser"]["host"],"H1")
         self.assertEqual(self.room.request("192.0.2.1",self.tokens[0],"/movil/elegir",{"case":"r4mix"})[0],400)
 

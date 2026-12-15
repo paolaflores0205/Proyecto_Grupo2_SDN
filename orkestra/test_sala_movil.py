@@ -24,11 +24,9 @@ class GuidedPresentationTests(unittest.TestCase):
         uid = self.room.presenter()["round"]["id"]
         self.assertEqual(self.room.presentation(uid, action)[0], 200)
 
-    def test_preparation_pause_and_manual_progress(self):
+    def test_replay_starts_immediately_and_keeps_pause_and_pacing(self):
         self.choose()
-        self.now = 100
-        self.assertEqual(self.room.presenter()["round"]["phase"], "preparation")
-        self.control("begin")
+        self.assertEqual(self.room.presenter()["round"]["phase"], "running")
         self.now += 1
         self.control("pause")
         step = self.room.presenter()["round"]["step"]
@@ -40,20 +38,17 @@ class GuidedPresentationTests(unittest.TestCase):
         self.now += 9
         self.assertEqual(self.room.presenter()["round"]["step"], step + 2)
 
-    def test_review_holds_result_and_rejects_stale_control(self):
+    def test_replay_finishes_without_presenter_and_keeps_receipt(self):
         self.choose()
         uid = self.room.presenter()["round"]["id"]
-        self.control("begin")
         self.now = self.room._span(self.room.active)
-        review = self.room.presenter()["round"]
-        self.assertEqual(review["phase"], "review")
-        self.assertIsNotNone(review["result"])
-        self.now += 60
-        self.assertEqual(self.room.presenter()["round"]["phase"], "review")
-        self.control("finish")
         self.assertIsNone(self.room.presenter()["round"])
+        data = self.room.request(mobile.LOCAL, self.token, "/movil/estado", {})[1]
+        self.assertIsNotNone(data["result"])
         self.assertEqual(self.room.played, 1)
         self.assertEqual(self.room.presentation(uid, "finish")[0], 409)
+        self.choose("r5")
+        self.assertEqual(self.room.presenter()["round"]["phase"], "running")
 
     def test_live_result_preserves_measurement_without_replay(self):
         self.room.set_live(True)

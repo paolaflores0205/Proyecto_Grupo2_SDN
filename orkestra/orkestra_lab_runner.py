@@ -34,7 +34,7 @@ UPSTREAM = "http://127.0.0.1:8765"
 LISTEN_HOST = "127.0.0.1"
 LISTEN_PORT = 8766
 R4_ENGINE = Engine()
-EXPO = Manager(UPSTREAM)
+EXPO = Manager(UPSTREAM, r4_engine=R4_ENGINE)
 R3_MONITOR = R3Monitor()
 R5_MONITOR = Monitor()
 
@@ -940,6 +940,7 @@ body.simulated #xl-bar{display:none}
 def _inject_html(raw_bytes: bytes) -> bytes:
     html = raw_bytes.decode("utf-8", errors="replace")
     panel = (BASE_DIR / "sala_panel.html").read_text(encoding="utf-8")
+    panel = panel.replace("<!--R4_VISTA-->", "<script>" + (BASE_DIR / "r4_view.js").read_text(encoding="utf-8") + "</script>")
     if "</body>" in html:
         html = html.replace("</body>", INJECTED_BAR + panel + "\n</body>", 1)
     else:
@@ -989,7 +990,7 @@ class LabHandler(BaseHTTPRequestHandler):
 
         if self.path == "/expo/status":
             status = EXPO.status()
-            if any(r.get("probe") and r.get("dest") in ("h4","h5") for r in status.get("rounds", [])):
+            if any(r.get("probe") and r.get("phase") != "review" and r.get("dest") in ("h4","h5") for r in status.get("rounds", [])):
                 status["engine"] = R4_ENGINE.current()
             return self._send_json(200, status)
         if self.path == "/expo/qr.svg":
@@ -1203,6 +1204,7 @@ def launch(open_browser=False, port=None):
         except OSError:
             continue
         url = f"http://{LISTEN_HOST}:{port}/"
+        EXPO.runner = f"http://{LISTEN_HOST}:{port}"  # la sala lanza /lab/run aqui, no al tunel
         print(f"Orkestra Net Lab en {url} (browser: /browser)", flush=True)
         if open_browser:
             webbrowser.open(url)

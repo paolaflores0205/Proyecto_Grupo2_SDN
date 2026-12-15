@@ -21,6 +21,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from navegador_movil import Browsers
 from r3_evidence import mobile_result
+from r4_observation import observe
+from r4_probe import probe_result
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8767
@@ -29,7 +31,9 @@ DEFAULT_HOTSPOT = "192.168.137.1"
 R4_LIMIT = 3
 PROBES = {"r4lms": ("lms", "Aula virtual", "h5"),
           "r4notas": ("notas", "Notas", "h4"),
-          "r4portal": ("portal", "Portal", "app")}
+          "r4readlms": ("lms", "Lectura breve del aula virtual", "h5"),
+          "r4readnotas": ("notas", "Lectura breve de Notas", "h4")}
+PROBE_TTL = 130  # Incluye reserva y limpieza SSH, sin prolongar la consulta HTTPS.
 ARCHIVE = tuple(f"r4v0{i}" for i in range(1,6))
 CASES = ("r4normal", "r4mix", "r4repeat", "r3", "r3sweep", "r3group", "r4meter", "r4", "r5")
 CODE_TTL, PAIR_TTL, ROUND_TTL = 120, 25, 12
@@ -41,7 +45,7 @@ LIVE_ROUND_TTL = 75
 REPLAY_TTL = 21
 STEP_SECONDS = 9
 CASE_ACTIONS = {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group"}
-VERSION = "orkestra-sala-9"
+VERSION = "orkestra-sala-11"
 
 
 def load_cases():
@@ -81,6 +85,7 @@ class Ticket:
     evidence: str = ""
     response: str = ""
     finished: float | None = None
+    transfer: dict | None = None
 
 
 class Room:
@@ -96,7 +101,7 @@ class Room:
         if browsers:
             for key, (_, name, _) in PROBES.items():
                 self.records[key] = {"name": name, "steps": [{"title": text} for text in
-                    ("Reservando equipo", "Consulta HTTPS", "Resultado del VNRT")]}
+                    ("Preparación", "Consulta HTTPS", "Resultado del VNRT")]}
         self.preview = host == LOCAL
         self.lock = threading.Lock()
         self.closed = False
@@ -150,13 +155,20 @@ class Room:
                 continue
             if self.guided and (ticket.phase != "running" or ticket.paused_at is not None):
                 continue
-            if ticket.case in PROBES and (ticket.finished is None or now < ticket.finished+5):
-                continue
-            if now-ticket.started < self._span(ticket) and not (ticket.live and ticket.outcome is not None):
+            probe = ticket.case in PROBES
+            if probe:
+                if ticket.finished is None and now-ticket.started < PROBE_TTL:
+                    continue
+                if ticket.finished is not None and now < ticket.finished+8:
+                    continue
+            elif now-ticket.started < self._span(ticket) and not (ticket.live and ticket.outcome is not None):
                 continue
             data = self.records[ticket.case]
-            if ticket.case in PROBES:
-                ticket.outcome["outcome"] = self._observation(ticket)
+            if probe:
+                ticket.outcome = {"name": data["name"], "live": True, "probe": True,
+                                  "reaction": ticket.response or "Resultado de consulta sin confirmar",
+                                  "outcome": self._observation(ticket),
+                                  "telemetry": self._telemetry(ticket), "transfer": ticket.transfer}
             if ticket.live:
                 result = ticket.outcome or {"name": data["name"], "live": True,
                     "outcome": "Sin resultado confirmado dentro del plazo.",
@@ -170,7 +182,7 @@ class Room:
             for token in ticket.players:
                 self.players[token].result = result
                 self.players[token].result_turn = ticket.uid
-            if self.guided:
+            if self.guided and self._manual_start(ticket):
                 ticket.phase = "review"
             else:
                 self.played += 1
@@ -191,9 +203,11 @@ class Room:
                     self.players[token].notice = "Turno liberado por desconexión. Puedes volver a elegir."
                 continue
             ticket.started = now
+            if not self.guided or not self._manual_start(ticket):
+                ticket.phase = "running"
             self.running.append(ticket)
             if ticket.case in PROBES:
-                threading.Thread(target=self._probe, args=(ticket,), daemon=True).start()
+                self._start_probe(ticket)
             if not self.preview:
                 for token in ticket.players:
                     self.personal[self.players[token].ip] = now + 2*ROUND_TTL
@@ -202,11 +216,25 @@ class Room:
                 del self.players[token]
         self.personal = {ip: end for ip, end in self.personal.items() if end > now}
 
+    def _start_probe(self, ticket):
+        if not ticket.launched:
+            ticket.launched = True
+            threading.Thread(target=self._probe, args=(ticket,), daemon=True).start()
+
+    def _telemetry(self, ticket):
+        return observe(self.samples, ticket.origin.lower(), PROBES[ticket.case][2],
+                       ticket.query_at+self.clock_offset if ticket.query_at else 0,
+                       ticket.query_end+self.clock_offset if ticket.query_end else 0,
+                       time.time()+self.clock_offset)
+
     def _probe(self, ticket):
         target, name, _ = PROBES[ticket.case]
         token = ticket.players[0]
         temporary = retry = False
         result = "No se pudo consultar el VNRT"
+        with self.lock:
+            if self.closed or ticket not in self.running or ticket.phase == "review":
+                return
         try:
             state = self.browsers.status(token)
             if not state["host"]:
@@ -219,15 +247,19 @@ class Room:
                 temporary = True
                 state = data["browser"]
             with self.lock:
-                if self.closed or ticket not in self.running:
+                if self.closed or ticket not in self.running or ticket.phase == "review":
                     return
                 ticket.origin = state["host"]
                 ticket.query_at = time.time()
                 ticket.prior = self._measure(ticket, ticket.query_at+self.clock_offset)
-            status, data = self.browsers.request(token, "fetch", {"target": target})
+            profile = "read" if ticket.case.startswith("r4read") else "single"
+            status, data = self.browsers.request(token, "r4_probe", {"target": target, "profile": profile})
             if status == 200:
-                code = data["http_code"]
-                result = (f"HTTP {code}" if code else "Sin respuesta HTTP") + f" · {data['latency_ms']} ms"
+                transfer = probe_result(data, profile)
+                codes = ", ".join(str(r["http_code"]) if r["http_code"] else "sin respuesta" for r in transfer["requests"])
+                result = f"HTTP {codes} · {transfer['bytes']} bytes · {transfer['elapsed_ms']} ms"
+                with self.lock:
+                    ticket.transfer = transfer
             elif status == 409:
                 result = "Equipo ocupado o reserva vencida"
         except (OSError, RuntimeError, ValueError, KeyError, TypeError):
@@ -244,12 +276,15 @@ class Room:
                     if retry and not self.closed and ticket in self.running:
                         self.running.remove(ticket)
                         ticket.response = ""
+                        ticket.launched = False
+                        if self.guided:
+                            ticket.phase = "preparation"
                         self.reserve_after = self.clock()+5
                         index = next((i for i,t in enumerate(self.queue) if t.uid > ticket.uid), len(self.queue))
                         self.queue.insert(index, ticket)
                     else:
                         ticket.finished = self.clock()
-                        ticket.outcome = {"name": name, "probe": True, "reaction": result,
+                        ticket.outcome = {"name": name, "live": True, "probe": True, "reaction": result,
                                           "outcome": self._observation(ticket)}
 
     def _observation(self, ticket):
@@ -259,7 +294,7 @@ class Room:
         stamp, ports = self.samples.get("ports", (0, {}))
         port = {"h1":"2.3", "h2":"2.4", "h3":"2.5"}.get(host)
         if port and -4 <= time.time()+self.clock_offset-stamp <= 20 and port in ports:
-            rx, tx = ports[port]
+            rx, tx = ports[port][:2]
             text += f" · SW2 P{port[-1]} total ↑ {rx*8/1e6:.3f} ↓ {tx*8/1e6:.3f} Mb/s"
         if not host:
             return "Buscando equipo disponible"
@@ -291,7 +326,13 @@ class Room:
                 ticket.evidence = "Eventos del par · " + " / ".join(labels)
             elif not ticket.evidence and ticket.query_end and stamp >= ticket.query_end+self.clock_offset:
                 ticket.evidence = "Sin evento nuevo visible para este par"
-        return text + " · " + (ticket.evidence or "Sin historial actualizado para esta consulta")
+        telemetry = self._telemetry(ticket)
+        rule = telemetry["rule"]
+        proof = (rule["action"]+" observado en SW2" if rule["state"] == "verified" else
+                 "Medida de R4 sin confirmar en SW2" if rule["state"] == "unconfirmed" else
+                 "Sin medida activa reportada por R4" if rule["state"] == "none" else
+                 "Sin lectura reciente de medidas")
+        return text + " · " + (ticket.evidence or "Sin historial actualizado para esta consulta") + " · " + proof
 
     def _measure(self, ticket, now):
         at, rows = self.samples.get("defense", (0, None))
@@ -302,16 +343,35 @@ class Room:
                      and left > max(0,now-at)), "sin medida reportada")
 
     def ingest_detector(self, detector):
-        if not isinstance(detector,dict) or not isinstance(detector.get("history"),list):
+        if not isinstance(detector,dict):
             return
         stamp = detector.get("at")
         if not isinstance(stamp,(int,float)) or not math.isfinite(stamp):
             return
-        events = [r for r in detector["history"][:60] if isinstance(r,list) and len(r)==6
+        events = [r for r in (detector.get("history") or [])[:60] if isinstance(r,list) and len(r)==6
                   and type(r[0]) is int and type(r[4]) is bool and r[1] in
                   ("detect","meter","mitigate","mitigate_l7","escalate","expire","manual_unblock")]
         with self.lock:
-            self.samples["events"] = stamp, events
+            if isinstance(detector.get("history"), list):
+                self.samples["events"] = stamp, events
+            if isinstance(detector.get("alerts"), list):
+                self.samples["alerts"] = stamp, detector["alerts"][:100]
+
+    def ingest_r4(self, net, live):
+        self.ingest_detector(net.get("detector"))
+        flows = net.get("flows")
+        with self.lock:
+            if (isinstance(flows, dict) and isinstance(flows.get("counts"), dict)
+                    and ("2" in flows["counts"] or 2 in flows["counts"])
+                    and isinstance(flows.get("rules"), list)):
+                self.samples["flows"] = (flows.get("at"), {"rules": flows["rules"][:120]})
+            if isinstance(live.get("services"), dict):
+                self.samples["services"] = (live.get("at"), live["services"])
+            rows = live.get("defense")
+            if isinstance(rows, list):
+                self.samples["defense"] = (live.get("at"), [row for row in rows
+                    if isinstance(row, list) and len(row) == 4 and row[2] in ("meter", "drop")
+                    and type(row[3]) in (float, int) and math.isfinite(row[3])])
 
     @property
     def active(self):
@@ -319,7 +379,11 @@ class Room:
 
     @staticmethod
     def _parallel(ticket):
-        return not ticket.live and ticket.case.startswith("r4")
+        return ticket.case in PROBES or not ticket.live and ticket.case.startswith("r4")
+
+    @staticmethod
+    def _manual_start(ticket):
+        return ticket.live and ticket.case in CASE_ACTIONS
 
     def _eta(self, target, now):
         ends = [max(0,t.started+self._span(t)-now) for t in self.running]
@@ -368,6 +432,7 @@ class Room:
                 "left": max(0, math.ceil(span - age)), "live": ticket.live,
                 "phase": phase, "paused": ticket.paused_at is not None,
                 "guided": self.guided,
+                "manual_start": self.guided and self._manual_start(ticket),
                 "result": self.players[ticket.players[0]].result if phase == "review" else None,
                 "simulated": bool(data.get("simulated")) and not ticket.live,
             }
@@ -378,10 +443,18 @@ class Room:
                     current.update(title="Resultado de la prueba" if phase == "review" else "Prueba en curso",
                                    detail=(current["result"] or {}).get("outcome", "Observa las mediciones del VNRT. Esperando el resultado confirmado."))
             if case in PROBES:
-                index = 2 if ticket.response else 1 if ticket.origin else 0
-                current.update(probe=True, step=index, title=ticket.response or data["steps"][index]["title"],
-                               detail=self._observation(ticket), origin=ticket.origin, dest=PROBES[case][2],
-                               left=max(0, math.ceil(max(ticket.started+span, (ticket.finished or 0)+5)-now)))
+                index = 2 if phase == "review" else 1 if ticket.query_at else 0
+                title = ("Listos para consultar el VNRT" if phase == "preparation" else
+                         ticket.response or "Consulta HTTPS en curso" if ticket.query_at else "Reservando equipo")
+                detail = ("El expositor dará inicio a la consulta." if phase == "preparation" else
+                          self._observation(ticket))
+                current.update(probe=True, step=index, title=title,
+                               detail=detail, origin=ticket.origin, dest=PROBES[case][2],
+                               telemetry=self._telemetry(ticket), transfer=ticket.transfer,
+                               left=0 if phase in ("preparation", "review") else max(0, math.ceil(span-age)))
+                if phase == "review" and current["result"]:
+                    current["telemetry"] = current["result"].get("telemetry")
+                    current["detail"] = current["result"]["outcome"]
             item = data["steps"][step]
             if data.get("simulated") and "passed" in item and phase != "preparation":
                 current["rates"] = [item["h1"] + item["h2"], item["passed"]]
@@ -394,6 +467,7 @@ class Room:
             current["result"] = None
         return {
             "round": current, "queued": len(self.queue), "played": self.played, "live": self.live,
+            "r4_available": self.browsers is not None,
             "pair": math.ceil(self.waiter.started + PAIR_TTL - now) if self.waiter else 0,
             "switches": self.switches if now < self.sampled + 20 else None,
             "history": self.history if now < min(self.sampled, self.history_at) + 20 else None,
@@ -458,9 +532,11 @@ class Room:
     def _make(self, case, players, started=0):
         self._uid += 1
         return Ticket(case, players, started,
-                      live=self.live and case in CASE_ACTIONS, uid=self._uid)
+                      live=case in PROBES or self.live and case in CASE_ACTIONS, uid=self._uid)
 
     def _span(self, ticket):
+        if ticket and ticket.case in PROBES:
+            return PROBE_TTL
         if ticket and ticket.live:
             return LIVE_ROUND_TTL
         return len(self.records[ticket.case]["steps"]) * STEP_SECONDS if self.guided else REPLAY_TTL
@@ -475,6 +551,8 @@ class Room:
                 return 409, {"error": "El turno cambió. Actualiza el panel."}
             if action == "begin" and t.phase == "preparation":
                 t.phase, t.started = "running", now
+                if t.case in PROBES:
+                    self._start_probe(t)
             elif action == "pause" and t.phase == "running" and not t.live:
                 if t.paused_at is None:
                     t.paused_at = now
@@ -621,7 +699,7 @@ class GuestHandler(BaseHTTPRequestHandler):
         if self.path in browser_routes:
             return self._reply(*self.server.room.browser_request(
                 self.client_address[0], token, self.path.rsplit("/", 1)[1], body))
-        if self.path == "/movil/elegir" and isinstance(body, dict) and body.get("case") in tuple(PROBES):
+        if self.path == "/movil/elegir" and isinstance(body, dict) and body.get("case") == "r4portal":
             return self._reply(400, {"error": "Actualiza la página y elige un caso de R4 sobrecarga."})
         self._reply(*self.server.room.request(self.client_address[0], token, self.path, body))
 
@@ -741,8 +819,10 @@ def history_sample(net, live, now):
 class Manager:
     """Control exclusivo del expositor. No abre ningún puerto hasta su confirmación."""
 
-    def __init__(self, upstream):
-        self.upstream = upstream
+    def __init__(self, upstream, runner=None, r4_engine=None):
+        self.upstream = upstream          # tunel orkestra-live (8765): datos y mini-navegador
+        self.runner = runner or upstream  # runner local (8766): /lab/run y /lab/status
+        self.r4_engine = r4_engine
         self.lock = threading.Lock()
         self.server = self.qr = None
         self.browsers = Browsers()
@@ -796,7 +876,7 @@ class Manager:
         for _ in range(6):  # reintenta si el runner esta ocupado (409)
             try:
                 request = urllib.request.Request(
-                    self.upstream + "/lab/run", data=payload,
+                    self.runner + "/lab/run", data=payload,
                     headers={"Content-Type": "application/json"}, method="POST")
                 with http.open(request, timeout=10) as response:
                     json.loads(response.read(100_000))
@@ -814,7 +894,7 @@ class Manager:
         while time.monotonic() < deadline:
             time.sleep(1.2)
             try:
-                with http.open(self.upstream + "/lab/status", timeout=4) as response:
+                with http.open(self.runner + "/lab/status", timeout=4) as response:
                     status = json.loads(response.read(100_000))
             except (OSError, HTTPException, ValueError):
                 continue
@@ -858,7 +938,8 @@ class Manager:
             try:
                 room = Room(str(interface.ip), load_cases(), browsers=self.browsers, guided=True)
                 page = (ROOT / "movil.html").read_text(encoding="utf-8").replace(
-                    "<!--NAVEGADOR_MOVIL-->", (ROOT / "navegador_panel_movil.html").read_text(encoding="utf-8")).encode()
+                    "<!--NAVEGADOR_MOVIL-->", (ROOT / "navegador_panel_movil.html").read_text(encoding="utf-8")).replace(
+                    "<!--R4_VISTA-->", "<script>" + (ROOT / "r4_view.js").read_text(encoding="utf-8") + "</script>").encode()
                 qr = qr_for(room.host)
                 server = GuestServer(interface, room, page)
             except OSError:
@@ -906,16 +987,18 @@ class Manager:
                             k: v[:2] for k,v in net["ports"]["values"].items()
                             if k in ("2.3", "2.4", "2.5") and isinstance(v,list) and len(v)>=2
                             and all(type(x) in (int,float) and math.isfinite(x) and x>=0 for x in v[:2])})
-                    live = read("/api/live")
-                    rows = live.get("defense")
-                    if isinstance(rows, list) and isinstance(live.get("at"), (int, float)):
-                        with room.lock:
-                            room.samples["defense"] = (live["at"], [row for row in rows
-                                if isinstance(row, list) and len(row)==4 and row[2] in ("meter","drop")
-                                and isinstance(row[3], (int, float))])
-                    history, age = history_sample(net, live, time.time()+room.clock_offset)
-                    with room.lock:
-                        room.history, room.history_at = history, time.monotonic() - age
+                live = read("/api/live")
+                room.ingest_r4(net, live)
+                history, age = history_sample(net, live, time.time()+room.clock_offset)
+                with room.lock:
+                    room.history, room.history_at = history, time.monotonic() - age
             except (OSError, HTTPException, ValueError, AttributeError, TypeError, OverflowError):
                 pass  # La última muestra caduca por sí sola. El juego sigue sin túnel.
+            with room.lock:
+                probing = any(t.case in PROBES and t.phase != "review" for t in room.running)
+            if probing and self.r4_engine:
+                sample = self.r4_engine.current()
+                if sample:
+                    with room.lock:
+                        room.samples["engine"] = sample["at"], sample
             time.sleep(4)

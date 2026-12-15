@@ -117,11 +117,15 @@ class Browsers:
 
     def request(self, token, action, body):
         schemas = {"claim": set(), "release": set(), "logout": set(), "touch": set(),
-                   "fetch": {"target"}, "login": {"username", "password"}}
+                   "fetch": {"target"}, "login": {"username", "password"},
+                   "r4_probe": {"target", "profile"}}
         if action not in schemas or set(body) != schemas[action]:
             return 400, {"error": "Opción no disponible."}
         if action == "fetch" and (not isinstance(body["target"], str) or body["target"] not in TARGETS):
             return 400, {"error": "Elige un servicio del campus."}
+        if action == "r4_probe" and (body["target"] not in ("lms", "notas") or
+                                     body["profile"] not in ("single", "read")):
+            return 400, {"error": "Elige una consulta de R4."}
         if action == "login" and (not isinstance(body["username"], str)
                                   or not isinstance(body["password"], str)
                                   or not 1 <= len(body["username"]) <= 64

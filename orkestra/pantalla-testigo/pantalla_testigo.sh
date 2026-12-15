@@ -2,10 +2,11 @@
 # =====================================================================
 #  PANTALLA TESTIGO R3 — para una 2da laptop con SSH (llave) al VNRT
 # ---------------------------------------------------------------------
-#  Observación de incidentes, reglas y disponibilidad del Portal.
+#  Muestra EN VIVO, en una sola ventana, que el ataque lanzado desde el
+#  celular esta pegando de verdad sobre el VNRT:
 #    [R3-INCID]   deteccion de R3 (amenaza, origen -> destino, accion)
 #    [R3-REGLAS]  regla DROP en el switch (sw2/sw3) con segundos restantes
-#    [PORTAL-hX]  el portal desde cada host (000 = sin respuesta)
+#    [PORTAL-hX]  el portal desde cada host (000 = sin respuesta = bloqueado)
 #
 #  Reutiliza los mismos scripts del examen final (~/r3_demo/ver_*.sh en los
 #  hosts). Solo lectura, con llave SSH, SIN sudo. Ctrl+C para salir.
@@ -54,7 +55,7 @@ TARGET="${1:-all}"   # all | h1 | h2 | h3
 
 echo "======================================================================"
 echo " PANTALLA TESTIGO R3  ·  VNRT vía $JUMP   (Ctrl+C para salir)"
-echo " Lecturas de R3 y estado del portal:"
+echo " Lanza un ataque desde el celular y mira abajo en vivo:"
 echo "   amarillo=deteccion R3   rojo=regla DROP en switch   cyan=portal"
 echo "======================================================================"
 

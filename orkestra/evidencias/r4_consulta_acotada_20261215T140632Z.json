@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "captured_at": "2026-12-15T14:06:32.551471+00:00",
+  "source": "Consulta HTTPS acotada ejecutada por SSH desde un host reservado y lecturas del backend VNRT",
+  "limitations": [
+    "No había sesión autenticada en el host. No hubo respuesta HTTP del LMS.",
+    "La lectura mostró riesgo cero y ausencia de medidas reportadas por R4.",
+    "No se acredita una detección o mitigación con esta consulta."
+  ],
+  "result": {
+    "name": "Aula virtual",
+    "live": true,
+    "probe": true,
+    "reaction": "HTTP sin respuesta · 0 bytes · 2006 ms",
+    "outcome": "H2 → H5 · SW2 P4 total ↑ 0.000 ↓ 0.000 Mb/s · R4 antes: sin medida reportada · Ahora: sin medida reportada · Sin evento nuevo visible para este par · Sin medida activa reportada por R4",
+    "telemetry": {
+      "checked_at": 1797343592.5514715,
+      "origin": "H2",
+      "dest": "h5",
+      "port": {
+        "at": 1797343591.4939167,
+        "rx_mbps": 0.0,
+        "tx_mbps": 0.0
+      },
+      "service": {
+        "at": 1797343589,
+        "risk": 0,
+        "mbps": 0.0,
+        "pps": 0
+      },
+      "events": [],
+      "ids": 0,
+      "rule": {
+        "state": "none",
+        "action": null,
+        "at": 1797343589
+      },
+      "recommendation": null,
+      "events_at": 1797343591.0
+    },
+    "transfer": {
+      "requests": [
+        {
+          "http_code": 0,
+          "bytes": 0,
+          "elapsed_ms": 2006,
+          "limited": false
+        }
+      ],
+      "bytes": 0,
+      "elapsed_ms": 2006,
+      "complete": false
+    }
+  }
+}

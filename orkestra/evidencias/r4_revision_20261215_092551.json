@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "captured_at": "2026-12-15T14:32:12.983969+00:00",
+  "source": "Lectura de journal de LMS en H5, estado del panel y registros R4 en app",
+  "lms": {
+    "service": "sdn-lms.service",
+    "requests": [
+      {
+        "at": 1797344710.488612,
+        "host": "192.168.10.1",
+        "status": 200,
+        "r4_agent_visible": false
+      },
+      {
+        "at": 1797344751.562391,
+        "host": "192.168.10.1",
+        "status": 200,
+        "r4_agent_visible": false
+      }
+    ]
+  },
+  "r4_recent_events": [],
+  "r4_recent_events_checked_at": 1797345012.333813,
+  "r4_event_window_seconds": 1200,
+  "latest_runner_execution": {
+    "action": "r3_scan",
+    "started_at": 1797344856.8485887,
+    "finished_at": 1797344859.6049054
+  },
+  "limits": [
+    "El último turno de R4 ya estaba cerrado y el panel no conserva su recibo en /expo/status.",
+    "El journal confirma respuestas HTTP 200 desde H1 durante la ventana revisada. Sin el agente HTTP u otro identificador no se atribuye inequívocamente una petición a un botón concreto.",
+    "No se encontró una detección o mitigación nueva de R4 en los registros revisados. El ensayo r3_scan es independiente."
+  ]
+}

@@ -79,6 +79,12 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
 @media(max-width:359px){main{padding-inline:13px}.choice{padding:12px 10px;gap:10px}.choice .ico{width:39px;height:42px}.choice strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 </style>
+<style>
+.r4-reading>div{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,1.4fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}
+.r4-reading>div span{text-align:right;overflow-wrap:anywhere}
+.r4-reading p{font-size:12px}
+.r4-archives{margin:15px 0}.r4-archives summary{cursor:pointer;color:var(--muted);font-weight:600;padding:12px 0}
+</style>
 </head>
 <body>
 <main>
@@ -114,11 +120,13 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
    <small class="green" id="kind"></small><h2 id="turn-title"></h2>
    <div id="progress" hidden></div><p id="turn-body"></p><div id="turn-rates" class="green" hidden></div>
    <dl id="turn-verification" class="verification" hidden></dl>
+   <div id="turn-r4" class="r4-reading" hidden></div>
    <button id="cancel" hidden>Dejar de esperar</button>
   </div>
   <div id="result" class="box" aria-live="polite" hidden>
    <small id="result-kind" class="green"></small><h2 id="result-name"></h2>
    <div id="metric"></div><p id="outcome"></p><p id="source"></p>
+   <div id="result-r4" class="r4-reading" hidden></div>
    <dl id="result-verification" class="verification" hidden></dl>
   </div>
   <div id="intro" class="box" hidden>
@@ -141,7 +149,7 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
     </div>
     <button class="choice group" data-group="internos" aria-expanded="false" aria-controls="g-internos">
      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 4 3 7 8 9 5-2 8-5 8-9V6z"/><path d="M9.5 11.5 11 13l3.5-3.5"/></svg></span>
-     <span><strong>Ataques internos</strong><span>R3 + R4 · Desde un equipo de adentro</span></span>
+     <span><strong>Seguridad interna</strong><span>R3 + R4 · Pruebas y observación de la red</span></span>
     </button>
     <div id="g-internos" class="submenu" hidden>
      <p class="subhead">R3 · Dentro de la red</p>
@@ -157,12 +165,20 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
       <span class="ico duo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 5 0 0 1 12 0v2m0-15a3 3 0 0 1 0 6m3 3q4 1 4 6"/></svg></span>
       <span><strong>En equipo</strong><span>Juega con otra persona</span></span>
      </button>
-     <p class="subhead">R4 sobrecarga</p>
+     <p class="subhead">R4 · Consultas en vivo sobre el VNRT</p>
+     <p id="r4-update" hidden>Las consultas de R4 necesitan cargar la versión 10 del programa en la laptop.</p>
+     <p>Usa el equipo y la sesión que reservaste en Servicios del campus. Si no tienes uno, la sala buscará un equipo libre. El acceso depende de tu rol.</p>
+     <button class="choice" data-case="r4lms"><span class="ico">H5</span><span><strong>Consultar aula virtual</strong><span>Una consulta HTTPS · hasta 64 KiB</span></span></button>
+     <button class="choice" data-case="r4notas"><span class="ico">H4</span><span><strong>Consultar Notas</strong><span>Una consulta HTTPS · hasta 64 KiB</span></span></button>
+     <button class="choice" data-case="r4readlms"><span class="ico">H5</span><span><strong>Lectura breve del aula virtual</strong><span>Tres consultas espaciadas · hasta 192 KiB</span></span></button>
+     <button class="choice" data-case="r4readnotas"><span class="ico">H4</span><span><strong>Lectura breve de Notas</strong><span>Tres consultas espaciadas · hasta 192 KiB</span></span></button>
+     <details class="r4-archives"><summary>R4 · Cinco casos históricos de sobrecarga</summary>
      <button class="choice" data-case="r4v01"><span class="ico">01</span><span><strong>Sobrecarga legítima</strong><span>¿Una descarga grande tiene que cortar el servicio?</span></span></button>
      <button class="choice" data-case="r4v02"><span class="ico">02</span><span><strong>Ataque de paquetes pequeños</strong><span>¿Puede haber riesgo con poco caudal?</span></span></button>
      <button class="choice" data-case="r4v03"><span class="ico">03</span><span><strong>El rol cambia la decisión</strong><span>¿Qué cambia si quien transfiere es visitante?</span></span></button>
      <button class="choice" data-case="r4v04"><span class="ico">04</span><span><strong>Alerta de aplicación L7</strong><span>¿Qué pasa si Suricata alerta con la gráfica en cero?</span></span></button>
      <button class="choice" data-case="r4v05"><span class="ico">05</span><span><strong>Recuperación de la red</strong><span>¿Qué queda cuando termina el bloqueo?</span></span></button>
+     </details>
     </div>
     <button class="choice group" data-group="externos" aria-expanded="false" aria-controls="g-externos">
      <span class="ico gate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span>
@@ -187,6 +203,7 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
  </section>
  <footer><span>PUCP · Grupo 2</span><span id="total">TEL354</span></footer>
 </main>
+<!--R4_VISTA-->
 <script>
 const $=id=>document.getElementById(id)
 const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value}
@@ -267,6 +284,12 @@ for(const [id,[name,q,detail]] of Object.entries(archive)){
  NAMES[id]=name
  INFO[id]={que:q+' '+detail,defensa:explanation[id]}
 }
+const r4Live={r4lms:['Consultar aula virtual','H5',1],r4notas:['Consultar Notas','H4',1],r4readlms:['Lectura breve del aula virtual','H5',3],r4readnotas:['Lectura breve de Notas','H4',3]}
+for(const [id,[name,host,count]] of Object.entries(r4Live)){
+ NAMES[id]=name
+ INFO[id]={que:'Tu equipo del VNRT hará '+count+' consulta'+(count===1?'':'s')+' HTTPS a '+host+'. Se reciben hasta 64 KiB por consulta; las lecturas múltiples se separan dos segundos.',
+ defensa:'Observa el tráfico, el riesgo y las medidas de R4 para ese par. Una actividad pequeña puede completarse sin activar una mitigación. El resultado depende de la sesión, el rol y el estado de la red.'}
+}
 const choices=[...document.querySelectorAll('[data-case]')]
 for(const button of choices){
  button.dataset.label=button.querySelector('span span').textContent
@@ -294,10 +317,15 @@ function render(s){
  $('history').hidden=!s.history
  if(s.history)for(const k of ['r3','r4','r5'])text('h-'+k,String(s.history[k]??'—'))
  text('total',s.played===1?'1 reto completado':s.played+' retos completados')
- text('help','R4 reproduce cinco casos históricos, con hasta tres turnos a la vez. '+(s.live?'R3 está en modo real. El resultado distingue ejecución, detección y bloqueo.':'Las reproducciones y simulaciones no generan tráfico de prueba.'))
+ text('help','R4 ofrece consultas reales y cinco casos históricos, con hasta tres turnos a la vez. '+(s.live?'R3 está en modo real. El resultado distingue ejecución, detección y bloqueo.':'Las reproducciones y simulaciones no generan tráfico de prueba.'))
  const ready=s.state==='ready', round=s.round
  verification('turn-verification',s.state==='play'&&round?.phase==='review'?round.result:null)
  verification('result-verification',s.result)
+ if(window.renderR4Telemetry){
+  renderR4Telemetry($('turn-r4'),s.state==='play'&&round?.probe?round.telemetry:null,round?.transfer,round?.phase==='review')
+  renderR4Telemetry($('result-r4'),s.result?.probe?s.result.telemetry:null,s.result?.transfer,true)
+ }
+ $('r4-update').hidden=!!s.r4_available
  const turnToken='turn:'+(round?round.id:s.state)
  const showTurn=!ready && dismiss!==turnToken
  text('visitor',s.visitor||'Tu turno')
@@ -335,12 +363,12 @@ function render(s){
  }
  if(pendingCase){ // pantalla de explicacion antes de empezar el ataque
   $('intro').hidden=false;$('chooser').hidden=true;$('result').hidden=true
-  text('intro-type',archive[pendingCase]?'Evidencia histórica · 09/12/2026':'Tu próximo reto')
+  text('intro-type',r4Live[pendingCase]?'R4 · Consulta real sobre el VNRT':archive[pendingCase]?'Evidencia histórica · 09/12/2026':'Tu próximo reto')
   text('intro-name',NAMES[pendingCase]||'Ataque')
   const info=INFO[pendingCase]||{}
   text('intro-que',info.que||'');text('intro-defensa',info.defensa||'')
   $('intro-start').disabled=!!s.wait
-  text('intro-start',s.wait?'Disponible en '+time(s.wait):archive[pendingCase]?'Ver reproducción':'Empezar reto')
+  text('intro-start',s.wait?'Disponible en '+time(s.wait):r4Live[pendingCase]?'Solicitar consulta real':archive[pendingCase]?'Ver reproducción':'Empezar reto')
   $('back').hidden=false;text('back','← Volver')
   return
  }
@@ -355,12 +383,12 @@ function render(s){
  $('question').hidden=!!showResult
  text('lead',s.wait?'Tu siguiente turno en '+time(s.wait):s.notice||'Sigue tu reto aquí. El expositor puede mostrarlo en el mapa.')
  $('current').hidden=!round
- if(round)text('current',(s.state==='play'?'Tu reto · ':'En curso · ')+round.name+' · '+(round.phase==='preparation'?'Preparación':round.phase==='review'?'Resultado':round.paused?'En pausa':round.left+' s')+' · '+s.queued+' en cola')
+ if(round)text('current',(s.state==='play'?'Tu reto · ':'En curso · ')+round.name+' · '+(round.phase==='preparation'?'Preparación':round.phase==='review'?'Resultado':round.paused?'En pausa':round.probe?'En vivo':round.left+' s')+' · '+s.queued+' en cola')
  for(const button of choices){
   const id=button.dataset.case
   const delay=s.wait
   const match=id==='r3group'&&s.pair
-  button.disabled=!!delay
+  button.disabled=!!delay||id in r4Live&&!s.r4_available
   button.dataset.ready=String(!!match&&!button.disabled)
   button.querySelector('span span').textContent=delay?'Disponible en '+time(delay):
    match?'¡Únete! Falta uno · '+s.pair+' s':button.dataset.label

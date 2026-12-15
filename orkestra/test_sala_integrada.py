@@ -26,22 +26,18 @@ class GuidedArchiveTests(unittest.TestCase):
         self.assertEqual([t["position"] for t in turns], [0, 0, 0, 1, 2])
         self.assertEqual(turns[-1]["eta"], 0)
         a, b, c = [t["round"]["id"] for t in turns[:3]]
-        self.guide(a, "begin")
-        self.guide(b, "begin")
         self.guide(b, "pause")
         self.now += m.STEP_SECONDS
         self.assertEqual(self.phone(0)["round"]["step"], 1)
         self.assertEqual(self.phone(1)["round"]["step"], 0)
-        self.assertEqual(self.phone(2)["round"]["phase"], "preparation")
+        self.assertEqual(self.phone(2)["round"]["phase"], "running")
         for _ in range(turns[1]["round"]["steps"]):
             self.guide(b, "next")
-        second = self.phone(1)["round"]
-        self.assertEqual(second["phase"], "review")
-        self.assertEqual(second["result"]["name"], self.room.records["r4v02"]["name"])
+        second = self.phone(1)["result"]
+        self.assertEqual(second["name"], self.room.records["r4v02"]["name"])
         self.assertIsNone(self.phone(0)["result"])
-        self.guide(b, "finish")
         self.assertEqual(self.room.presentation(b, "pause")[0], 409)
-        self.assertEqual(self.phone(1)["result"], second["result"])
+        self.assertEqual(self.phone(1)["result"], second)
         self.assertEqual(self.phone(3)["round"]["archive"], "R4-V04")
         self.assertEqual(self.phone(4)["position"], 1)
         self.assertEqual([r["id"] for r in self.room.presenter()["rounds"][:2]], [a, c])
@@ -50,11 +46,9 @@ class GuidedArchiveTests(unittest.TestCase):
         first = self.phone(0, "r4v01")["round"]
         self.assertEqual(self.phone(1, "r5")["position"], 1)
         self.assertEqual(self.phone(2, "r4v05")["position"], 2)
-        self.guide(first["id"], "begin")
         self.now += first["steps"] * m.STEP_SECONDS
-        self.assertEqual(self.room.presenter()["round"]["phase"], "review")
-        self.assertIsNone(self.phone(1)["round"]["result"])
-        self.guide(first["id"], "finish")
+        self.assertEqual(self.room.presenter()["round"]["case"], "r5")
+        self.assertEqual(self.room.presenter()["round"]["phase"], "running")
         self.assertEqual(self.phone(1)["round"]["case"], "r5")
         self.assertEqual(self.phone(2)["position"], 1)
 
@@ -62,9 +56,10 @@ class GuidedArchiveTests(unittest.TestCase):
         left = self.phone(0, "r4v03")["round"]
         right = self.phone(1, "r4v03")["round"]
         self.assertNotEqual(left["id"], right["id"])
-        self.guide(right["id"], "begin")
+        self.guide(left["id"], "pause")
         self.now += 36
-        self.assertEqual(self.phone(1)["round"]["phase"], "review")
-        self.assertEqual(self.phone(0)["round"], left)
-        self.assertFalse(self.phone(1)["round"]["live"])
-        self.assertEqual(self.room.presenter()["played"], 0)
+        self.assertIsNotNone(self.phone(1)["result"])
+        self.assertEqual(self.phone(0)["round"]["id"], left["id"])
+        self.assertTrue(self.phone(0)["round"]["paused"])
+        self.assertFalse(self.phone(1)["result"].get("live", False))
+        self.assertEqual(self.room.presenter()["played"], 1)

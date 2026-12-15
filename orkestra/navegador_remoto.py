@@ -11,6 +11,7 @@ from urllib.parse import urljoin, urlsplit
 from html.parser import HTMLParser
 from pathlib import Path
 from reservas_host import HostReservation, HostBusy, LeaseLost
+from r4_probe import bounded_https, probe_result
 
 HOSTS = {"h1": "192.168.0.21", "h2": "192.168.0.22", "h3": "192.168.0.23"}
 TARGETS = {"portal": "https://192.168.10.10/", "lms": "https://192.168.10.101/",
@@ -140,6 +141,7 @@ from html.parser import HTMLParser
 import fcntl
 
 __HOST_RESERVATION__
+__R4_HTTPS__
 
 os.umask(0o077)
 r = json.load(sys.stdin)
@@ -217,7 +219,7 @@ def logout():
     if code != 200 or not Fields(body).login: raise ValueError("logout unconfirmed")
 
 operation = r["op"]
-if operation not in ("prepare", "fetch", "login", "logout", "release", "touch", "desktop_claim"): raise ValueError("operation")
+if operation not in ("prepare", "fetch", "login", "logout", "release", "touch", "desktop_claim", "r4_probe"): raise ValueError("operation")
 if not re.fullmatch("[0-9a-f]{32}", r["lease"]): raise ValueError("lease")
 if operation == "release":
     if not reservation.owned_by(r["lease"]):
@@ -253,6 +255,13 @@ if operation == "release":
     if legacy.exists():
         load(legacy); logout(); legacy.unlink()
 load(cookie_path)
+if operation == "r4_probe":
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs): return None
+    probe = urllib.request.build_opener(urllib.request.ProxyHandler({}), BoundHTTPS(), NoRedirect(),
+                                       urllib.request.HTTPCookieProcessor(jar))
+    result = bounded_https(probe, r.get("target"), r.get("profile"))
+    print(json.dumps(result)); sys.exit()
 started = time.monotonic()
 if operation in ("logout", "release"):
     logout()
@@ -284,7 +293,7 @@ if target == "portal":
     except Exception: pass
 print(json.dumps({"http_code":code, "body":body, "css":css, "target":target,
                   "latency_ms":round((time.monotonic()-started)*1000)}))
-'''.replace("__TARGETS__", repr(TARGETS)).replace("__HOST_RESERVATION__", inspect.getsource(HostReservation))
+'''.replace("__TARGETS__", repr(TARGETS)).replace("__HOST_RESERVATION__", inspect.getsource(HostReservation)).replace("__R4_HTTPS__", inspect.getsource(bounded_https))
 
 
 class SSHBrowser:
@@ -312,6 +321,8 @@ class SSHBrowser:
             if data.get("clean") is not True:
                 raise OSError("No se confirmó el cierre de sesión.")
             return data
+        if operation == "r4_probe":
+            return probe_result(data, fields["profile"])
         code = int(data["http_code"])
         target = data.get("target", fields.get("target", "portal"))
         bridge_key = secrets.token_hex(16)

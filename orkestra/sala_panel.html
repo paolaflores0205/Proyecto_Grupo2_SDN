@@ -37,6 +37,9 @@
 #sala-verification div{max-width:100%;overflow-wrap:anywhere}
 #sala-verification dt{font-weight:700}
 #sala-verification dd{margin:2px 0}
+.r4-reading>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid #294258;font-size:13px}
+.r4-reading>div span{text-align:right;overflow-wrap:anywhere}
+.r4-reading p{font-size:12px;color:#acbfd3}
 .probe-vnrt.simulated #workspace .map,.probe-vnrt.simulated #modules,.probe-vnrt.simulated #controls,.probe-vnrt.simulated #latest,.probe-vnrt.simulated #summary{display:none!important}
 </style>
 <style>
@@ -75,7 +78,7 @@
  <div id="eng-main">
  <div id="eng-ring"><div><strong id="eng-number">—</strong><small>/ 100</small></div></div>
  <div><small id="eng-server"></small><b id="eng-status"></b><span id="eng-profile" style="font-size:13px"></span></div></div>
- <div id="eng-grid"></div>
+ <div id="eng-grid" class="r4-reading"></div>
  <div id="eng-pair"><small id="eng-host"></small><strong id="eng-action"></strong><span id="eng-proof"></span></div>
  <p id="eng-foot"></p>
 </aside>
@@ -86,7 +89,7 @@
 <section id="sala" aria-label="Sala de celulares" hidden>
  <div id="sala-setup">
   <div class="sala-info"><h3>Participa desde tu celular</h3>
-   <p>Activa la zona móvil de Windows y conecta los celulares a esa red. Cada visitante puede reservar H1, H2 o H3 para usar Portal, LMS, Notas y Sistema administrativo según su rol. R4 sobrecarga ofrece cinco casos y admite hasta tres turnos a la vez.</p>
+   <p>Activa la zona móvil de Windows y conecta los celulares a esa red. Cada visitante puede reservar H1, H2 o H3 para usar los servicios según su rol. R4 ofrece consultas reales y cinco reproducciones históricas, con hasta tres turnos a la vez.</p>
    <p>Para probar en esta laptop, elige «Ensayar aquí».</p>
   </div>
   <button id="sala-test">Ensayar aquí</button><button id="sala-host" class="primary">Usar mi hotspot</button>
@@ -123,12 +126,32 @@
  <small>Código de la sala</small><div id="sala-big"></div>
  <p id="sala-address"></p>
 </dialog>
+<!--R4_VISTA-->
 <script>
 (()=>{
  const by=id=>document.getElementById('sala-'+id), panel=$('sala')
  document.querySelector('header .inline').prepend(by('open'))
  document.querySelector('header').after(panel)
  let active=false,busy=false,expanded=false,previous=null,lastStep='',timerId=0,epoch=0,currentRound=null
+ const normalR4=new Set(['r4lms','r4notas','r4readlms','r4readnotas'])
+ const automaticRound=r=>!!r&&r.manual_start!==true&&(!r.live||r.probe&&normalR4.has(r.case))
+ const automaticRequests=new Map()
+ function advanceCompatibleRounds(rounds){
+  // Compatibilidad con el backend anterior mientras se carga la versión 11.
+  // Solo consultas HTTPS acotadas y reproducciones, sin iniciar lanzadores R3.
+  for(const key of automaticRequests.keys())if(!rounds.some(r=>key.startsWith(r.id+'|')))automaticRequests.delete(key)
+  for(const round of rounds){
+   if(!automaticRound(round))continue
+   const action=round.phase==='preparation'?'begin':round.phase==='review'?'finish':null
+   if(!action)continue
+   const key=round.id+'|'+action
+   if(automaticRequests.has(key)&&performance.now()-automaticRequests.get(key)<5000)continue
+   automaticRequests.set(key,performance.now())
+   fetch('/expo/presentation',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({round:round.id,action}),signal:AbortSignal.timeout(4500)})
+    .catch(()=>automaticRequests.delete(key))
+  }
+ }
  function toggle(open){
   expanded=open
   panel.hidden=!open
@@ -146,55 +169,31 @@
 
  // El panel R4 sólo recibe telemetría y datos del turno elegido.
  $('workspace').append($('engine'))
- let receivedAt=0, lastEngine=null
  function engineView(round,data){
   const box=$('engine'),ws=$('workspace').dataset
   box.hidden=!round?.probe
   if(box.hidden){ws.origin=ws.dest=ws.measure='';return}
-  const h=round.dest,c=round.origin.toLowerCase(),portal=h==='app'
+  const h=round.dest,c=round.origin.toLowerCase()
   ws.origin=c;ws.dest=h
   document.querySelector('.source-key').hidden=false
   document.querySelector('.source-key').textContent='Origen'
   document.querySelector('.target-key').hidden=false
   document.querySelector('.target-key').textContent='Destino'
   const set=(key,value)=>$('eng-'+key).textContent=value
-  const now=net.now??Date.now()/1000
-  const fresh=t=>!simulation&&Number.isFinite(t)&&now-t>=-4&&now-t<=20
-  const hasLive=fresh(live.at)
-  if(data.engine?.now!==lastEngine){lastEngine=data.engine?.now;receivedAt=performance.now()}
-  const e=data.engine
-  const sample=e&&performance.now()-receivedAt<12000&&e.now-e.at<=12&&e.now-e.at>=-4?e[h]:null
-  const basic=hasLive?live.services?.[h]:null
-  const score=sample?.risk_score??basic?.[0]
+  const sample=round.telemetry,rule=sample?.rule||{},score=sample?.service?.risk
+  ws.measure=rule.state==='verified'?rule.action.toLowerCase():''
   const valid=Number.isFinite(score)&&score>=0&&score<=100
-  const action=sample?.recommended_action
-  const mode=hasLive?live.defense?.find(([from,to,,ttl])=>from===c&&to===h&&ttl>Math.max(0,now-live.at)):null
-  ws.measure=mode?.[2]||''
+  const action=sample?.recommendation
   box.style.setProperty('--tone',action==='DROP'?'#ff8b9b':action==='METER'?'#ffc474':valid?'#54ead0':'#a7bcd2')
   box.style.setProperty('--pct',(valid?score:0)+'%')
   set('number',valid?score:'—')
-  set('time',valid?tm(sample?e.at:live.at):'')
-  set('server',portal?'Portal':'Riesgo de '+h.toUpperCase())
-  set('status',portal?'Fuera de R4':({NONE:'Sin acción sugerida',METER:'Sugiere limitar',DROP:'Sugiere bloquear'})[action]||(valid?'Riesgo actual':'Sin lectura'))
-  set('profile',portal?'Referencia HTTPS':({idle:'Sin actividad',mixed:'Tráfico mixto',bulk_large_packet:'Paquetes grandes',small_packet_flood:'Paquetes pequeños'})[sample?.profile]||sample?.profile||'')
-  const mb=sample?.tx_mbps??basic?.[1],pps=sample?.tx_pps??basic?.[2]
-  const profile=hasLive&&live.seats&&c?live.seats[c.slice(1)]||'Sin sesión':'—'
-  const ids=fresh(net.detector?.at)?net.detector.alerts?.filter(r=>r[1]===c&&r[2]===h):null
-  const rows=portal?[]:[
-   ['Tráfico del servidor',rate(mb)],['Paquetes/s',fmt(pps)],
-   ['Bytes por paquete',pps>0?fmt(sample?.bytes_per_pkt):'—'],
-   ['Media EWMA',rate(sample?.ewma_mu_mbps)],['Umbral adaptable',rate(sample?.ewma_dyn_mbps_thr)],
-   ['Ventanas seguidas',fmt(sample?.consecutive)],
-   ['Suricata · este par',c&&ids?ids.length+' alertas':'—']]
-  $('eng-grid').replaceChildren(...rows.map(([key,val])=>{
-   const row=document.createElement('div'),b=document.createElement('b')
-   b.textContent=val;row.append(key,b);return row
-  }))
-  set('host',(round.origin||'…')+' → '+h.toUpperCase()+' · '+profile)
-  set('action',portal?'Consulta de referencia':!c?'Reservando equipo':mode?mode[2].toUpperCase()+' · '+Math.ceil(mode[3]-Math.max(0,now-live.at))+' s':hasLive&&Array.isArray(live.defense)?'Sin medida activa':'Medida sin confirmar')
-  const rule=mode&&fresh(net.flows?.at)&&net.flows.rules?.find(r=>r[0]===c&&r[1]===h&&r[2]===mode[2].toUpperCase())
-  set('proof',rule?'SW2 · '+rule[2]+' · '+fmt(rule[5])+' paquetes':mode?'SW2 sin confirmar':round.title)
-  set('foot',portal?'El portal mide conectividad. R4 protege H4 y H5.':'El riesgo incluye todo el tráfico del servidor. La medida corresponde a este par de equipos.')
+  set('time',sample?tm(sample.checked_at):'')
+  set('server','Riesgo de '+h.toUpperCase())
+  set('status',({NONE:'Sin acción sugerida',METER:'Sugiere limitar',DROP:'Sugiere bloquear'})[action]||'Sin lectura')
+  set('profile',round.phase==='preparation'?'Esperando al expositor':round.phase==='review'?'Resultado de la consulta':'Consulta real sobre el VNRT')
+  renderR4Telemetry($('eng-grid'),sample,round.transfer,round.phase==='review')
+  $('eng-pair').hidden=true
+  set('foot','La recomendación del motor y la regla observada se presentan por separado.')
   if(!simulation)paint()
  }
 
@@ -218,7 +217,7 @@
    }
    return
   }
-  const key=round.id+'-'+round.step+'-'+round.phase+(round.probe?round.title+round.detail:'')
+  const key=round.id+'-'+round.step+'-'+round.phase+(round.probe?round.origin:'')
   if(lastStep===key)return
   if(!previous){
    previous={module:requirement,sim:simulation&&!$('live').disabled,replay:replaying,name:replayCase,step:replayStep}
@@ -235,6 +234,7 @@
     showMode(true)
     setMode(false)
    }
+   $('mode').textContent=round.phase==='preparation'?'R4 · Preparación de consulta real':round.phase==='review'?'R4 · Resultado de consulta real':'R4 · Consulta en vivo sobre el VNRT'
    lastProbe=true
    $('r4-real').open=false
    if(round.origin)selected=round.origin.toLowerCase()
@@ -262,6 +262,7 @@
  function render(data){
   latest=data
   const rounds=data.rounds||[data.round].filter(Boolean)
+  advanceCompatibleRounds(rounds)
   const round=rounds.find(r=>r.id===focusId)||rounds[0]
   focusId=round?.id||''
   const tabs=by('rounds')
@@ -270,7 +271,7 @@
   while(tabs.children.length>choices.length)tabs.lastChild.remove()
   choices.forEach((r,i)=>{
    const button=tabs.children[i]||tabs.appendChild(document.createElement('button'))
-   button.textContent=r.visitor+' · '+r.name+' · '+(r.phase==='preparation'?'Preparación':r.phase==='review'?'Resultado':r.paused?'En pausa':r.left+' s')
+   button.textContent=r.visitor+' · '+r.name+' · '+(r.phase==='preparation'?'Preparación':r.phase==='review'?'Resultado':r.paused?'En pausa':r.probe?'En vivo':r.left+' s')
    button.setAttribute('aria-pressed',String(r.id===focusId))
    button.onclick=()=>{focusId=r.id;render(latest)}
   })
@@ -328,18 +329,19 @@
     }
    }
   }
-  by('guidance').hidden=!round?.guided
-  by('begin').hidden=round?.phase!=='preparation'
+  const automatic=automaticRound(round)
+  by('guidance').hidden=!round?.guided||automatic&&(round.live||round.phase!=='running')
+  by('begin').hidden=automatic||round?.phase!=='preparation'
   by('pause').hidden=by('next-step').hidden=!round||round.live||round.phase!=='running'
   by('pause').textContent=round?.paused?'Reanudar explicación':'Pausar explicación'
-  by('finish').hidden=round?.phase!=='review'
+  by('finish').hidden=automatic||round?.phase!=='review'
   by('guidance-state').textContent=round?.phase==='preparation'?'Esperando al expositor':
    round?.phase==='review'?'Resultado visible hasta continuar':
    round?.paused?'Explicación en pausa':round?.live?'Actividad en vivo':'9 segundos por paso'
 
   by('next').hidden=!data.upcoming?.length
   by('next').textContent='A continuación · '+(data.upcoming||[]).join('   /   ')
-  by('title').textContent=round?(round.visitor?round.visitor+' · ':'')+round.case.slice(0,2).toUpperCase()+' · '+round.name+(round.phase==='running'&&!round.paused?' · '+round.left+' s':''):
+  by('title').textContent=round?(round.visitor?round.visitor+' · ':'')+round.case.slice(0,2).toUpperCase()+' · '+round.name+(round.phase==='running'&&!round.paused&&!round.probe?' · '+round.left+' s':''):
    data.pair?'¡Falta un compañero! Elige «En equipo» en '+data.pair+' s':
    data.preview?'Abre una pestaña por participante':'Conéctate al Wi-Fi del stand '+(data.qr?'y escanea el QR':'y abre el enlace')
   by('info').textContent=round?(parallel?rounds.length+'/'+data.limit+' en curso · '+data.queued+' en cola · Elige un turno para el mapa · ':'')+round.title+(round.live||round.phase==='preparation'?'':' · Paso '+(round.step+1)+' de '+round.steps)+' · '+round.detail:

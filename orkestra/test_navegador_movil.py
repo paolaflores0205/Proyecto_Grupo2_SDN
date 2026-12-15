@@ -211,10 +211,10 @@ class TransportTests(unittest.TestCase):
         import urllib.request
 
         class Response:
-            def __init__(self, code, body): self.code, self.body = code, body.encode()
+            def __init__(self, code, body): self.code, self.body = code, io.BytesIO(body.encode())
             def __enter__(self): return self
             def __exit__(self, *args): pass
-            def read(self, limit): return self.body[:limit]
+            def read(self, limit): return self.body.read(limit)
 
         with tempfile.TemporaryDirectory() as directory:
             real_path, calls, handlers = Path, [], []
@@ -269,6 +269,10 @@ class TransportTests(unittest.TestCase):
             self.assertTrue(execute("prepare")["clean"])
             execute("login", username="demo", password="demo-password")
             cookie_before = (root / "orkestra-mobile-123" / "cookies.txt").read_bytes()
+            result = execute("r4_probe", target="lms", profile="single")
+            self.assertEqual(result["requests"][0]["http_code"], 200)
+            self.assertEqual(result["bytes"], 3)
+            self.assertEqual((root / "orkestra-mobile-123" / "cookies.txt").read_bytes(), cookie_before)
             count = len(calls)
             self.assertEqual(execute("prepare", lease="b"*32), {"error":"host_busy"})
             self.assertEqual(execute("release", lease="b"*32), {"clean":True,"stale":True})
