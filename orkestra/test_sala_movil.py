@@ -343,14 +343,23 @@ class LiveTests(unittest.TestCase):
 
     def test_case_action_mapping(self):
         self.assertEqual(mobile.CASE_ACTIONS,
-                         {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group"})
+                         {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group",
+                          "r4meter": "r4_bulk", "r4": "r4_flood"})
         token = self.join()
         self.choose(token, "r3sweep")
         self.assertEqual(self.room.claim_launch()[1], "r3_sweep")
 
-    def test_non_r3_case_is_not_live(self):
+    def test_r4_overload_is_live_real_attack(self):
+        # La sobrecarga de R4 (carga pesada) es un ataque real sobre el VNRT.
         token = self.join()
         round_ = self.choose(token, "r4meter")[1]["round"]
+        self.assertTrue(round_["live"])
+        self.assertEqual(self.room.claim_launch()[1], "r4_bulk")
+
+    def test_non_action_case_is_not_live(self):
+        # Un caso R4 sin accion real (navegacion normal) sigue siendo reproduccion.
+        token = self.join()
+        round_ = self.choose(token, "r4normal")[1]["round"]
         self.assertFalse(round_["live"])
         self.assertEqual(round_["left"], mobile.REPLAY_TTL)
         self.assertIsNone(self.room.claim_launch())

@@ -279,6 +279,8 @@ def _execute_access_check():
 
 
 PORTAL_IP = "192.168.10.10"
+LMS_DATA_IP = "192.168.10.101"   # h5 (Paideia/LMS), destino de la sobrecarga de R4
+H2_DATA_IP = "192.168.10.2"      # origen en el plano de datos (H2 ens4)
 
 
 def _record_result(action, started, ok, summary, details=None):
@@ -386,11 +388,63 @@ def _execute_r3_group():
     _record_result("r3_group", started, ok, summary, {"hosts": results})
 
 
+def _execute_r4_bulk():
+    """Sobrecarga volumetrica real: iperf3 ~18 Mb/s (UDP) desde H2 a h5. R4 debe LIMITAR (METER 5 Mb/s)."""
+    started = time.monotonic()
+    ok = False
+    summary = ""
+    details = {}
+    try:
+        rc, out, err = _ssh_run(
+            HOST_MAP["h2"]["mgmt"],
+            f"iperf3 -c {LMS_DATA_IP} -B {H2_DATA_IP} -p 5201 -u -b 18M -t 10 -f m",
+            timeout=30,
+        )
+        tail = (out.strip().splitlines() or [""])[-1]
+        ok = (rc == 0)
+        summary = (
+            f"R4 sobrecarga H2 -> h5 ({LMS_DATA_IP}): {tail}. Mira el panel R4 y SW2: "
+            "R4 debe LIMITAR el caudal (METER a 5 Mb/s)."
+        ) if ok else f"No se pudo lanzar la sobrecarga en H2: {(err or out).strip()[:120]}"
+        details = {"host": "h2", "target": "h5", "rc": rc, "mode": "meter"}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        summary = f"Error en la sobrecarga de R4: {exc}"
+    finally:
+        _record_result("r4_bulk", started, ok, summary, details)
+
+
+def _execute_r4_flood():
+    """Inundacion de paquetes pequenos (UDP 64 B) desde H2 a h5. R4 debe BLOQUEAR (DROP) por pps alto."""
+    started = time.monotonic()
+    ok = False
+    summary = ""
+    details = {}
+    try:
+        rc, out, err = _ssh_run(
+            HOST_MAP["h2"]["mgmt"],
+            f"iperf3 -c {LMS_DATA_IP} -B {H2_DATA_IP} -p 5202 -u -l 64 -b 6M -t 10 -f m",
+            timeout=30,
+        )
+        tail = (out.strip().splitlines() or [""])[-1]
+        ok = (rc == 0)
+        summary = (
+            f"R4 inundacion de paquetes H2 -> h5 ({LMS_DATA_IP}): {tail}. Mira el panel R4 y SW2: "
+            "R4 debe BLOQUEAR (DROP) por paquetes/s altos."
+        ) if ok else f"No se pudo lanzar la inundacion en H2: {(err or out).strip()[:120]}"
+        details = {"host": "h2", "target": "h5", "rc": rc, "mode": "drop"}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        summary = f"Error en la inundacion de R4: {exc}"
+    finally:
+        _record_result("r4_flood", started, ok, summary, details)
+
+
 LAB_ACTIONS = {
     "r1_check": _execute_access_check,
     "r3_scan": _execute_r3_scan,
     "r3_sweep": _execute_r3_sweep,
     "r3_group": _execute_r3_group,
+    "r4_bulk": _execute_r4_bulk,
+    "r4_flood": _execute_r4_flood,
 }
 
 

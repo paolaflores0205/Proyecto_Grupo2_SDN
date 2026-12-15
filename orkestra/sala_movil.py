@@ -38,13 +38,15 @@ ARCHIVE = tuple(f"r4v0{i}" for i in range(1,6))
 CASES = ("r4normal", "r4mix", "r4repeat", "r3", "r3sweep", "r3group", "r4meter", "r4", "r5")
 CODE_TTL, PAIR_TTL, ROUND_TTL = 120, 25, 12
 IDLE_TTL, SESSION_TTL = 180, 900
-# En modo live, los retos de R3 lanzan ataques reales sobre el VNRT a traves del
-# runner (/lab/run). El turno dura mas porque el ataque real tarda (bots.py ~35 s).
+# En modo live, los retos de R3 y la sobrecarga de R4 lanzan ataques reales sobre el
+# VNRT a traves del runner (/lab/run). El turno dura mas porque el ataque real tarda
+# (bots.py ~35 s; iperf3 de R4 ~10 s + SSH).
 LIVE_ROUND_TTL = 75
 # La reproduccion de evidencia dura mas que antes para que se pueda seguir paso a paso.
 REPLAY_TTL = 21
 STEP_SECONDS = 9
-CASE_ACTIONS = {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group"}
+CASE_ACTIONS = {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group",
+                "r4meter": "r4_bulk", "r4": "r4_flood"}
 VERSION = "orkestra-sala-11"
 
 

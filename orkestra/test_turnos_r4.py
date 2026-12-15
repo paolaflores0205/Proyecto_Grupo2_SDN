@@ -21,11 +21,13 @@ class Turnos(unittest.TestCase):
         return payload
 
     def test_parallel_and_queue(self):
-        cases = [k for k in m.CASES if k.startswith("r4")]
-        self.assertEqual(len(cases), 5)
+        # Solo los casos R4 que siguen siendo reproduccion corren en paralelo;
+        # r4meter y r4 son ataques reales en serie (CASE_ACTIONS).
+        cases = [k for k in m.CASES if k.startswith("r4") and k not in m.CASE_ACTIONS]
+        self.assertEqual(len(cases), 3)
         self.room.set_live(True)
         with ThreadPoolExecutor(12) as pool:
-            replies = list(pool.map(lambda i: self.send(i, "elegir", case=cases[i%5]), range(30)))
+            replies = list(pool.map(lambda i: self.send(i, "elegir", case=cases[i%len(cases)]), range(30)))
         self.assertEqual(sorted(r["position"] for r in replies), [0]*3+list(range(1,28)))
         self.assertIsNone(self.room.claim_launch())
         for tick in range(10):
@@ -33,7 +35,7 @@ class Turnos(unittest.TestCase):
             for i in range(30):
                 result = self.send(i)
                 if result["state"] == "play":
-                    self.assertEqual(result["round"]["case"], cases[i%5])
+                    self.assertEqual(result["round"]["case"], cases[i%len(cases)])
                     self.assertFalse(result["round"]["live"])
             self.assertEqual(len(self.room.presenter()["rounds"]), 3)
         self.now += m.REPLAY_TTL
