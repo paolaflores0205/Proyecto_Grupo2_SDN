@@ -282,6 +282,42 @@ PORTAL_IP = "192.168.10.10"
 LMS_DATA_IP = "192.168.10.101"   # h5 (Paideia/LMS), destino de la sobrecarga de R4
 H2_DATA_IP = "192.168.10.2"      # origen en el plano de datos (H2 ens4)
 
+# Cuenta de demostración del portal para el auto-login de R4. Es un archivo LOCAL
+# que no se sube al repo (.gitignore). Formato: {"username": "...", "password": "..."}.
+PORTAL_DEMO_FILE = BASE_DIR / "portal_demo.json"
+
+
+def _portal_demo_account():
+    """Lee la cuenta de demostración del portal; None si falta o está incompleta."""
+    try:
+        data = json.loads(PORTAL_DEMO_FILE.read_text(encoding="utf-8"))
+        user = str(data.get("username", "")).strip()
+        password = str(data.get("password", ""))
+        if user and password:
+            return user, password
+    except (OSError, ValueError):
+        return None
+    return None
+
+
+def _r4_open_path():
+    """Autentica a H2 en el portal (R1) para abrir el camino de datos al LMS.
+    Devuelve (ok, mensaje). No expone la contraseña en ningún caso."""
+    account = _portal_demo_account()
+    if not account:
+        return False, ("Falta la cuenta de demostración del portal. Crea "
+                       "orkestra/portal_demo.json (no se sube al repo) con "
+                       "'username' y 'password'.")
+    user, password = account
+    try:
+        result = _browser_auth("h2", "login", user, password)
+    except Exception as exc:  # noqa: BLE001 - se reporta como fallo de preparación
+        return False, f"No se pudo iniciar sesión en el portal desde H2: {exc}"
+    if not result.get("ok"):
+        return False, ("El portal no aceptó la cuenta de demostración "
+                       "(revisa orkestra/portal_demo.json).")
+    return True, "H2 autenticado en el portal; el camino al LMS quedó abierto."
+
 
 def _record_result(action, started, ok, summary, details=None):
     finished_at = time.time()
@@ -389,8 +425,13 @@ def _execute_r3_group():
 
 
 def _execute_r4_bulk():
-    """Sobrecarga volumetrica real: iperf3 ~18 Mb/s (UDP) desde H2 a h5. R4 debe LIMITAR (METER 5 Mb/s)."""
+    """Sobrecarga volumetrica real: iperf3 ~18 Mb/s (UDP) desde H2 a h5. R4 debe LIMITAR (METER 5 Mb/s).
+    Primero autentica a H2 en el portal (auto-login) para abrir el camino al LMS."""
     started = time.monotonic()
+    opened, note = _r4_open_path()
+    if not opened:
+        _record_result("r4_bulk", started, False, note, {"stage": "login"})
+        return
     ok = False
     summary = ""
     details = {}
@@ -414,8 +455,13 @@ def _execute_r4_bulk():
 
 
 def _execute_r4_flood():
-    """Inundacion de paquetes pequenos (UDP 64 B) desde H2 a h5. R4 debe BLOQUEAR (DROP) por pps alto."""
+    """Inundacion de paquetes pequenos (UDP 64 B) desde H2 a h5. R4 debe BLOQUEAR (DROP) por pps alto.
+    Primero autentica a H2 en el portal (auto-login) para abrir el camino al LMS."""
     started = time.monotonic()
+    opened, note = _r4_open_path()
+    if not opened:
+        _record_result("r4_flood", started, False, note, {"stage": "login"})
+        return
     ok = False
     summary = ""
     details = {}

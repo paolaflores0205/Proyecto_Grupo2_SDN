@@ -1,0 +1,5 @@
+{
+  "_comentario": "Cuenta de demostracion del portal cautivo para el auto-login de R4. Copia este archivo como 'portal_demo.json' (que NO se sube al repo) y pon la cuenta de prueba del stand. El runner la usa para autenticar a H2 y abrir el camino al LMS antes de la sobrecarga.",
+  "username": "CUENTA_DE_PRUEBA",
+  "password": "CLAVE_DE_PRUEBA"
+}
