@@ -187,6 +187,18 @@ class RoomTests(unittest.TestCase):
         self.room.presenter()
         self.assertEqual(self.choose(second, "r5")[0], 200)
 
+    def test_live_r4_allowed_with_browsers_active(self):
+        # Con el navegador real activo, los ataques reales de R4 (CASE_ACTIONS:
+        # r4meter, r4) deben poder elegirse desde el celular; las reproducciones
+        # r4 simuladas siguen bloqueadas por el navegador real.
+        self.room = mobile.Room(mobile.LOCAL, mobile.load_cases(), lambda: self.now,
+                                browsers=mobile.Browsers())
+        token = self.join()
+        self.assertEqual(self.choose(token, "r4meter")[0], 200)
+        other_ip = "192.168.137.20"
+        other = self.join(other_ip)
+        self.assertEqual(self.choose(other, "r4normal", other_ip)[0], 400)
+
     def test_cancel_and_skip_disconnected(self):
         self.room = mobile.Room(mobile.LOCAL, mobile.load_cases(), lambda: self.now)
         a,b,c,d = [self.join() for _ in range(4)]

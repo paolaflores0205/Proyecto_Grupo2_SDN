@@ -516,7 +516,8 @@ class Room:
 
     def _choose(self, token, case, now):
         if (not isinstance(case, str) or case not in self.records or
-                (self.browsers and case.startswith("r4") and case not in PROBES and case not in ARCHIVE)):
+                (self.browsers and case.startswith("r4") and case not in PROBES
+                 and case not in ARCHIVE and case not in CASE_ACTIONS)):
             return 400, {"error": "Elige uno de los retos de la pantalla."}
         player = self.players[token]
         if self._ticket(token) or self.personal.get(player.ip, 0) > now:
