@@ -1,17 +1,48 @@
 import io
 import json
+import os
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from r3_live import APP_READ, Monitor
+from r3_live import APP_READ, IDS_READ, Monitor
 
 FLOODLIGHT_PATH = Path(__file__).resolve().parents[1] / "modulos" / "r3_intranet_ids" / "app"
 
 
 class R3MonitorTests(unittest.TestCase):
+    def test_observations_remain_distinct_from_signature_alerts(self):
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        now = 1797314400
+        def event(sid, at=now-2, src="192.168.10.3"):
+            return {"event_type": "alert", "alert": {"signature_id": sid},
+                    "timestamp": datetime.fromtimestamp(at, timezone.utc).isoformat(),
+                    "src_ip": src, "dest_ip": "192.168.10.101"}
+        rows = [event(1103001), event(1103002), event(1103010),
+                event(1103001, at=now-1000), event(1103001, src="203.0.113.2")]
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/"eve.json"
+            path.write_text("\n".join(json.dumps(row) for row in rows)+"\n", encoding="utf8")
+            real_open = os.open
+            with patch("os.open", side_effect=lambda _path, flags: real_open(path, flags)), \
+                 patch.object(os, "O_NOFOLLOW", getattr(os, "O_NOFOLLOW", 0), create=True), \
+                 patch.object(os, "O_NONBLOCK", getattr(os, "O_NONBLOCK", 0), create=True), \
+                 patch("time.time", return_value=now), \
+                 patch("subprocess.run", return_value=SimpleNamespace(stdout="active\nactive\n")), \
+                 redirect_stdout(output):
+                exec(IDS_READ, {})
+        result = json.loads(output.getvalue())
+        self.assertTrue(result["log_ok"])
+        self.assertEqual([row["sid"] for row in result["alerts"]], [1103010])
+        self.assertEqual({row["sid"] for row in result["observations"]}, {1103001, 1103002})
+        self.assertEqual(len(result["observations"]), 2)
+        self.assertEqual(result["sampled_at"], now)
+
     def test_reads_sources_independently(self):
         def reader(host, _script):
             if host.endswith(".30"):

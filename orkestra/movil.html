@@ -56,6 +56,9 @@ input::placeholder{color:#7e99b7}
 .back:hover{color:#eaf2ff}
 .intro-label{margin:14px 0 2px;font-weight:700;font-size:14px;color:#cfe3ff}
 #intro p{line-height:1.4}
+.verification{display:grid;grid-template-columns:1fr;gap:4px;margin:16px 0;overflow-wrap:anywhere}
+.verification dt{font-weight:700;margin-top:7px}
+.verification dd{margin:0;color:#c5d8ed;line-height:1.45}
 .choice.group::after{transition:transform .18s ease}
 .choice.group[aria-expanded=true]::after{transform:rotate(90deg)}
 .box{border-color:#32636c;background:linear-gradient(140deg,#10383f,#101e34 83%)}
@@ -110,11 +113,13 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
   <div id="turn" class="box" aria-live="polite" hidden>
    <small class="green" id="kind"></small><h2 id="turn-title"></h2>
    <div id="progress" hidden></div><p id="turn-body"></p><div id="turn-rates" class="green" hidden></div>
+   <dl id="turn-verification" class="verification" hidden></dl>
    <button id="cancel" hidden>Dejar de esperar</button>
   </div>
   <div id="result" class="box" aria-live="polite" hidden>
    <small id="result-kind" class="green"></small><h2 id="result-name"></h2>
    <div id="metric"></div><p id="outcome"></p><p id="source"></p>
+   <dl id="result-verification" class="verification" hidden></dl>
   </div>
   <div id="intro" class="box" hidden>
    <small id="intro-type" class="green">Tu próximo reto</small><h2 id="intro-name"></h2>
@@ -186,6 +191,29 @@ footer{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-t
 const $=id=>document.getElementById(id)
 const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value}
 const time=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+function verification(id,result){
+ const box=$(id),checks=result?.verification?.checks
+ box.hidden=!checks
+ if(!checks)return
+ const signature=JSON.stringify([checks,result.execution_time,result.verification.checked_at])
+ if(box.dataset.value===signature)return
+ box.dataset.value=signature
+ box.replaceChildren()
+ for(const [key,label] of Object.entries({execution:'Ejecución',sensor:'Sensor',detection:'Detección',mitigation:'Mitigación'})){
+  if(typeof checks[key]!=='string')continue
+  const title=document.createElement('dt'),value=document.createElement('dd')
+  title.textContent=label
+  value.textContent=checks[key]+(key==='execution'&&result.execution_time?' · '+result.execution_time:'')
+  box.append(title,value)
+ }
+ const at=result.verification.checked_at
+ if(Number.isFinite(at)){
+  const title=document.createElement('dt'),value=document.createElement('dd')
+  title.textContent='Comprobación'
+  value.textContent=new Date(at*1000).toLocaleTimeString('es-PE',{timeZone:'America/Lima',hour12:false})+' · Lima'
+  box.append(title,value)
+ }
+}
 let token='',pending=false,timer,version=0
 try{token=sessionStorage.getItem('sala')||''}catch{}
 function remember(value){
@@ -252,7 +280,7 @@ $('back').onclick=()=>{
  const s=last, round=s.round
  if(s.state==='play'){dismiss='turn:'+(round?round.id:'play');render(s);return}      // sale de una reproduccion en curso
  if(groups.some(g=>g.getAttribute('aria-expanded')==='true')){expand();render(s);return} // cierra la seccion abierta
- if(s.result){dismiss='result:'+s.result.turn;render(s)}                                   // descarta el resultado
+ if(s.result){dismiss='result:'+(s.resultTurn??s.result.turn);render(s)}                                   // descarta el resultado
 }
 $('pin').onsubmit=event=>{event.preventDefault();request('entrar',{code:$('code').value})}
 $('code').oninput=()=>{$('code').value=$('code').value.replace(/[^0-9]/g,'').slice(0,4);message('')}
@@ -266,8 +294,10 @@ function render(s){
  $('history').hidden=!s.history
  if(s.history)for(const k of ['r3','r4','r5'])text('h-'+k,String(s.history[k]??'—'))
  text('total',s.played===1?'1 reto completado':s.played+' retos completados')
- text('help','Elige uno de los cinco casos de R4. Hay tres turnos simultáneos.'+(s.live?' R3 está en modo real.':''))
+ text('help','R4 reproduce cinco casos históricos, con hasta tres turnos a la vez. '+(s.live?'R3 está en modo real. El resultado distingue ejecución, detección y bloqueo.':'Las reproducciones y simulaciones no generan tráfico de prueba.'))
  const ready=s.state==='ready', round=s.round
+ verification('turn-verification',s.state==='play'&&round?.phase==='review'?round.result:null)
+ verification('result-verification',s.result)
  const turnToken='turn:'+(round?round.id:s.state)
  const showTurn=!ready && dismiss!==turnToken
  text('visitor',s.visitor||'Tu turno')
@@ -287,10 +317,16 @@ function render(s){
    text('turn-body','Otra persona debe elegir «En equipo» en los próximos '+s.pair+' s.')
   }else if(s.state==='queue'){
    text('kind','En cola · Puesto '+s.position);text('turn-title',s.choice)
-   text('turn-body',s.eta?'Espera estimada de '+time(s.eta)+'. Mantén esta página abierta.':'Esperando un equipo libre. Mantén esta página abierta.')
+   text('turn-body',s.eta?'Espera estimada de '+time(s.eta)+'. Mantén esta página abierta.':'Tu turno comenzará cuando el expositor termine la explicación anterior. Mantén esta página abierta.')
   }else{
-   text('kind','¡Tu turno! · '+(round.archive?round.archive+' · Histórico':round.probe?'Consulta real · '+round.name:round.live?'Ataque real sobre el VNRT':round.simulated?'Simulación local':'Repetición del VNRT'));text('turn-title',round.title)
-   text('turn-body',(round.left?round.left+' s · ':'')+(round.detail?round.detail+'  ·  ':'')+'Paso '+(round.step+1)+' de '+round.steps)
+   text('kind',(round.phase==='preparation'?'Preparación':round.phase==='review'?'Revisión del resultado':round.paused?'Explicación en pausa':'¡Tu turno!')+' · '+(round.archive?round.archive+' · Histórico':round.probe?'Consulta real · '+round.name:round.live?'Ataque real sobre el VNRT':round.simulated?'Simulación local':'Repetición del VNRT'));text('turn-title',round.title)
+   text('turn-body',(round.archive&&!round.paused?round.left+' s · ':'')+(round.detail?round.detail+'  ·  ':'')+(round.live?'': 'Paso '+(round.step+1)+' de '+round.steps))
+   if(round.phase==='review'&&round.result){
+    text('turn-title',round.result.name)
+    text('turn-body',round.result.outcome+' · '+round.result.reaction+' · El expositor continuará cuando termine la explicación.')
+   }
+   if(round.phase==='preparation')text('turn-body','Escucha la explicación. El expositor dará inicio cuando todos estén listos.')
+   $('progress').hidden=round.live||round.phase==='preparation'
    $('progress').replaceChildren(...Array.from({length:round.steps},(_,i)=>{
     const part=document.createElement('i');if(i<=round.step)part.className='lit';return part
    }))
@@ -309,17 +345,17 @@ function render(s){
   return
  }
  $('intro').hidden=true
- const showResult=s.result && dismiss!=='result:'+s.result.turn
+ const showResult=s.result && dismiss!=='result:'+(s.resultTurn??s.result.turn)
  $('result').hidden=!showResult
  if(showResult){
   text('result-kind',s.result.probe?'Consulta real del VNRT':s.result.live?'Resultado real':s.result.date?'Resultado registrado':'Resultado simulado')
   text('result-name',s.result.name);text('outcome',s.result.outcome);text('metric',s.result.reaction)
-  text('source',s.result.probe?'Los eventos coinciden en equipo y destino. Pueden incluir otro tráfico. Un timeout no demuestra un DROP.':s.result.live?'Ataque ejecutado ahora sobre el VNRT':s.result.date?'Evidencia del '+s.result.date:'Ejemplo didáctico sin medición real')
+  text('source',s.result.probe?'Los eventos coinciden en equipo y destino. Pueden incluir otro tráfico. Un timeout no demuestra un DROP.':s.result.live?'Verificación de la prueba sobre el VNRT':s.result.date?'Evidencia del '+s.result.date:'Ejemplo didáctico sin medición real')
  }
  $('question').hidden=!!showResult
  text('lead',s.wait?'Tu siguiente turno en '+time(s.wait):s.notice||'Sigue tu reto aquí. El expositor puede mostrarlo en el mapa.')
  $('current').hidden=!round
- if(round)text('current',(s.state==='play'?'Tu reto · ':'En curso · ')+round.name+' · '+round.left+' s · '+s.queued+' en cola')
+ if(round)text('current',(s.state==='play'?'Tu reto · ':'En curso · ')+round.name+' · '+(round.phase==='preparation'?'Preparación':round.phase==='review'?'Resultado':round.paused?'En pausa':round.left+' s')+' · '+s.queued+' en cola')
  for(const button of choices){
   const id=button.dataset.case
   const delay=s.wait

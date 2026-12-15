@@ -9,6 +9,107 @@ from unittest.mock import patch
 import sala_movil as mobile
 
 
+class GuidedPresentationTests(unittest.TestCase):
+    def setUp(self):
+        self.now = 0
+        self.room = mobile.Room(mobile.LOCAL, mobile.load_cases(), lambda: self.now, guided=True)
+        code = self.room.presenter()["code"]
+        _, data = self.room.request(mobile.LOCAL, "", "/movil/entrar", {"code": code})
+        self.token = data["token"]
+
+    def choose(self, case="r3"):
+        self.room.request(mobile.LOCAL, self.token, "/movil/elegir", {"case": case})
+
+    def control(self, action):
+        uid = self.room.presenter()["round"]["id"]
+        self.assertEqual(self.room.presentation(uid, action)[0], 200)
+
+    def test_preparation_pause_and_manual_progress(self):
+        self.choose()
+        self.now = 100
+        self.assertEqual(self.room.presenter()["round"]["phase"], "preparation")
+        self.control("begin")
+        self.now += 1
+        self.control("pause")
+        step = self.room.presenter()["round"]["step"]
+        self.now += 50
+        self.assertEqual(self.room.presenter()["round"]["step"], step)
+        self.control("next")
+        self.assertEqual(self.room.presenter()["round"]["step"], step + 1)
+        self.control("pause")
+        self.now += 9
+        self.assertEqual(self.room.presenter()["round"]["step"], step + 2)
+
+    def test_review_holds_result_and_rejects_stale_control(self):
+        self.choose()
+        uid = self.room.presenter()["round"]["id"]
+        self.control("begin")
+        self.now = self.room._span(self.room.active)
+        review = self.room.presenter()["round"]
+        self.assertEqual(review["phase"], "review")
+        self.assertIsNotNone(review["result"])
+        self.now += 60
+        self.assertEqual(self.room.presenter()["round"]["phase"], "review")
+        self.control("finish")
+        self.assertIsNone(self.room.presenter()["round"])
+        self.assertEqual(self.room.played, 1)
+        self.assertEqual(self.room.presentation(uid, "finish")[0], 409)
+
+    def test_live_result_preserves_measurement_without_replay(self):
+        self.room.set_live(True)
+        self.choose()
+        self.assertIsNone(self.room.claim_launch())
+        self.control("begin")
+        uid, _ = self.room.claim_launch()
+        measured = {"name": "Resultado", "outcome": "Confirmado",
+                    "reaction": "0.8 s", "live": True}
+        self.room.complete_launch(uid, measured)
+        review = self.room.presenter()["round"]
+        self.assertEqual(review["phase"], "review")
+        self.assertEqual(review["result"], measured)
+        self.assertEqual(self.room.presentation(review["id"], "pause")[0], 409)
+
+    def test_live_timeout_does_not_claim_historical_success(self):
+        self.room.set_live(True)
+        self.choose()
+        self.control("begin")
+        self.now = mobile.LIVE_ROUND_TTL
+        review = self.room.presenter()["round"]
+        self.assertEqual(review["phase"], "review")
+        self.assertIn("Sin resultado confirmado", review["result"]["outcome"])
+
+    def test_two_visitors_share_one_guided_group_round_and_result(self):
+        self.room.set_live(True)
+        code = self.room.presenter()["code"]
+        other_ip = "127.0.0.2"
+        status, joined = self.room.request(other_ip, "", "/movil/entrar", {"code": code})
+        self.assertEqual(status, 200)
+        second = joined["token"]
+        self.choose("r3group")
+        self.assertIsNone(self.room.presenter()["round"])
+        self.assertEqual(self.room.request(mobile.LOCAL, self.token, "/movil/elegir",
+                                          {"case": "r3group"})[0], 409)
+        self.room.request(other_ip, second, "/movil/elegir", {"case": "r3group"})
+        self.assertEqual(set(self.room.active.players), {self.token, second})
+        uid = self.room.presenter()["round"]["id"]
+        self.assertEqual(self.room.presenter()["round"]["phase"], "preparation")
+        self.control("begin")
+        self.assertEqual(self.room.claim_launch(), (self.room.active.uid, "r3_group"))
+        self.assertIsNone(self.room.claim_launch())
+        # Solo se inyecta un resultado de prueba en el estado local.
+        result = {"name": "Resultado de prueba", "live": True,
+                  "outcome": "Dos reglas verificadas", "reaction": "0.3 s"}
+        self.room.complete_launch(self.room.active.uid, result)
+        for ip, token in ((mobile.LOCAL, self.token), (other_ip, second)):
+            status, data = self.room.request(ip, token, "/movil/estado", {})
+            self.assertEqual(status, 200)
+            self.assertEqual(data["round"]["id"], uid)
+            self.assertEqual(data["round"]["phase"], "review")
+            self.assertEqual(data["result"], result)
+        self.control("finish")
+        self.assertEqual(self.room.played, 1)
+
+
 class RoomTests(unittest.TestCase):
     def setUp(self):
         self.now = 0
@@ -276,12 +377,49 @@ class LiveTests(unittest.TestCase):
 
 
 class ManagerLiveTests(unittest.TestCase):
-    def test_set_live_reports_state(self):
-        mgr = mobile.Manager("http://127.0.0.1:8765")
+    def make_manager(self):
+        with patch.object(mobile.threading, "Thread"):
+            return mobile.Manager("http://127.0.0.1:8765")
+
+    def test_closed_room_cannot_report_real_mode(self):
+        mgr = self.make_manager()
+        self.assertFalse(mgr.status()["live"])
+        code, status = mgr.set_live(True)
+        self.assertEqual(code, 409)
+        self.assertFalse(mgr.status()["live"])
+
+    def test_presenter_reports_the_actual_room_mode(self):
+        from types import SimpleNamespace
+        mgr = self.make_manager()
+        room = mobile.Room(mobile.LOCAL, mobile.load_cases())
+        mgr.server = SimpleNamespace(room=room)
         self.assertFalse(mgr.status()["live"])
         code, status = mgr.set_live(True)
         self.assertEqual(code, 200)
         self.assertTrue(status["live"])
+        self.assertTrue(room.presenter()["live"])
+        room.set_live(False)
+        self.assertFalse(mgr.status()["live"])
+
+    def test_reopened_room_reports_replay_instead_of_a_cached_real_flag(self):
+        from unittest.mock import Mock
+        mgr = self.make_manager()
+        def server(interface, room, page):
+            result = Mock()
+            result.room = room
+            return result
+        with patch.object(mobile.threading, "Thread"), \
+             patch.object(mobile, "GuestServer", side_effect=server), \
+             patch.object(mobile, "qr_for", return_value=None):
+            self.assertEqual(mgr.control("preview")[0], 200)
+            self.assertEqual(mgr.set_live(True)[0], 200)
+            self.assertTrue(mgr.status()["live"])
+            self.assertEqual(mgr.control("off")[0], 200)
+            self.assertFalse(mgr.status()["live"])
+            status, state = mgr.control("preview")
+            self.assertEqual(status, 200)
+            self.assertFalse(state["live"])
+            self.assertFalse(mgr.server.room.presenter()["live"])
 
 
 if __name__ == "__main__":

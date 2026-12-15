@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "captured_at": "2026-12-15T07:12:07.900843+00:00",
+  "source": "Lecturas del runner y bitácora real de R3; consulta de reglas por Floodlight",
+  "execution": {
+    "action": "r3_group",
+    "ok": true,
+    "elapsed_s": 38.4,
+    "started_at": 1797318537.3819351,
+    "finished_at": 1797318575.764729
+  },
+  "host_exit_codes": {
+    "h2": 0,
+    "h3": 0
+  },
+  "incident": "r3-b878639cf32e5614d3e65c5d",
+  "decisions": [
+    {
+      "id": "r3-b878639cf32e5614d3e65c5d-2",
+      "incident": "r3-b878639cf32e5614d3e65c5d",
+      "kind": "ataque_coordinado",
+      "at": 1797318563.657839,
+      "first": 1797318560.010157,
+      "alert": 1797318563.626399,
+      "verified": 1797318564.151628,
+      "expires": 1797318624.100561,
+      "src": "192.168.10.3",
+      "dst": "192.168.10.10",
+      "mac": "fa:16:3e:e0:26:a7",
+      "switch": "sw2",
+      "port": 5,
+      "action": "bloqueo_verificado",
+      "reason": "regla_confirmada",
+      "flow": "unknown"
+    },
+    {
+      "id": "r3-b878639cf32e5614d3e65c5d-1",
+      "incident": "r3-b878639cf32e5614d3e65c5d",
+      "kind": "ataque_coordinado",
+      "at": 1797318563.657839,
+      "first": 1797318560.010157,
+      "alert": 1797318563.626399,
+      "verified": 1797318563.875951,
+      "expires": 1797318623.85788,
+      "src": "192.168.10.2",
+      "dst": "192.168.10.10",
+      "mac": "fa:16:3e:a1:30:9f",
+      "switch": "sw2",
+      "port": 4,
+      "action": "bloqueo_verificado",
+      "reason": "regla_confirmada",
+      "flow": "removed"
+    }
+  ],
+  "assessment": {
+    "state": "recorded",
+    "checks": {
+      "execution": "Completada",
+      "detection": "Confirmada en un incidente de H2 y H3",
+      "mitigation": "Registrada · estado actual sin confirmar"
+    },
+    "reaction_s": 0.525,
+    "summary": "R3 registró detección y bloqueo para este caso. Falta confirmar el estado actual de la regla.",
+    "checked_at": 1797318727.9255805,
+    "observed_destinations": 1
+  },
+  "limits": [
+    "La retirada de reglas no prueba por sí sola la recuperación del servicio.",
+    "Esta evidencia no incluye una medición de continuidad ni contadores históricos de paquetes descartados.",
+    "La consulta posterior guardada como assessment solo confirmó el registro de ambas reglas; la retirada fue observada en la lectura anterior indicada en earlier_rule_status."
+  ],
+  "earlier_rule_status": {
+    "checked_at": 1797318637.5132542,
+    "source": "Respuesta observada de /lab/status.defense durante esta revisión",
+    "state": "removed",
+    "summary": "Bloqueo registrado y regla retirada para ambos orígenes"
+  }
+}

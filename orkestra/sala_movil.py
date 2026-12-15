@@ -20,6 +20,7 @@ from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from navegador_movil import Browsers
+from r3_evidence import mobile_result
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8767
@@ -38,8 +39,9 @@ IDLE_TTL, SESSION_TTL = 180, 900
 LIVE_ROUND_TTL = 75
 # La reproduccion de evidencia dura mas que antes para que se pueda seguir paso a paso.
 REPLAY_TTL = 21
+STEP_SECONDS = 9
 CASE_ACTIONS = {"r3": "r3_scan", "r3sweep": "r3_sweep", "r3group": "r3_group"}
-VERSION = "orkestra-sala-6"
+VERSION = "orkestra-sala-9"
 
 
 def load_cases():
@@ -57,6 +59,7 @@ class Player:
     alias: str
     result: dict | None = None
     notice: str = ""
+    result_turn: int = 0
 
 
 @dataclass
@@ -68,6 +71,9 @@ class Ticket:
     launched: bool = False
     outcome: dict | None = None
     uid: int = 0
+    phase: str = "preparation"
+    paused_at: float | None = None
+    released: bool = False
     origin: str = ""
     query_at: float = 0
     query_end: float = 0
@@ -80,7 +86,8 @@ class Ticket:
 class Room:
     """Estado acotado en memoria. Cada cambio se serializa bajo un único candado."""
 
-    def __init__(self, host, records, clock=time.monotonic, browsers=None):
+    def __init__(self, host, records, clock=time.monotonic, browsers=None, guided=False):
+        self.guided = guided
         self.clock = clock
         self.host, self.records = host, dict(records)
         self.samples = {}
@@ -137,6 +144,12 @@ class Room:
             self.players[self.waiter.players[0]].notice = "Se acabó el tiempo para formar equipo. Vuelve a intentarlo."
             self.waiter = None
         for ticket in self.running.copy():
+            if ticket.released:
+                self.played += 1
+                self.running.remove(ticket)
+                continue
+            if self.guided and (ticket.phase != "running" or ticket.paused_at is not None):
+                continue
             if ticket.case in PROBES and (ticket.finished is None or now < ticket.finished+5):
                 continue
             if now-ticket.started < self._span(ticket) and not (ticket.live and ticket.outcome is not None):
@@ -144,14 +157,24 @@ class Room:
             data = self.records[ticket.case]
             if ticket.case in PROBES:
                 ticket.outcome["outcome"] = self._observation(ticket)
-            for token in ticket.players:
-                self.players[token].result = ticket.outcome or {
+            if ticket.live:
+                result = ticket.outcome or {"name": data["name"], "live": True,
+                    "outcome": "Sin resultado confirmado dentro del plazo.",
+                    "reaction": "Sin medición confirmada"}
+            else:
+                result = ticket.outcome or {
                     "name": data["name"], "outcome": data["outcome"],
                     "reaction": data["reaction"], "date": data.get("date"),
                 }
-                self.players[token].result = dict(self.players[token].result, turn=ticket.uid)
-            self.played += 1
-            self.running.remove(ticket)
+                result = dict(result, turn=ticket.uid)
+            for token in ticket.players:
+                self.players[token].result = result
+                self.players[token].result_turn = ticket.uid
+            if self.guided:
+                ticket.phase = "review"
+            else:
+                self.played += 1
+                self.running.remove(ticket)
         # Only independent R4 turns can overlap. Never skip the queue head.
         while self.queue:
             ticket = self.queue[0]
@@ -224,10 +247,10 @@ class Room:
                         self.reserve_after = self.clock()+5
                         index = next((i for i,t in enumerate(self.queue) if t.uid > ticket.uid), len(self.queue))
                         self.queue.insert(index, ticket)
-                        return
-                    ticket.finished = self.clock()
-                    ticket.outcome = {"name": name, "probe": True, "reaction": result,
-                                      "outcome": self._observation(ticket)}
+                    else:
+                        ticket.finished = self.clock()
+                        ticket.outcome = {"name": name, "probe": True, "reaction": result,
+                                          "outcome": self._observation(ticket)}
 
     def _observation(self, ticket):
         host = ticket.origin.lower()
@@ -328,28 +351,47 @@ class Room:
             case = ticket.case
             data = self.records[case]
             span = self._span(ticket)
-            age = now - ticket.started
+            age = (ticket.paused_at if ticket.paused_at is not None else now) - ticket.started
             step = min(len(data["steps"]) - 1, int(age * len(data["steps"]) / span))
+            phase = ticket.phase if self.guided else "running"
+            if phase == "preparation":
+                age, step = 0, 0
+            elif phase == "review":
+                age = span
+                if not ticket.live:
+                    step = len(data["steps"]) - 1
             current = {
                 "visitor": self._aliases(ticket), "archive": data.get("archive"),
                 "id": f"{self.serial}-{ticket.uid}", "case": case, "name": data["name"],
                 "step": step, "steps": len(data["steps"]), "title": data["steps"][step]["title"],
                 "detail": data["steps"][step].get("detail", ""),
-                "left": math.ceil(span - age), "live": ticket.live,
+                "left": max(0, math.ceil(span - age)), "live": ticket.live,
+                "phase": phase, "paused": ticket.paused_at is not None,
+                "guided": self.guided,
+                "result": self.players[ticket.players[0]].result if phase == "review" else None,
                 "simulated": bool(data.get("simulated")) and not ticket.live,
             }
+            if self.guided:
+                if phase == "preparation":
+                    current.update(title="Listos para comenzar", detail="El expositor explicará la prueba y dará inicio.")
+                elif ticket.live:
+                    current.update(title="Resultado de la prueba" if phase == "review" else "Prueba en curso",
+                                   detail=(current["result"] or {}).get("outcome", "Observa las mediciones del VNRT. Esperando el resultado confirmado."))
             if case in PROBES:
                 index = 2 if ticket.response else 1 if ticket.origin else 0
                 current.update(probe=True, step=index, title=ticket.response or data["steps"][index]["title"],
                                detail=self._observation(ticket), origin=ticket.origin, dest=PROBES[case][2],
                                left=max(0, math.ceil(max(ticket.started+span, (ticket.finished or 0)+5)-now)))
             item = data["steps"][step]
-            if data.get("simulated") and "passed" in item:
+            if data.get("simulated") and "passed" in item and phase != "preparation":
                 current["rates"] = [item["h1"] + item["h2"], item["passed"]]
         return current
 
-    def _common(self, now, ticket=None):
-        current = self._round(ticket if ticket in self.running else self.active, now)
+    def _common(self, now, ticket=None, *, presenter=False):
+        own = ticket in self.running
+        current = self._round(ticket if own else self.active, now)
+        if current and not (own or presenter):
+            current["result"] = None
         return {
             "round": current, "queued": len(self.queue), "played": self.played, "live": self.live,
             "pair": math.ceil(self.waiter.started + PAIR_TTL - now) if self.waiter else 0,
@@ -364,7 +406,7 @@ class Room:
             self.heartbeat = now
             self._advance(now)
             return {
-                **self._common(now), "rounds": [self._round(t,now) for t in self.running],
+                **self._common(now, presenter=True), "rounds": [self._round(t,now) for t in self.running],
                 "limit": R4_LIMIT, "mode": "preview" if self.preview else "hotspot",
                 "upcoming": [self._aliases(t)+" · "+self.records[t.case]["name"] for t in list(self.queue)[:3]],
                 "url": f"http://{self.host}:{PORT}/movil", "code": self.code,
@@ -421,7 +463,36 @@ class Room:
     def _span(self, ticket):
         if ticket and ticket.live:
             return LIVE_ROUND_TTL
-        return REPLAY_TTL
+        return len(self.records[ticket.case]["steps"]) * STEP_SECONDS if self.guided else REPLAY_TTL
+
+    def presentation(self, uid, action):
+        with self.lock:
+            now = self.clock()
+            self.heartbeat = now
+            self._advance(now)
+            t = next((item for item in self.running if uid == f"{self.serial}-{item.uid}"), None)
+            if not self.guided or not t:
+                return 409, {"error": "El turno cambió. Actualiza el panel."}
+            if action == "begin" and t.phase == "preparation":
+                t.phase, t.started = "running", now
+            elif action == "pause" and t.phase == "running" and not t.live:
+                if t.paused_at is None:
+                    t.paused_at = now
+                else:
+                    t.started += now - t.paused_at
+                    t.paused_at = None
+            elif action == "next" and t.phase == "running" and not t.live:
+                reference = t.paused_at if t.paused_at is not None else now
+                step = int((reference - t.started) / STEP_SECONDS) + 1
+                t.started = reference - step * STEP_SECONDS
+                if step >= len(self.records[t.case]["steps"]):
+                    t.paused_at = None
+            elif action == "finish" and t.phase == "review":
+                t.released = True
+            else:
+                return 409, {"error": "Ese control no está disponible en esta etapa."}
+            self._advance(now)
+            return 200, {}
 
     def set_live(self, flag):
         """El expositor decide si los retos de R3 lanzan ataques reales sobre el VNRT."""
@@ -432,7 +503,7 @@ class Room:
         """Devuelve (uid, accion) si hay un turno live sin lanzar aun; lo marca lanzado."""
         with self.lock:
             t = self.active
-            if t and t.live and not t.launched and not self.closed:
+            if t and t.live and not t.launched and not self.closed and (not self.guided or t.phase == "running"):
                 action = CASE_ACTIONS.get(t.case)
                 if action:
                     t.launched = True
@@ -471,6 +542,7 @@ class Room:
                     self.waiter = None
                 else:
                     self.queue.remove(target)
+                    self._advance(now)
                     for other in target.players:
                         if other != token:
                             self.players[other].notice = "Tu compañero salió de la cola. Elige otro turno."
@@ -489,7 +561,8 @@ class Room:
                 **self._common(now,ticket), "state": state, "position": position,
                 "choice": self.records[ticket.case]["name"] if ticket else None,
                 "visitor": player.alias,
-                "eta": self._eta(ticket,now) if position else 0,
+                "eta": self._eta(ticket, now) if position and not self.guided else 0,
+                "resultTurn": player.result_turn,
                 "pending": [],
                 "wait": max(0, math.ceil(self.personal.get(ip, 0) - now)),
                 "cooldowns": {},
@@ -672,7 +745,6 @@ class Manager:
         self.upstream = upstream
         self.lock = threading.Lock()
         self.server = self.qr = None
-        self.live = False
         self.browsers = Browsers()
         threading.Thread(target=self._maintain_browsers, daemon=True).start()
         threading.Thread(target=self._run_attacks, daemon=True).start()
@@ -683,9 +755,9 @@ class Manager:
             time.sleep(1)
 
     def _status(self):
-        status = self.server.room.presenter() if self.server else {"mode": "off"}
+        status = self.server.room.presenter() if self.server else {"mode": "off", "live": False}
         return {**status, "qr": self.qr is not None, "version": VERSION,
-                "live": self.live, "browser": self.browsers.status()}
+                "browser": self.browsers.status()}
 
     def status(self):
         with self.lock:
@@ -694,10 +766,17 @@ class Manager:
     def set_live(self, flag):
         """Interruptor del expositor: los retos de R3 lanzan ataques reales o solo reproducen."""
         with self.lock:
-            self.live = bool(flag)
-            if self.server:
-                self.server.room.set_live(self.live)
+            if not self.server:
+                return 409, {"error": "Abre la sala primero."}
+            self.server.room.set_live(bool(flag))
             return 200, self._status()
+
+    def presentation(self, uid, action):
+        with self.lock:
+            if not self.server:
+                return 409, {"error": "Abre la sala primero."}
+            status, data = self.server.room.presentation(uid, action)
+            return (status, self._status()) if status == 200 else (status, data)
 
     def _run_attacks(self):
         """Unico lanzador: toma el turno live activo y pide el ataque real al runner."""
@@ -742,12 +821,14 @@ class Manager:
             if not status.get("running"):
                 last = status.get("last_result") or {}
                 if last.get("action") == action:
-                    return {"name": "Ataque real en el VNRT", "live": True, "date": last.get("ts"),
-                            "outcome": last.get("summary", "Prueba terminada."),
-                            "reaction": f'{last.get("elapsed_s", "?")} s de principio a fin'}
+                    evidence = status.get("defense")
+                    if isinstance(evidence, dict) and evidence.get("state") == "pending":
+                        continue
+                    return mobile_result(last, evidence)
                 break
         return {"name": "Ataque real en el VNRT", "live": True,
-                "outcome": "La prueba terminó. Mira el panel R3 y el mapa.", "reaction": "—"}
+                "outcome": "No se confirmó el resultado de ejecución dentro del plazo. Detección y mitigación sin confirmar.",
+                "reaction": "Sin tiempo de mitigación confirmado"}
 
     def _stop(self):
         if self.server:
@@ -775,7 +856,7 @@ class Manager:
             if not interface:
                 return 409, {"error": "Activa Zona con cobertura inalámbrica móvil en Windows y vuelve a pulsar «Usar mi hotspot». También puedes ensayar aquí."}
             try:
-                room = Room(str(interface.ip), load_cases(), browsers=self.browsers)
+                room = Room(str(interface.ip), load_cases(), browsers=self.browsers, guided=True)
                 page = (ROOT / "movil.html").read_text(encoding="utf-8").replace(
                     "<!--NAVEGADOR_MOVIL-->", (ROOT / "navegador_panel_movil.html").read_text(encoding="utf-8")).encode()
                 qr = qr_for(room.host)

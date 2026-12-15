@@ -19,7 +19,8 @@ path = '/var/log/suricata-p03/eve.json'
 internal = ipaddress.IPv4Network('192.168.10.0/24')
 # Exclude ordinary SYN and echo observations from the alert list.
 signatures = {1103010, 1103011, 1103012, 1103013}
-out = {'log_ok': False, 'sensor_up': False, 'collector_up': False, 'alerts': []}
+observations = {1103001, 1103002}
+out = {'log_ok': False, 'sensor_up': False, 'collector_up': False, 'alerts': [], 'observations': []}
 try:
     services = subprocess.run(['systemctl', 'is-active', 'sdn-p03-ids', 'sdn-p03-collector'],
                               capture_output=True, text=True, timeout=2).stdout.splitlines()
@@ -44,7 +45,7 @@ try:
             if event.get('event_type') != 'alert':
                 continue
             sid = event['alert'].get('signature_id')
-            if type(sid) is not int or sid not in signatures:
+            if type(sid) is not int or sid not in signatures | observations:
                 continue
             at = datetime.fromisoformat(event['timestamp']).timestamp()
             src = ipaddress.IPv4Address(event['src_ip'])
@@ -53,12 +54,15 @@ try:
                 continue
         except (KeyError, ValueError, TypeError, AttributeError, OverflowError):
             continue
-        out['alerts'].append({'sid': sid, 'at': at, 'src': str(src), 'dst': str(dst)})
-        if len(out['alerts']) >= 20:
-            break
+        row = {'sid': sid, 'at': at, 'src': str(src), 'dst': str(dst)}
+        if sid in signatures and len(out['alerts']) < 20:
+            out['alerts'].append(row)
+        elif sid in observations and len(out['observations']) < 3000:
+            out['observations'].append(row)
     out['log_ok'] = True
 except (OSError, ValueError):
     pass
+out['sampled_at'] = time.time()
 print(json.dumps(out, allow_nan=False))
 """
 
@@ -79,6 +83,13 @@ from floodlight import LocalHTTP, IntegrationError, matches_drop, number
 switches = {'00:00:00:00:00:00:00:02': 'sw2', '00:00:00:00:00:00:00:03': 'sw3'}
 out = {'ledger_ok': False, 'receiver_up': False, 'switches': {}, 'decisions': []}
 now = time.time()
+
+try:
+    with open('/etc/sdn-p03/receiver.json') as stream:
+        policy = json.load(stream).get('r3', {})
+    out['policy'] = {key: policy[key] for key in ('mode', 'host_threshold', 'window_s') if key in policy}
+except (OSError, ValueError, TypeError, AttributeError):
+    out['policy'] = {}
 
 def stamp(value):
     return datetime.fromisoformat(value).timestamp() if value else None
@@ -166,6 +177,7 @@ try:
 except (OSError, sqlite3.Error):
     pass
 out['switches'] = sorted(out['switches'])
+out['sampled_at'] = time.time()
 print(json.dumps(out, allow_nan=False))
 """
 

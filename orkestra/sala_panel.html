@@ -33,6 +33,10 @@
 .sala-turno #sala{padding-block:8px}
 .sala-turno #sala :is(#sala-entry,#sala-count,#sala-stop,#sala-link,#sala-minimize){display:none}
 .sala-turno #sala-title{font-size:16px}
+#sala-verification{display:flex;flex-wrap:wrap;gap:8px 20px;flex-basis:100%;font-size:13px;margin:0}
+#sala-verification div{max-width:100%;overflow-wrap:anywhere}
+#sala-verification dt{font-weight:700}
+#sala-verification dd{margin:2px 0}
 .probe-vnrt.simulated #workspace .map,.probe-vnrt.simulated #modules,.probe-vnrt.simulated #controls,.probe-vnrt.simulated #latest,.probe-vnrt.simulated #summary{display:none!important}
 </style>
 <style>
@@ -99,6 +103,14 @@
    <input type="checkbox" id="sala-live"> Retos de R3 con ataque real sobre el VNRT
   </label>
  </div>
+ <div id="sala-guidance" hidden style="display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%">
+  <button id="sala-begin" class="primary">Comenzar prueba</button>
+  <button id="sala-pause">Pausar explicación</button>
+  <button id="sala-next-step">Siguiente paso</button>
+  <button id="sala-finish" class="primary">Cerrar resultado y continuar</button>
+  <span id="sala-guidance-state" role="status"></span>
+ </div>
+ <dl id="sala-verification" aria-label="Verificación de la prueba" hidden></dl>
  <a id="sala-link" target="_blank" rel="noopener noreferrer" hidden>Abrir celular de prueba ↗</a>
  <button id="sala-minimize" hidden>Minimizar</button>
  <button id="sala-stop" hidden>Apagar sala</button>
@@ -116,7 +128,7 @@
  const by=id=>document.getElementById('sala-'+id), panel=$('sala')
  document.querySelector('header .inline').prepend(by('open'))
  document.querySelector('header').after(panel)
- let active=false,busy=false,expanded=false,previous=null,lastStep='',timerId=0,epoch=0
+ let active=false,busy=false,expanded=false,previous=null,lastStep='',timerId=0,epoch=0,currentRound=null
  function toggle(open){
   expanded=open
   panel.hidden=!open
@@ -206,7 +218,7 @@
    }
    return
   }
-  const key=round.id+'-'+round.step+(round.probe?round.title+round.detail:'')
+  const key=round.id+'-'+round.step+'-'+round.phase+(round.probe?round.title+round.detail:'')
   if(lastStep===key)return
   if(!previous){
    previous={module:requirement,sim:simulation&&!$('live').disabled,replay:replaying,name:replayCase,step:replayStep}
@@ -229,10 +241,19 @@
    return
   }
   lastProbe=false
+  if(round.live){
+   const module=round.case.slice(0,2),changed=requirement!==module
+   requirement=module
+   if(replaying||simulation)setMode(false)
+   else if(changed)moduleChange(module)
+   $('mode').textContent='Reto · En vivo sobre el VNRT'
+   return
+  }
   if(!replaying||replayCase!==round.case||round.step===0){
    requirement=round.case.slice(0,2)
    startReplay()
    replayCase=round.case
+   $('replay-case').value=replayCase
   }
   $('mode').textContent=round.archive?'Reproducción del VNRT · 09/12/2026 · Sin tráfico nuevo':round.simulated?'Reto · Simulación local':'Reto · Repetición del VNRT'
   showReplayStep(round.step)
@@ -249,7 +270,7 @@
   while(tabs.children.length>choices.length)tabs.lastChild.remove()
   choices.forEach((r,i)=>{
    const button=tabs.children[i]||tabs.appendChild(document.createElement('button'))
-   button.textContent=r.visitor+' · '+r.name+' · '+r.left+' s'
+   button.textContent=r.visitor+' · '+r.name+' · '+(r.phase==='preparation'?'Preparación':r.phase==='review'?'Resultado':r.paused?'En pausa':r.left+' s')
    button.setAttribute('aria-pressed',String(r.id===focusId))
    button.onclick=()=>{focusId=r.id;render(latest)}
   })
@@ -265,9 +286,11 @@
   if(!wasActive&&active)expanded=!presenting()||expanded
   follow(round)
   engineView(round,data)
-  panel.hidden=!expanded&&!data.round
+  panel.hidden=!expanded&&!round
   by('open').setAttribute('aria-expanded',String(!panel.hidden))
   if(!active){
+   currentRound=null
+   by('guidance').hidden=by('verification').hidden=true
    if(by('join').open)by('join').close()
    if(wasActive){
     by('code').textContent=by('big').textContent=''
@@ -283,18 +306,48 @@
   by('time').textContent='Cambia en '+data.rotate+' s'
   by('big').textContent=by('code').textContent=data.code
   if(data.preview)by('link').href=data.url
+  currentRound=round
+  const proof=round?.result?.verification?.checks,proofBox=by('verification')
+  proofBox.hidden=!proof
+  if(proof){
+   const at=round.result.verification.checked_at,signature=JSON.stringify([proof,at])
+   if(proofBox.dataset.value!==signature){
+    proofBox.dataset.value=signature
+    proofBox.replaceChildren()
+    for(const [key,label] of Object.entries({execution:'Ejecución',sensor:'Sensor',detection:'Detección',mitigation:'Mitigación'})){
+     if(typeof proof[key]!=='string')continue
+     const cell=document.createElement('div'),title=document.createElement('dt'),value=document.createElement('dd')
+     title.textContent=label;value.textContent=proof[key]
+     cell.append(title,value);proofBox.append(cell)
+    }
+    if(Number.isFinite(at)){
+     const cell=document.createElement('div'),title=document.createElement('dt'),value=document.createElement('dd')
+     title.textContent='Comprobación'
+     value.textContent=new Date(at*1000).toLocaleTimeString('es-PE',{timeZone:'America/Lima',hour12:false})+' · Lima'
+     cell.append(title,value);proofBox.append(cell)
+    }
+   }
+  }
+  by('guidance').hidden=!round?.guided
+  by('begin').hidden=round?.phase!=='preparation'
+  by('pause').hidden=by('next-step').hidden=!round||round.live||round.phase!=='running'
+  by('pause').textContent=round?.paused?'Reanudar explicación':'Pausar explicación'
+  by('finish').hidden=round?.phase!=='review'
+  by('guidance-state').textContent=round?.phase==='preparation'?'Esperando al expositor':
+   round?.phase==='review'?'Resultado visible hasta continuar':
+   round?.paused?'Explicación en pausa':round?.live?'Actividad en vivo':'9 segundos por paso'
 
   by('next').hidden=!data.upcoming?.length
   by('next').textContent='A continuación · '+(data.upcoming||[]).join('   /   ')
-  by('title').textContent=round?(round.visitor?round.visitor+' · ':'')+round.case.slice(0,2).toUpperCase()+' · '+round.name+' · '+round.left+' s':
+  by('title').textContent=round?(round.visitor?round.visitor+' · ':'')+round.case.slice(0,2).toUpperCase()+' · '+round.name+(round.phase==='running'&&!round.paused?' · '+round.left+' s':''):
    data.pair?'¡Falta un compañero! Elige «En equipo» en '+data.pair+' s':
    data.preview?'Abre una pestaña por participante':'Conéctate al Wi-Fi del stand '+(data.qr?'y escanea el QR':'y abre el enlace')
-  by('info').textContent=round?(parallel?rounds.length+'/'+data.limit+' en curso · '+data.queued+' en cola · Elige un turno para el mapa · ':'')+round.title+(round.probe?' · '+(round.origin||'…')+' → '+round.dest.toUpperCase():'')+' · Paso '+(round.step+1)+' de '+round.steps:
+  by('info').textContent=round?(parallel?rounds.length+'/'+data.limit+' en curso · '+data.queued+' en cola · Elige un turno para el mapa · ':'')+round.title+(round.live||round.phase==='preparation'?'':' · Paso '+(round.step+1)+' de '+round.steps)+' · '+round.detail:
    data.preview?'Abre dos celulares de prueba para ensayar «En equipo».':data.url
   by('count').textContent=data.online+' en sala  ·  '+data.queued+' en cola  ·  '+(data.played===1?'1 reto completado':data.played+' retos completados')+'  ·  '+
    (data.switches?data.switches+'/5 switches con datos del VNRT':'Sin lectura reciente del VNRT')+
    ' · Navegador: tres equipos compartidos entre las laptops'
-  by('live-wrap').hidden=false
+  by('live-wrap').hidden=!!parallel
   if(by('live')!==document.activeElement)by('live').checked=!!data.live
  }
  async function refresh(mode){
@@ -327,6 +380,25 @@
    }
   }
  }
+ async function guide(action){
+  if(!currentRound)return
+  const round=currentRound.id
+  const buttons=by('guidance').querySelectorAll('button')
+  buttons.forEach(b=>b.disabled=true)
+  try{
+   const res=await fetch('/expo/presentation',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({round,action}),
+    signal:AbortSignal.timeout(4500)})
+   const data=await res.json()
+   if(res.ok)render(data)
+   else by('guidance-state').textContent=data.error
+  }catch{by('guidance-state').textContent='No se pudo confirmar el control. Actualiza el estado.'}
+  finally{buttons.forEach(b=>b.disabled=false)}
+ }
+ by('begin').onclick=()=>guide('begin')
+ by('pause').onclick=()=>guide('pause')
+ by('next-step').onclick=()=>guide('next')
+ by('finish').onclick=()=>guide('finish')
  by('test').onclick=()=>refresh('preview')
  by('host').onclick=()=>refresh('hotspot')
  by('stop').onclick=()=>refresh('off')

@@ -22,8 +22,10 @@ import tempfile
 import math
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from motor_stand import Engine
 from sala_movil import Manager, VERSION
 from r3_live import Monitor as R3Monitor
+from r3_evidence import assess as assess_r3_result
 from r5_live import Monitor
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -31,7 +33,6 @@ LOCAL_LAB_HTML = BASE_DIR / "lab.html"
 UPSTREAM = "http://127.0.0.1:8765"
 LISTEN_HOST = "127.0.0.1"
 LISTEN_PORT = 8766
-from motor_stand import Engine
 R4_ENGINE = Engine()
 EXPO = Manager(UPSTREAM)
 R3_MONITOR = R3Monitor()
@@ -281,6 +282,8 @@ PORTAL_IP = "192.168.10.10"
 
 
 def _record_result(action, started, ok, summary, details=None):
+    finished_at = time.time()
+    elapsed = max(0.0, time.monotonic() - started)
     with _lock:
         _state["running"] = False
         _state["action"] = None
@@ -288,7 +291,9 @@ def _record_result(action, started, ok, summary, details=None):
             "ts": time.strftime("%H:%M:%S"),
             "action": action,
             "ok": ok,
-            "elapsed_s": round(time.monotonic() - started, 1),
+            "elapsed_s": round(elapsed, 1),
+            "started_at": finished_at - elapsed,
+            "finished_at": finished_at,
             "summary": summary,
             "details": details or {},
         }
@@ -918,7 +923,7 @@ body.simulated #xl-bar{display:none}
           var sec = Math.max(0, Math.round(s.elapsed_s || 0));
           msg.textContent = 'Ejecutando ' + s.action + ' en el VNRT real (' + sec + ' s)...';
         } else if(s.last_result){
-          msg.textContent = '[' + s.last_result.ts + '] ' + s.last_result.summary + ' (' + s.last_result.elapsed_s + ' s)';
+          msg.textContent = '[' + s.last_result.ts + '] ' + (s.defense ? s.defense.summary : s.last_result.summary) + ' (' + s.last_result.elapsed_s + ' s de ejecución)';
         }
       }catch(e){}
     }
@@ -1019,6 +1024,18 @@ class LabHandler(BaseHTTPRequestHandler):
                     "elapsed_s": (time.monotonic() - _state["started_at"]) if _state["running"] else 0.0,
                     "last_result": _state["last_result"],
                 }
+            last = payload["last_result"] or {}
+            if str(payload.get("action") or last.get("action", "")).startswith("r3_"):
+                # El lector de R3 sigue activo durante la verificación. Consultar
+                # indefinidamente un resultado antiguo no abre nuevas sesiones SSH.
+                finished = last.get("finished_at")
+                if payload["running"] or (type(finished) in (int, float) and 0 <= time.time() - finished <= 120):
+                    snapshot = R3_MONITOR.read()
+                else:
+                    with R3_MONITOR.lock:
+                        snapshot = dict(R3_MONITOR.cache)
+                if not payload["running"]:
+                    payload["defense"] = assess_r3_result(last, snapshot)
             return self._send_json(200, payload)
 
         if self.path in ("/", "/index.html"):
@@ -1062,6 +1079,17 @@ class LabHandler(BaseHTTPRequestHandler):
             if not req or set(req) != {"mode"}:
                 return self._send_json(400, {"error": "Solicitud inválida."})
             return self._send_json(*EXPO.control(req["mode"]))
+
+        if self.path == "/expo/presentation":
+            if (self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
+                    or self.headers.get_content_type() != "application/json"):
+                return self.send_error(403)
+            req = self._read_json()
+            if (not req or set(req) != {"round", "action"}
+                    or not isinstance(req["round"], str)
+                    or req["action"] not in ("begin", "pause", "next", "finish")):
+                return self._send_json(400, {"error": "Solicitud inválida."})
+            return self._send_json(*EXPO.presentation(req["round"], req["action"]))
 
         if self.path == "/expo/live":
             if (self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
@@ -1164,7 +1192,7 @@ def launch(open_browser=False, port=None):
             url = f"http://{LISTEN_HOST}:{port}/"
             try:
                 with local_http.open(url + "expo/status", timeout=1) as response:
-                    if json.loads(response.read(4096)).get("version") == VERSION:
+                    if json.loads(response.read(65536)).get("version") == VERSION:
                         webbrowser.open(url)
                         return
             except (OSError, ValueError, AttributeError):
